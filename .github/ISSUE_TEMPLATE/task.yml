@@ -1,0 +1,33 @@
+name: Task
+description: A piece of work assigned to a team member
+title: "[Task]: "
+labels: ["task"]
+body:
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part?
+      options:
+        - FR-01 Meals Catalog
+        - FR-02 Plan Generator
+        - FR-03 Saved Plans
+        - FR-04 BMI & Calories
+        - FR-05 Shopping List
+        - CI/CD & DevOps
+        - Docs
+    validations:
+      required: true
+  - type: textarea
+    id: todo
+    attributes: 
+      label: To do
+      value: |
+        - [ ] 
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      placeholder: e.g. tests pass in CI and the feature works on the dashboard
