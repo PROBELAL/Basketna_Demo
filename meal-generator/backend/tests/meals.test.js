@@ -54,6 +54,6 @@ test('FR-01 lists, adds and deletes meals', { skip: skipDb }, async () => {
 
   res = await request(app).delete(`/api/meals/${res.body._id}`);
   assert.equal(res.status, 200);
-  res = await request(app.delete('/api/meals/64b0000000000000000000001');
+  res = await request(app).delete('/api/meals/64b0000000000000000000001');
   assert.equal(res.status, 404);
 });
