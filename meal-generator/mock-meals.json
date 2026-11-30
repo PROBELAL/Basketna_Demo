@@ -1,0 +1,78 @@
+[
+  {
+    "name": "Eggs & Toast",
+    "type": "breakfast",
+    "price": 18,
+    "calories": 350,
+    "allergens": [
+      "Eggs",
+      "Gluten"
+    ]
+  },
+  {
+    "name": "Foul Sandwich",
+    "type": "breakfast",
+    "price": 10,
+    "calories": 300,
+    "allergens": [
+      "Gluten"
+    ]
+  },
+  {
+    "name": "Oatmeal",
+    "type": "breakfast",
+    "price": 22,
+    "calories": 310,
+    "allergens": [
+      "Milk"
+    ]
+  },
+  {
+    "name": "Chicken Rice",
+    "type": "lunch",
+    "price": 45,
+    "calories": 650,
+    "allergens": []
+  },
+  {
+    "name": "Koshari",
+    "type": "lunch",
+    "price": 30,
+    "calories": 600,
+    "allergens": []
+  },
+  {
+    "name": "Peanut Noodles",
+    "type": "lunch",
+    "price": 35,
+    "calories": 550,
+    "allergens": [
+      "Peanuts"
+    ]
+  },
+  {
+    "name": "Grilled Fish",
+    "type": "dinner",
+    "price": 60,
+    "calories": 500,
+    "allergens": [
+      "Fish"
+    ]
+  },
+  {
+    "name": "Lentil Soup",
+    "type": "dinner",
+    "price": 20,
+    "calories": 400,
+    "allergens": []
+  },
+  {
+    "name": "Pasta",
+    "type": "dinner",
+    "price": 25,
+    "calories": 550,
+    "allergens": [
+      "Gluten"
+    ]
+  }
+]

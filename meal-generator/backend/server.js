@@ -1,0 +1,96 @@
+require('dotenv').config();
+const path = require('path');
+const fs = require('fs');
+const express = require('express');
+const cors = require('cors');
+const mongoose = require('mongoose');
+const { Meal } = require('./schemas');
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+// Health check (used by CI/CD and the hosting platform)
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected' });
+});
+
+// Small helpers (used by several endpoints)
+const isValidId = (id) => mongoose.Types.ObjectId.isValid(id);
+const isNonNegative = (n) => typeof n === 'number' && Number.isFinite(n) && n >= 0;
+const isPositive = (n) => typeof n === 'number' && Number.isFinite(n) && n > 0;
+
+// ---------------------------------------------------------------
+// FR-01 - Meals Catalog
+// ---------------------------------------------------------------
+app.get('/api/meals', async (req, res) => {
+  try {
+    const meals = await Meal.find().sort({ type: 1, name: 1 });
+    res.json(meals);
+  } catch (error) {
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+app.post('/api/meals', async (req, res) => {
+  try {
+    const { name, type, price, calories, allergens = [] } = req.body;
+    if (!name || typeof name !== 'string' || !name.trim()) {
+      return res.status(400).json({ message: 'Name is required' });
+    }
+    if (!['breakfast', 'lunch', 'dinner'].includes(type)) {
+      return res.status(400).json({ message: 'Type must be breakfast, lunch, or dinner' });
+    }
+    if (!isNonNegative(price) || !isNonNegative(calories)) {
+      return res.status(400).json({ message: 'Price and calories must be non-negative numbers' });
+    }
+    if (!Array.isArray(allergens) || !allergens.every((a) => typeof a === 'string')) {
+      return res.status(400).json({ message: 'Allergens must be an array of strings' });
+    }
+    const meal = await Meal.create({
+      name: name.trim(),
+      type,
+      price,
+      calories,
+      allergens: allergens.map((a) => a.trim()).filter(Boolean),
+    });
+    res.status(201).json(meal);
+  } catch (error) {
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+app.delete('/api/meals/:id', async (req, res) => {
+  try {
+    if (!isValidId(req.params.id)) return res.status(400).json({ message: 'Invalid meal ID' });
+    const meal = await Meal.findByIdAndDelete(req.params.id);
+    if (!meal) return res.status(404).json({ message: 'Meal not found' });
+    res.json({ message: 'Meal deleted' });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// ---------------------------------------------------------------
+// Production: serve the built React app from the same server
+// (frontend/dist locally, or ./public inside the Docker image)
+// ---------------------------------------------------------------
+const staticDir = [path.join(__dirname, 'public'), path.join(__dirname, '../frontend/dist')]
+  .find((dir) => fs.existsSync(path.join(dir, 'index.html')));
+if (staticDir) {
+  app.use(express.static(staticDir));
+  app.get(/^\/(?!api\/).*/, (req, res) => res.sendFile(path.join(staticDir, 'index.html')));
+}
+
+// Only connect and listen when run directly (tests import the app instead)
+if (require.main === module) {
+  mongoose
+    .connect(process.env.MONGO_URI)
+    .then((conn) => console.log(`MongoDB connected: ${conn.connection.host}/${conn.connection.name}`))
+    .catch((error) => console.error('MongoDB connection error:', error.message));
+
+  const PORT = process.env.PORT || 5000;
+  app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+}
+
+module.exports = app;
