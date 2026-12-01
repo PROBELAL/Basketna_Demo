@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import MealsCatalog from '../components/MealsCatalog/MealsCatalog.jsx';
+import PlanGenerator from '../components/PlanGenerator/PlanGenerator.jsx';
 
-const tabs = ['Meals Catalog'];
+const tabs = ['Plan Generator', 'Meals Catalog'];
 
 export default function Dashboard() {
   const [activeTab, setActiveTab] = useState(tabs[0]);
+  // The generated plan is shared so Saved Plans can save it
+  const [currentPlan, setCurrentPlan] = useState(null);
 
   return (
     <>
@@ -32,6 +35,10 @@ export default function Dashboard() {
           <p>Three allergy-safe meals that never go over your daily budget.</p>
           <span className="deco" aria-hidden="true">🍳🍲🍽️</span>
         </section>
+
+        {activeTab === 'Plan Generator' && (
+          <PlanGenerator plan={currentPlan} setPlan={setCurrentPlan} />
+        )}
         {activeTab === 'Meals Catalog' && <MealsCatalog />}
       </main>
 
