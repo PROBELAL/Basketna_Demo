@@ -4,7 +4,7 @@ const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
-const { Meal } = require('./schemas');
+const { Meal, SavedPlan } = require('./schemas');
 
 const app = express();
 app.use(cors());
@@ -123,6 +123,57 @@ app.post('/api/generate-plan', async (req, res) => {
       totalPrice: pick.totalPrice,
       totalCalories: pick.b.calories + pick.l.calories + pick.d.calories,
     });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// ---------------------------------------------------------------
+// FR-03 - Saved Plans
+// ---------------------------------------------------------------
+app.get('/api/plans', async (req, res) => {
+  try {
+    const plans = await SavedPlan.find().sort({ createdAt: -1 });
+    res.json(plans);
+  } catch (error) {
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+app.post('/api/plans', async (req, res) => {
+  try {
+    const { mealIds } = req.body;
+    const types = ['breakfast', 'lunch', 'dinner'];
+    if (!mealIds || !types.every((t) => isValidId(mealIds[t]))) {
+      return res.status(400).json({ message: 'mealIds must contain valid breakfast, lunch, and dinner IDs' });
+    }
+
+    // Totals are computed from the database, not trusted from the frontend
+    const meals = {};
+    for (const t of types) {
+      const meal = await Meal.findById(mealIds[t]);
+      if (!meal || meal.type !== t) {
+        return res.status(404).json({ message: `The ${t} meal was not found` });
+      }
+      meals[t] = meal.toObject();
+    }
+    const plan = await SavedPlan.create({
+      meals,
+      totalPrice: meals.breakfast.price + meals.lunch.price + meals.dinner.price,
+      totalCalories: meals.breakfast.calories + meals.lunch.calories + meals.dinner.calories,
+    });
+    res.status(201).json(plan);
+  } catch (error) {
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+app.delete('/api/plans/:id', async (req, res) => {
+  try {
+    if (!isValidId(req.params.id)) return res.status(400).json({ message: 'Invalid plan ID' });
+    const plan = await SavedPlan.findByIdAndDelete(req.params.id);
+    if (!plan) return res.status(404).json({ message: 'Plan not found' });
+    res.json({ message: 'Plan deleted' });
   } catch (error) {
     res.status(500).json({ message: 'Server error' });
   }

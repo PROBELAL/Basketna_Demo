@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import MealsCatalog from '../components/MealsCatalog/MealsCatalog.jsx';
 import PlanGenerator from '../components/PlanGenerator/PlanGenerator.jsx';
+import SavedPlans from '../components/SavedPlans/SavedPlans.jsx';
 
-const tabs = ['Plan Generator', 'Meals Catalog'];
+const tabs = ['Plan Generator', 'Meals Catalog', 'Saved Plans'];
 
 export default function Dashboard() {
   const [activeTab, setActiveTab] = useState(tabs[0]);
@@ -40,6 +41,7 @@ export default function Dashboard() {
           <PlanGenerator plan={currentPlan} setPlan={setCurrentPlan} />
         )}
         {activeTab === 'Meals Catalog' && <MealsCatalog />}
+        {activeTab === 'Saved Plans' && <SavedPlans currentPlan={currentPlan} />}
       </main>
 
       <footer>

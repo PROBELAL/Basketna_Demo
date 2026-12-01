@@ -1,0 +1,26 @@
+.title {
+  margin-top: 0;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+
+.meals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  font-weight: 600;
+}
+
+.totals {
+  margin: 0.6rem 0 0;
+}
+
+.price {
+  color: var(--tomato);
+  font-size: 1.2rem;
+}

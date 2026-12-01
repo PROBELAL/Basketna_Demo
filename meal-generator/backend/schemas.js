@@ -9,6 +9,19 @@ const mealSchema = new mongoose.Schema({
   allergens: { type: [String], default: [] },
 });
 
+// FR-03 - SavedPlans
+const savedPlanSchema = new mongoose.Schema({
+  meals: {
+    breakfast: { type: Object, required: true },
+    lunch: { type: Object, required: true },
+    dinner: { type: Object, required: true },
+  },
+  totalPrice: { type: Number, required: true },
+  totalCalories: { type: Number, required: true },
+  createdAt: { type: Date, default: Date.now },
+});
+
 module.exports = {
   Meal: mongoose.model('Meal', mealSchema, 'Meals'),
+  SavedPlan: mongoose.model('SavedPlan', savedPlanSchema, 'SavedPlans'),
 };
