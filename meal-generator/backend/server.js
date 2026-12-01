@@ -72,6 +72,63 @@ app.delete('/api/meals/:id', async (req, res) => {
 });
 
 // ---------------------------------------------------------------
+// FR-02 - Plan Generator (handles generate AND regenerate)
+// ---------------------------------------------------------------
+app.post('/api/generate-plan', async (req, res) => {
+  try {
+    const { budget, allergen = '', excludeMealIds = [] } = req.body;
+    if (!isPositive(budget)) {
+      return res.status(400).json({ message: 'Budget must be a number greater than zero' });
+    }
+    if (typeof allergen !== 'string' || !Array.isArray(excludeMealIds)) {
+      return res.status(400).json({ message: 'Invalid allergen or excludeMealIds' });
+    }
+
+    // Hard allergen filter (case-insensitive)
+    const wanted = allergen.trim().toLowerCase();
+    const safeMeals = (await Meal.find()).filter(
+      (m) => !wanted || !m.allergens.some((a) => a.toLowerCase() === wanted)
+    );
+
+    // Build every breakfast + lunch + dinner combination within budget
+    const byType = (t) => safeMeals.filter((m) => m.type === t);
+    let combos = [];
+    for (const b of byType('breakfast')) {
+      for (const l of byType('lunch')) {
+        for (const d of byType('dinner')) {
+          const totalPrice = b.price + l.price + d.price;
+          if (totalPrice <= budget) combos.push({ b, l, d, totalPrice });
+        }
+      }
+    }
+
+    if (combos.length === 0) {
+      return res.status(404).json({ message: 'Budget is too low: no safe 3-meal plan fits this budget' });
+    }
+
+    // Regenerate: drop combos that reuse any of the current meals
+    if (excludeMealIds.length > 0) {
+      const excluded = excludeMealIds.map(String);
+      combos = combos.filter(
+        (c) => ![c.b, c.l, c.d].some((m) => excluded.includes(String(m._id)))
+      );
+      if (combos.length === 0) {
+        return res.status(404).json({ message: 'No different plan is available for this budget and allergen' });
+      }
+    }
+
+    const pick = combos[Math.floor(Math.random() * combos.length)];
+    res.json({
+      meals: { breakfast: pick.b, lunch: pick.l, dinner: pick.d },
+      totalPrice: pick.totalPrice,
+      totalCalories: pick.b.calories + pick.l.calories + pick.d.calories,
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// ---------------------------------------------------------------
 // Production: serve the built React app from the same server
 // (frontend/dist locally, or ./public inside the Docker image)
 // ---------------------------------------------------------------
