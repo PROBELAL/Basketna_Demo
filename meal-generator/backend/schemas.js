@@ -32,8 +32,21 @@ const healthCalculationSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now },
 });
 
+// FR-05 - ShoppingLists
+const shoppingListSchema = new mongoose.Schema({
+  items: [
+    {
+      name: { type: String, required: true, trim: true },
+      estimatedPrice: { type: Number, required: true, min: 0 },
+      purchased: { type: Boolean, default: false },
+    },
+  ],
+  createdAt: { type: Date, default: Date.now },
+});
+
 module.exports = {
   Meal: mongoose.model('Meal', mealSchema, 'Meals'),
   SavedPlan: mongoose.model('SavedPlan', savedPlanSchema, 'SavedPlans'),
   HealthCalculation: mongoose.model('HealthCalculation', healthCalculationSchema, 'HealthCalculations'),
+  ShoppingList: mongoose.model('ShoppingList', shoppingListSchema, 'ShoppingLists'),
 };

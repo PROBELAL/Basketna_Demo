@@ -1,0 +1,66 @@
+.title {
+  margin-top: 0;
+}
+
+.planPick {
+  flex: 3 1 260px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.planPick select {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  font-weight: 400;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.list li:last-child {
+  border-bottom: 0;
+}
+
+.list label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  cursor: pointer;
+}
+
+.list input[type='checkbox'] {
+  width: 1.4rem;
+  height: 1.4rem;
+  accent-color: var(--mint);
+  flex: none;
+}
+
+.name {
+  flex: 1;
+  font-weight: 700;
+}
+
+.cost {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.list input:checked ~ .name,
+.list input:checked ~ .cost {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
