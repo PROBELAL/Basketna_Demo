@@ -4,7 +4,7 @@ const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
-const { Meal, SavedPlan, HealthCalculation } = require('./schemas');
+const { Meal, SavedPlan, HealthCalculation, ShoppingList } = require('./schemas');
 
 const app = express();
 app.use(cors());
@@ -220,6 +220,84 @@ app.get('/api/calculations', async (req, res) => {
     res.status(500).json({ message: 'Server error' });
   }
 });
+
+
+ // ---------------------------------------------------------------
+ // FR-05 - Shopping List (one active list: the most recent one)
+ // ---------------------------------------------------------------
+ app.get('/api/shopping-lists', async (req, res) => {
+   try {
+     const list = await ShoppingList.findOne().sort({ createdAt: -1 });
+     res.json(list || { _id: null, items: [] });
+   } catch (error) {
+     res.status(500).json({ message: 'Server error' });
+   }
+ });
+
+ app.post('/api/shopping-lists', async (req, res) => {
+   try {
+     const { items } = req.body;
+     if (!Array.isArray(items) || items.length === 0) {
+       return res.status(400).json({ message: 'Items must be a non-empty array' });
+     }
+     for (const item of items) {
+       if (!item || typeof item.name !== 'string' || !item.name.trim()) {
+         return res.status(400).json({ message: 'Every item needs a name' });
+       }
+       if (!isNonNegative(item.estimatedPrice)) {
+         return res.status(400).json({ message: 'Estimated price must be a non-negative number' });
+       }
+     }
+     const newItems = items.map((i) => ({ name: i.name.trim(), estimatedPrice: i.estimatedPrice }));
+
+     let list = await ShoppingList.findOne().sort({ createdAt: -1 });
+     if (list) {
+       list.items.push(...newItems);
+       await list.save();
+     } else {
+       list = await ShoppingList.create({ items: newItems });
+     }
+     res.status(201).json(list);
+   } catch (error) {
+     res.status(500).json({ message: 'Server error' });
+   }
+ });
+
+ app.patch('/api/shopping-lists/:listId/items/:itemId', async (req, res) => {
+   try {
+     const { listId, itemId } = req.params;
+     const { purchased } = req.body;
+     if (!isValidId(listId) || !isValidId(itemId)) return res.status(400).json({ message: 'Invalid ID' });
+     if (typeof purchased !== 'boolean') return res.status(400).json({ message: 'Purchased must be true or false' });
+
+     const list = await ShoppingList.findOneAndUpdate(
+       { _id: listId, 'items._id': itemId },
+       { $set: { 'items.$.purchased': purchased } },
+       { new: true }
+     );
+     if (!list) return res.status(404).json({ message: 'Item not found' });
+     res.json(list);
+   } catch (error) {
+     res.status(500).json({ message: 'Server error' });
+   }
+ });
+
+ app.delete('/api/shopping-lists/:listId/items/:itemId', async (req, res) => {
+   try {
+     const { listId, itemId } = req.params;
+     if (!isValidId(listId) || !isValidId(itemId)) return res.status(400).json({ message: 'Invalid ID' });
+
+     const list = await ShoppingList.findOneAndUpdate(
+       { _id: listId, 'items._id': itemId },
+       { $pull: { items: { _id: itemId } } },
+       { new: true }
+     );
+     if (!list) return res.status(404).json({ message: 'Item not found' });
+     res.json(list);
+   } catch (error) {
+     res.status(500).json({ message: 'Server error' });
+   }
+ });
 
 // ---------------------------------------------------------------
 // Production: serve the built React app from the same server
