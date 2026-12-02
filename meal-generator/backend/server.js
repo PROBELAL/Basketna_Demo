@@ -4,7 +4,7 @@ const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
-const { Meal, SavedPlan } = require('./schemas');
+const { Meal, SavedPlan, HealthCalculation } = require('./schemas');
 
 const app = express();
 app.use(cors());
@@ -174,6 +174,48 @@ app.delete('/api/plans/:id', async (req, res) => {
     const plan = await SavedPlan.findByIdAndDelete(req.params.id);
     if (!plan) return res.status(404).json({ message: 'Plan not found' });
     res.json({ message: 'Plan deleted' });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// ---------------------------------------------------------------
+// FR-04 - BMI & Calories
+// BMI = kg / m^2
+// TDEE assumption (SRS gives no sex/activity): Mifflin-St Jeor with the
+// average of the male (+5) and female (-161) constants = -78,
+// multiplied by a sedentary activity factor of 1.2.
+// ---------------------------------------------------------------
+app.post('/api/calculations', async (req, res) => {
+  try {
+    const { weightKg, heightCm, age } = req.body;
+    if (!isPositive(weightKg) || !isPositive(heightCm) || !isPositive(age)) {
+      return res.status(400).json({ message: 'Weight, height, and age must be positive numbers' });
+    }
+
+    const heightM = heightCm / 100;
+    const bmi = Math.round((weightKg / (heightM * heightM)) * 10) / 10;
+    let bmiCategory = 'Obese';
+    if (bmi < 18.5) bmiCategory = 'Underweight';
+    else if (bmi < 25) bmiCategory = 'Normal';
+    else if (bmi < 30) bmiCategory = 'Overweight';
+
+    const bmr = 10 * weightKg + 6.25 * heightCm - 5 * age - 78;
+    const dailyCalories = Math.round(bmr * 1.2);
+
+    const calculation = await HealthCalculation.create({
+      weightKg, heightCm, age, bmi, bmiCategory, dailyCalories,
+    });
+    res.status(201).json(calculation);
+  } catch (error) {
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+app.get('/api/calculations', async (req, res) => {
+  try {
+    const history = await HealthCalculation.find().sort({ createdAt: -1 }).limit(10);
+    res.json(history);
   } catch (error) {
     res.status(500).json({ message: 'Server error' });
   }

@@ -2,8 +2,9 @@ import { useState } from 'react';
 import MealsCatalog from '../components/MealsCatalog/MealsCatalog.jsx';
 import PlanGenerator from '../components/PlanGenerator/PlanGenerator.jsx';
 import SavedPlans from '../components/SavedPlans/SavedPlans.jsx';
+import BmiCalculator from '../components/BmiCalculator/BmiCalculator.jsx';
 
-const tabs = ['Plan Generator', 'Meals Catalog', 'Saved Plans'];
+const tabs = ['Plan Generator', 'Meals Catalog', 'Saved Plans', 'BMI & Calories'];
 
 export default function Dashboard() {
   const [activeTab, setActiveTab] = useState(tabs[0]);
@@ -42,6 +43,7 @@ export default function Dashboard() {
         )}
         {activeTab === 'Meals Catalog' && <MealsCatalog />}
         {activeTab === 'Saved Plans' && <SavedPlans currentPlan={currentPlan} />}
+        {activeTab === 'BMI & Calories' && <BmiCalculator />}
       </main>
 
       <footer>

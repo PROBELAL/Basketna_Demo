@@ -1,0 +1,8 @@
+.title {
+  margin-top: 0;
+}
+
+.num {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

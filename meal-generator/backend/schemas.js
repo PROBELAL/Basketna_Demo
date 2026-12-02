@@ -21,7 +21,19 @@ const savedPlanSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now },
 });
 
+// FR-04 - HealthCalculations
+const healthCalculationSchema = new mongoose.Schema({
+  weightKg: { type: Number, required: true },
+  heightCm: { type: Number, required: true },
+  age: { type: Number, required: true },
+  bmi: { type: Number, required: true },
+  bmiCategory: { type: String, required: true },
+  dailyCalories: { type: Number, required: true },
+  createdAt: { type: Date, default: Date.now },
+});
+
 module.exports = {
   Meal: mongoose.model('Meal', mealSchema, 'Meals'),
   SavedPlan: mongoose.model('SavedPlan', savedPlanSchema, 'SavedPlans'),
+  HealthCalculation: mongoose.model('HealthCalculation', healthCalculationSchema, 'HealthCalculations'),
 };
