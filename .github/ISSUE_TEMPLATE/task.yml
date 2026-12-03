@@ -13,13 +13,13 @@ body:
         - FR-03 Saved Plans
         - FR-04 BMI & Calories
         - FR-05 Shopping List
-        - CI/CD & DevOps
+        - GitHub Actions / project tooling
         - Docs
     validations:
       required: true
   - type: textarea
     id: todo
-    attributes: 
+    attributes:
       label: To do
       value: |
         - [ ] 

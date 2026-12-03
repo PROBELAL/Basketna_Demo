@@ -9,7 +9,6 @@ echo "Creating labels..."
 gh label create "bug"          --color d73a4a --description "Something is broken"        --force
 gh label create "enhancement"  --color a2eeef --description "New feature or improvement" --force
 gh label create "task"         --color 0e8a16 --description "Assigned piece of work"     --force
-gh label create "ci/cd"        --color 5319e7 --description "Pipelines and deployment"   --force
 gh label create "FR-01 meals"  --color fbca04 --force
 gh label create "FR-02 plan"   --color fbca04 --force
 gh label create "FR-03 saved"  --color fbca04 --force
@@ -66,10 +65,5 @@ new_issue "[Task]: FR-05 Shopping List" "task,FR-05 shopping" "Files: \`frontend
 
 Done when: the FR-05 tests pass in CI and the tab works on the dashboard."
 
-new_issue "[Task]: Set up CI/CD and deployment" "task,ci/cd" "- [ ] Push the repo and check the **CI** workflow is green (Actions tab)
-- [ ] Protect \`main\`: Settings → Branches → require the CI checks before merging
-- [ ] After a merge to \`main\`, check the **CD** workflow published the image to GitHub Packages (ghcr.io)
-- [ ] (Optional) Create a Render web service from the image, add \`MONGO_URI\` there, and save its deploy hook as the secret \`RENDER_DEPLOY_HOOK_URL\`
-- [ ] Add the app's public URL to the README 
 
 echo "Done."

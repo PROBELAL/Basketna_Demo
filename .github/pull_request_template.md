@@ -8,9 +8,11 @@ Closes #
 - [ ] FR-03 Saved Plans
 - [ ] FR-04 BMI & Calories
 - [ ] FR-05 Shopping List
-- [ ] CI/CD / docs
+- [ ] GitHub Actions / docs / tooling
 
-## Checklist
-- [ ] `npm test` passes in `backend/`
-- [ ] `npm run build` passes in `frontend/`
-- [ ] No `.env` or passwords committed
+## Local verification
+- [ ] Backend starts with `npm run dev` from `meal-generator/backend/`
+- [ ] Frontend starts with `npm run dev` from `meal-generator/frontend/`
+- [ ] `npm test` passes in `meal-generator/backend/`
+- [ ] `npm run build` passes in `meal-generator/frontend/`
+- [ ] No `.env` file, passwords, or database credentials are committed
