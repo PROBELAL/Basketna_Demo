@@ -48,6 +48,8 @@ test('FR-02 regenerate avoids the current meals', { skip: skipDb }, async () => 
 });
 
 const { Price } = require('../schemas');
+const seed = require('../seed');
+app.locals.today = '2026-11-01';
 
 // F-04 weekly planner coverage. Day 0 is Saturday; the plan uses 7 x 3 named slots.
 test('F-04 rejects invalid weekly request data', async () => {
