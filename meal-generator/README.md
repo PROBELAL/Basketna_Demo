@@ -3,9 +3,15 @@
 React (Vite) frontend + Node/Express backend + MongoDB, built per the architecture blueprint v3.
 
 ```
-backend/   server.js (all endpoints) + schemas.js (4 models)
+backend/   server.js (all endpoints) + schemas.js (all models)
 frontend/  React: pages/Dashboard.jsx + 5 feature components, each with its own fetch() calls
 ```
+
+## Upgrade: shop prices and the weekly planner
+
+Each of the five features was upgraded in place; see `PART-1-README.md` to `PART-5-README.md`.
+Run `npm run seed` once in `backend/` to load the meals, shops and prices from `mock-data.json`.
+It only adds what is missing, so it is safe to run again.
 
 ## Run
 

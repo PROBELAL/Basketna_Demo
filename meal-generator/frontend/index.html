@@ -91,7 +91,7 @@
       .hero h1 { color: #fff; margin: 0 0 0.25rem; }
       .hero p { margin: 0; font-size: 1.05rem; max-width: 40rem; }
       .hero .deco {
-        display: none; position: absolute; right: -0.5rem; bottom: -0.75rem; font-size: 4rem; opacity: 0.25;
+        display: none; position: absolute; inset-inline-end: -0.5rem; bottom: -0.75rem; font-size: 4rem; opacity: 0.25;
         letter-spacing: 0.2rem; pointer-events: none; user-select: none;
       }
 
@@ -119,6 +119,7 @@
       .stat:nth-child(1) strong { color: var(--tomato); }
       .stat:nth-child(2) strong { color: var(--nile); }
       .stat:nth-child(3) strong { color: var(--mint); }
+      .stat:nth-child(4) strong { color: var(--saffron); }
 
       /* Meal cards */
       .meal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
@@ -142,10 +143,11 @@
 
       /* Forms and buttons */
       form label { display: block; margin: 0 0 0.75rem; font-size: 0.9rem; font-weight: 600; }
-      input, select, button {
+      input, select, textarea, button {
         font: inherit; color: var(--ink); background: var(--bg);
         border: 1px solid var(--line); border-radius: 10px; padding: 0.45rem 0.6rem;
       }
+      textarea { width: 100%; resize: vertical; }
       form label input, form label select { display: block; width: 100%; margin-top: 0.25rem; font-weight: 400; }
       .form-row { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: flex-end; }
       .form-row label { margin: 0; flex: 1 1 150px; }
@@ -161,13 +163,28 @@
       button.danger:hover { background: var(--tomato-soft); }
       .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.75rem 0 0.25rem; }
 
+      /* Links, view switches and filters */
+      a { color: var(--nile); }
+      button.link, button.link:hover { background: none; border: 0; border-radius: 0; padding: 0; color: var(--nile); text-decoration: underline; }
+      .pills { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-bottom: 0.75rem; }
+      .pills button { background: var(--surface); color: var(--ink); border: 1px solid var(--line); padding: 0.25rem 0.8rem; font-weight: 600; font-size: 0.9rem; }
+      .pills button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+      .top nav button.lang { border: 1px solid var(--line); }
+      td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+      summary { cursor: pointer; font-weight: 600; }
+      .card > summary + * { margin-top: 0.75rem; }
+
       @media (min-width: 640px) {
-        .stats { grid-template-columns: repeat(3, 1fr); }
+        .stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
         .hero { padding: 2rem 2.5rem; }
         .hero .deco { display: block; }
       }
       @media (prefers-reduced-motion: reduce) {
         * { transition: none !important; }
+      }
+      @media print {
+        .top, .hero, .pills, .actions, button, form, footer { display: none; }
+        .card { box-shadow: none; break-inside: avoid; }
       }
     </style>
   </head>
