@@ -91,6 +91,23 @@ const savedPlanSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now },
 });
 
+// FR-03 - WeeklyPlans
+const weeklyPlanSchema = new mongoose.Schema({
+  title: { type: String, required: true, maxlength: 120 },
+  people: { type: Number, required: true, min: 1, max: 20, validate: Number.isInteger },
+  plan: { type: Object, required: true }, // { d0_breakfast: meal key, ... }
+  createdAt: { type: Date, default: Date.now },
+});
+
+// FR-03 - Users: the admin
+const userSchema = new mongoose.Schema({
+  email: { type: String, required: true, unique: true, trim: true, lowercase: true, maxlength: 254 },
+  name: { type: String, required: true },
+  passwordHash: { type: String, required: true, select: false, match: /^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/ },
+  role: { type: String, enum: ['admin'], default: 'admin' },
+  createdAt: { type: Date, default: Date.now },
+});
+
 // FR-04 - HealthCalculations
 const healthCalculationSchema = new mongoose.Schema({
   weightKg: { type: Number, required: true },
@@ -123,6 +140,9 @@ module.exports = {
   NutritionTarget: mongoose.model('NutritionTarget', nutritionTargetSchema, 'NutritionTargets'),
   Setting: mongoose.model('Setting', settingSchema, 'Settings'),
   SavedPlan: mongoose.model('SavedPlan', savedPlanSchema, 'SavedPlans'),
+  WeeklyPlan: mongoose.model('WeeklyPlan', weeklyPlanSchema, 'WeeklyPlans'),
+  User: mongoose.model('User', userSchema, 'Users'),
   HealthCalculation: mongoose.model('HealthCalculation', healthCalculationSchema, 'HealthCalculations'),
   ShoppingList: mongoose.model('ShoppingList', shoppingListSchema, 'ShoppingLists'),
 };
+

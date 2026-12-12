@@ -5,6 +5,7 @@ import SavedPlans from '../components/SavedPlans/SavedPlans.jsx';
 import BmiCalculator from '../components/BmiCalculator/BmiCalculator.jsx';
 import ShoppingList from '../components/ShoppingList/ShoppingList.jsx';
 import { text } from '../text.js';
+import Admin from '../components/SavedPlans/Admin.jsx';
 
 const tabs = ['Plan Generator', 'Meals Catalog', 'Saved Plans', 'BMI & Calories', 'Shopping List'];
 
@@ -13,6 +14,7 @@ export default function Dashboard() {
   const [lang, setLang] = useState(localStorage.getItem('lang') === 'ar' ? 'ar' : 'en');
   // The generated plan is shared so Saved Plans can save it
   const [currentPlan, setCurrentPlan] = useState(null);
+  const [user, setUser] = useState(null);
   const [week, setWeek] = useState({ plan: {}, people: '' });
   const tr = (key, vars) => text(key, lang, vars);
 
@@ -22,6 +24,19 @@ export default function Dashboard() {
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.title = tr('document_title');
   }, [lang]);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/auth/me').then((response) => response.json()).then((data) => {
+      if (active) setUser(data.user || null);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
+
+  function openWeek(saved) {
+    setWeek(saved);
+    setActiveTab('Plan Generator');
+  }
 
   return (
     <>
@@ -40,6 +55,7 @@ export default function Dashboard() {
               {tr(tab)}
             </button>
           ))}
+          <button aria-current={activeTab === 'Admin' ? 'page' : undefined} onClick={() => setActiveTab('Admin')}>{tr('nav_admin')}</button>
           <button
             className="lang"
             aria-label={tr('change_language')}
@@ -61,9 +77,10 @@ export default function Dashboard() {
           <PlanGenerator plan={currentPlan} setPlan={setCurrentPlan} lang={lang} week={week} setWeek={setWeek} />
         )}
         {activeTab === 'Meals Catalog' && <MealsCatalog lang={lang} />}
-        {activeTab === 'Saved Plans' && <SavedPlans currentPlan={currentPlan} lang={lang} />}
+        {activeTab === 'Saved Plans' && <SavedPlans currentPlan={currentPlan} lang={lang} week={week} openWeek={openWeek} />}
         {activeTab === 'BMI & Calories' && <BmiCalculator lang={lang} />}
         {activeTab === 'Shopping List' && <ShoppingList lang={lang} />}
+        {activeTab === 'Admin' && <Admin lang={lang} user={user} setUser={setUser} />}
       </main>
 
       <footer>

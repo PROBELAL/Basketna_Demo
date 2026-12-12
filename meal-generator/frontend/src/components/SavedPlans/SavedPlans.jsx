@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { fixed, messageText, text } from '../../text.js';
 import styles from './SavedPlans.module.css';
+import WeeklyPlans from './WeeklyPlans.jsx';
 
-export default function SavedPlans({ currentPlan, lang }) {
+export default function SavedPlans({ currentPlan, lang, week, openWeek }) {
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -65,6 +66,7 @@ export default function SavedPlans({ currentPlan, lang }) {
   }
 
   return (
+    <>
     <section>
       <div className="section-head">
         <h2 className={styles.title}>{tr('Saved Plans')}</h2>
@@ -101,5 +103,7 @@ export default function SavedPlans({ currentPlan, lang }) {
         </article>
       ))}
     </section>
+    <WeeklyPlans lang={lang} week={week} openWeek={openWeek} />
+    </>
   );
 }

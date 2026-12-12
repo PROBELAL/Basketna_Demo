@@ -24,3 +24,7 @@
   color: var(--tomato);
   font-size: 1.2rem;
 }
+
+.login {
+  max-width: 24rem;
+}
