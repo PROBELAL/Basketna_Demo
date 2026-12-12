@@ -7,6 +7,76 @@ const mealSchema = new mongoose.Schema({
   price: { type: Number, required: true, min: 0 },
   calories: { type: Number, required: true, min: 0 },
   allergens: { type: [String], default: [] },
+  // Only on meals with ingredients, which the weekly planner uses
+  key: { type: String, unique: true, sparse: true },
+  nameAr: String,
+  sourceUrl: String,
+  ingredients: { type: [{ _id: false, staple: String, qty: Number }], default: undefined }, // for one adult serving
+});
+
+// FR-01 - Staples: ingredients sold per kg, liter or piece, with nutrition per 100 g
+const stapleSchema = new mongoose.Schema({
+  key: { type: String, required: true, unique: true },
+  nameAr: { type: String, required: true },
+  nameEn: { type: String, required: true },
+  unit: { type: String, enum: ['kg', 'liter', 'piece'], required: true },
+  foodGroup: { type: String, required: true },
+  freshDays: { type: Number, required: true, min: 1 }, // a price older than this is called old
+  compare: { type: Boolean, default: true }, // false: bought elsewhere, such as bread at the bakery
+  gramsPerUnit: Number,
+  nutrition: { kcal: Number, protein_g: Number, fat_g: Number, carbs_g: Number, fiber_g: Number, iron_mg: Number },
+  nutritionSource: String,
+});
+
+// FR-01 - Shops
+const shopSchema = new mongoose.Schema({
+  key: { type: String, required: true, unique: true },
+  nameAr: { type: String, required: true },
+  nameEn: { type: String, required: true },
+  kind: String,
+  inComparison: { type: Boolean, default: true }, // false: official or wholesale reference prices
+  website: String,
+});
+
+// FR-01 - Prices: one dated price at one shop. Never edited or deleted; a wrong one is retracted.
+const priceSchema = new mongoose.Schema({
+  staple: { type: String, required: true, index: true },
+  shop: { type: String, required: true },
+  productTitle: String,
+  packSize: { type: Number, required: true, min: 1e-9 }, // in the staple's unit
+  packPriceEgp: { type: Number, required: true, min: 0.01 },
+  unitPriceEgp: { type: Number, required: true },
+  isPromo: { type: Boolean, default: false },
+  observedOn: { type: String, required: true, match: /^\d{4}-\d{2}-\d{2}$/ },
+  source: { type: String, required: true, enum: ['shop_visit', 'online', 'receipt', 'official', 'wholesale'] },
+  sourceUrl: String,
+  proofNote: String,
+  collector: String,
+  notes: String,
+});
+
+// FR-01 - Retractions
+const retractionSchema = new mongoose.Schema({
+  price: { type: mongoose.Schema.Types.ObjectId, required: true, unique: true },
+  reason: { type: String, required: true },
+  createdAt: { type: Date, default: Date.now },
+});
+
+// FR-01 - NutritionTargets: per adult, per day
+const nutritionTargetSchema = new mongoose.Schema({
+  key: { type: String, required: true, unique: true },
+  labelAr: { type: String, required: true },
+  labelEn: { type: String, required: true },
+  unit: { type: String, required: true },
+  min: Number,
+  max: Number,
+  source: String,
+});
+
+// FR-01 - Settings
+const settingSchema = new mongoose.Schema({
+  key: { type: String, required: true, unique: true },
+  value: { type: String, default: '' },
 });
 
 // FR-03 - SavedPlans
@@ -46,6 +116,12 @@ const shoppingListSchema = new mongoose.Schema({
 
 module.exports = {
   Meal: mongoose.model('Meal', mealSchema, 'Meals'),
+  Staple: mongoose.model('Staple', stapleSchema, 'Staples'),
+  Shop: mongoose.model('Shop', shopSchema, 'Shops'),
+  Price: mongoose.model('Price', priceSchema, 'Prices'),
+  Retraction: mongoose.model('Retraction', retractionSchema, 'Retractions'),
+  NutritionTarget: mongoose.model('NutritionTarget', nutritionTargetSchema, 'NutritionTargets'),
+  Setting: mongoose.model('Setting', settingSchema, 'Settings'),
   SavedPlan: mongoose.model('SavedPlan', savedPlanSchema, 'SavedPlans'),
   HealthCalculation: mongoose.model('HealthCalculation', healthCalculationSchema, 'HealthCalculations'),
   ShoppingList: mongoose.model('ShoppingList', shoppingListSchema, 'ShoppingLists'),

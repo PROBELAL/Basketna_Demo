@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react';
+import { fixed, messageText, text } from '../../text.js';
 import styles from './SavedPlans.module.css';
 
-export default function SavedPlans({ currentPlan }) {
+export default function SavedPlans({ currentPlan, lang }) {
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const tr = (key, vars) => text(key, lang, vars);
+  const mealName = (meal) => (lang === 'ar' && meal.nameAr) || meal.name;
+  const dateTime = (value) => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', {
+    dateStyle: 'medium', timeStyle: 'short',
+  }).format(new Date(value));
 
   async function loadPlans() {
     setLoading(true);
@@ -13,17 +19,17 @@ export default function SavedPlans({ currentPlan }) {
     try {
       const response = await fetch('/api/plans');
       const data = await response.json();
-      if (!response.ok) setError(data.message);
+      if (!response.ok) setError(messageText(data.message, lang));
       else setPlans(data);
     } catch {
-      setError('Could not reach the server');
+      setError(tr('no_server'));
     }
     setLoading(false);
   }
 
   useEffect(() => {
     loadPlans();
-  }, []);
+  }, [lang]);
 
   async function saveCurrentPlan() {
     setError('');
@@ -38,11 +44,11 @@ export default function SavedPlans({ currentPlan }) {
         }),
       });
       const data = await response.json();
-      if (!response.ok) return setError(data.message);
+      if (!response.ok) return setError(messageText(data.message, lang));
       setPlans([data, ...plans]);
-      setMessage('Plan saved');
+      setMessage(tr('plan_saved'));
     } catch {
-      setError('Could not reach the server');
+      setError(tr('no_server'));
     }
   }
 
@@ -51,46 +57,46 @@ export default function SavedPlans({ currentPlan }) {
     try {
       const response = await fetch(`/api/plans/${id}`, { method: 'DELETE' });
       const data = await response.json();
-      if (!response.ok) return setError(data.message);
+      if (!response.ok) return setError(messageText(data.message, lang));
       setPlans(plans.filter((p) => p._id !== id));
     } catch {
-      setError('Could not reach the server');
+      setError(tr('no_server'));
     }
   }
 
   return (
     <section>
       <div className="section-head">
-        <h2 className={styles.title}>Saved Plans</h2>
-        <span className="muted">{plans.length} saved</span>
+        <h2 className={styles.title}>{tr('Saved Plans')}</h2>
+        <span className="muted">{tr('n_saved', { n: plans.length })}</span>
       </div>
 
       <div className="actions">
-        <button className="mint" onClick={saveCurrentPlan} disabled={!currentPlan}>Save current plan</button>
-        {!currentPlan && <span className="muted small">Generate a plan first in Plan Generator.</span>}
+        <button className="mint" onClick={saveCurrentPlan} disabled={!currentPlan}>{tr('save_current_plan')}</button>
+        {!currentPlan && <span className="muted small">{tr('generate_first')}</span>}
       </div>
 
       {message && <p className="flash">{message}</p>}
       {error && <p className="flash warn">{error}</p>}
-      {loading && <p className="muted">Loading…</p>}
-      {!loading && plans.length === 0 && <p className="card muted">No saved plans yet.</p>}
+      {loading && <p className="muted">{tr('loading')}</p>}
+      {!loading && plans.length === 0 && <p className="card muted">{tr('no_saved_plans')}</p>}
 
       {plans.map((plan) => (
         <article key={plan._id} className="card">
           <div className={styles.head}>
-            <span className="muted small">{new Date(plan.createdAt).toLocaleString()}</span>
-            <button className="danger" onClick={() => deletePlan(plan._id)}>Delete</button>
+            <span className="muted small">{dateTime(plan.createdAt)}</span>
+            <button className="danger" onClick={() => deletePlan(plan._id)}>{tr('delete')}</button>
           </div>
           <div className={styles.meals}>
             {['breakfast', 'lunch', 'dinner'].map((type) => (
               <span key={type}>
-                <span className={`chip ${type}`}>{type}</span> {plan.meals[type].name}
+                <span className={`chip ${type}`}>{tr(type)}</span> {mealName(plan.meals[type])}
               </span>
             ))}
           </div>
           <p className={styles.totals}>
-            <strong className={styles.price}>{plan.totalPrice} EGP</strong>
-            <span className="muted"> · 🔥 {plan.totalCalories} kcal</span>
+            <strong className={styles.price}>{fixed(plan.totalPrice)} {tr('egp')}</strong>
+            <span className="muted"> · 🔥 {plan.totalCalories} {tr('kcal_short')}</span>
           </p>
         </article>
       ))}

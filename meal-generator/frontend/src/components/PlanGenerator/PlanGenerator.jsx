@@ -1,13 +1,16 @@
 import { useState } from 'react';
+import { fixed, messageText, text } from '../../text.js';
 import styles from './PlanGenerator.module.css';
 
 const emoji = { breakfast: '🍳', lunch: '🍲', dinner: '🍽️' };
 
-export default function PlanGenerator({ plan, setPlan }) {
+export default function PlanGenerator({ plan, setPlan, lang }) {
   const [budget, setBudget] = useState('');
   const [allergen, setAllergen] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const tr = (key, vars) => text(key, lang, vars);
+  const mealName = (meal) => (lang === 'ar' && meal.nameAr) || meal.name;
 
   async function generate(excludeMealIds = []) {
     setLoading(true);
@@ -19,10 +22,10 @@ export default function PlanGenerator({ plan, setPlan }) {
         body: JSON.stringify({ budget: Number(budget), allergen, excludeMealIds }),
       });
       const data = await response.json();
-      if (!response.ok) setError(data.message);
+      if (!response.ok) setError(messageText(data.message, lang));
       else setPlan(data);
     } catch {
-      setError('Could not reach the server');
+      setError(tr('no_server'));
     }
     setLoading(false);
   }
@@ -39,19 +42,19 @@ export default function PlanGenerator({ plan, setPlan }) {
 
   return (
     <section>
-      <h2 className={styles.title}>Plan my day</h2>
+      <h2 className={styles.title}>{tr('plan_my_day')}</h2>
 
       <form className="card form-row" onSubmit={handleSubmit}>
-        <label>Daily budget (EGP)
+        <label>{tr('daily_budget')}
           <input type="number" min="0" step="any" value={budget} onChange={(e) => setBudget(e.target.value)} required />
         </label>
-        <label>Allergen to avoid (optional)
-          <input placeholder="e.g. Peanuts" value={allergen} onChange={(e) => setAllergen(e.target.value)} />
+        <label>{tr('avoid_allergen')}
+          <input placeholder={tr('example_peanuts')} value={allergen} onChange={(e) => setAllergen(e.target.value)} />
         </label>
-        <button type="submit" disabled={loading}>{loading ? 'Generating…' : 'Generate plan'}</button>
+        <button type="submit" disabled={loading}>{loading ? tr('generating') : tr('generate_plan')}</button>
         {plan && (
           <button type="button" className="secondary" onClick={regenerate} disabled={loading}>
-            Regenerate
+            {tr('regenerate')}
           </button>
         )}
       </form>
@@ -61,9 +64,9 @@ export default function PlanGenerator({ plan, setPlan }) {
       {plan && (
         <>
           <div className="stats">
-            <div className="stat"><strong>{plan.totalPrice} EGP</strong><span>Total price</span></div>
-            <div className="stat"><strong>{plan.totalCalories}</strong><span>Total calories</span></div>
-            <div className="stat"><strong>3</strong><span>Meals today</span></div>
+            <div className="stat"><strong>{fixed(plan.totalPrice)} {tr('egp')}</strong><span>{tr('total_price')}</span></div>
+            <div className="stat"><strong>{plan.totalCalories}</strong><span>{tr('total_calories')}</span></div>
+            <div className="stat"><strong>3</strong><span>{tr('meals_today')}</span></div>
           </div>
 
           <div className="meal-grid">
@@ -73,12 +76,12 @@ export default function PlanGenerator({ plan, setPlan }) {
                 <article key={type} className={`meal ${type}`}>
                   <div className="art" aria-hidden="true">{emoji[type]}</div>
                   <div className="body">
-                    <span><span className={`chip ${type}`}>{type}</span></span>
-                    <h3>{meal.name}</h3>
-                    <div className="cost">{meal.price} <small>EGP</small></div>
-                    <div className="facts"><span>🔥 {meal.calories} kcal</span></div>
+                    <span><span className={`chip ${type}`}>{tr(type)}</span></span>
+                    <h3>{mealName(meal)}</h3>
+                    <div className="cost">{fixed(meal.price)} <small>{tr('egp')}</small></div>
+                    <div className="facts"><span>🔥 {meal.calories} {tr('kcal_short')}</span></div>
                     {meal.allergens.length > 0 && (
-                      <p className="fits">{meal.allergens.map((a) => <span key={a} className="badge">{a}</span>)}</p>
+                      <p className="fits">{meal.allergens.map((a) => <span key={a} className="badge">{tr(`allergen_${a}`) || a}</span>)}</p>
                     )}
                   </div>
                 </article>

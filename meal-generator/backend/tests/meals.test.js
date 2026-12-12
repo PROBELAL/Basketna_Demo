@@ -57,3 +57,82 @@ test('FR-01 lists, adds and deletes meals', { skip: skipDb }, async () => {
   res = await request(app).delete('/api/meals/000000000000000000000001');
   assert.equal(res.status, 404);
 });
+
+// ----- Shop prices, diets and the seeded meals -----
+const seed = require('../seed');
+const { Meal, Price, Retraction } = require('../schemas');
+app.locals.today = '2026-11-01';
+
+test('FR-01 seeding twice adds nothing new and keeps the meals already there', { skip: skipDb }, async () => {
+  await seed();
+  const userMeal = await Meal.findOne({ name: 'Oatmeal' });
+  const [meals, prices] = [await Meal.countDocuments(), await Price.countDocuments()];
+  assert.equal((await seed()).newPrices, 0);
+  assert.equal(await Meal.countDocuments(), meals);
+  assert.equal(await Price.countDocuments(), prices);
+  const retainedUserMeal = await Meal.findOne({ name: 'Oatmeal' });
+  assert.equal(String(retainedUserMeal._id), String(userMeal._id));
+  assert.equal(retainedUserMeal.price, 22);
+});
+
+test('FR-01 metadata includes bilingual products and shops plus available diets', { skip: skipDb }, async () => {
+  await seed();
+  const { status, body } = await request(app).get('/api/meta');
+  assert.equal(status, 200);
+  assert.ok(body.staples.rice.nameEn);
+  assert.ok(body.staples.rice.nameAr);
+  assert.ok(body.shops.some((shop) => shop.key === 'carrefour_eg' && shop.nameEn && shop.nameAr));
+  assert.ok(body.diets.some((diet) => diet.key === 'balanced'));
+  assert.equal(body.stats.meals, 59);
+});
+
+test('FR-01 a seeded meal has a cost at each shop, cheapest first, and diets', { skip: skipDb }, async () => {
+  await seed();
+  const { body } = await request(app).get('/api/meals');
+  const koshari = body.find((m) => m.key === 'koshari');
+  assert.ok(koshari.costs.length > 1);
+  assert.ok(koshari.costs[0].cost <= koshari.costs[1].cost);
+  assert.equal(koshari.price, Math.round(koshari.costs[0].cost * 100) / 100);
+  assert.ok(koshari.diets.includes('vegetarian'));
+  assert.ok(!koshari.diets.includes('keto'));
+  assert.ok(koshari.allergens.includes('Gluten'));
+});
+
+test('FR-01 no meal is free because its price is unknown', { skip: skipDb }, async () => {
+  await seed();
+  assert.equal(await Meal.countDocuments({ price: 0 }), 0);
+});
+
+test('FR-01 the newest price wins, and a retracted price is ignored', { skip: skipDb }, async () => {
+  await seed();
+  const price = { staple: 'rice', shop: 'spinneys_eg', packSize: 1, packPriceEgp: 99, unitPriceEgp: 99, observedOn: '2026-10-31', source: 'shop_visit' };
+  const added = await Price.create(price);
+  let { body } = await request(app).get('/api/prices');
+  assert.equal(body.prices['rice|spinneys_eg'].unitPrice, 99);
+  await Retraction.create({ price: added._id, reason: 'typo' });
+  ({ body } = await request(app).get('/api/prices'));
+  assert.notEqual(body.prices['rice|spinneys_eg'].unitPrice, 99);
+});
+
+test('FR-01 latest prices include their date and outdated status; missing shop prices stay absent', { skip: skipDb }, async () => {
+  await seed();
+  const { status, body } = await request(app).get('/api/prices');
+  assert.equal(status, 200);
+  assert.equal(body.prices['onions|obour_market'].observedOn, '2026-10-23');
+  assert.equal(body.prices['onions|obour_market'].stale, true);
+  assert.equal(body.prices['rice|kazyon_eg'], undefined);
+});
+
+test('FR-01 price history has rows and a chart, excludes future prices, and returns 404 for an unknown staple', { skip: skipDb }, async () => {
+  await seed();
+  await Price.create({
+    staple: 'rice', shop: 'spinneys_eg',
+    packSize: 1, packPriceEgp: 100, unitPriceEgp: 100,
+    observedOn: '2026-11-02', source: 'shop_visit',
+  });
+  const { body } = await request(app).get('/api/prices/rice');
+  assert.ok(body.rows.length > 1);
+  assert.ok(body.rows.every((row) => row.observedOn <= app.locals.today));
+  assert.equal(body.chart.yTicks.length, 4);
+  assert.equal((await request(app).get('/api/prices/nothing')).status, 404);
+});

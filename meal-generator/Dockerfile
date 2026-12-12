@@ -16,7 +16,7 @@ ENV NODE_ENV=production
 WORKDIR /app
 COPY backend/package.json ./
 RUN npm install --omit=dev --no-audit --no-fund
-COPY backend/server.js backend/schemas.js ./
+COPY backend/server.js backend/schemas.js backend/seed.js backend/mock-data.json ./
 COPY --from=frontend /app/frontend/dist ./public
 USER node
 EXPOSE 5000
