@@ -23,7 +23,7 @@ Atlas connection string in `MONGO_URI` (keep `/meal-generator` before the `?`).
 Your IP must be allowed in Atlas → Network Access.
 
 ```bash
-cd meal-generator/backend
+cd backend
 npm install
 npm run seed
 npm start          # API on http://localhost:5000
@@ -32,7 +32,7 @@ npm start          # API on http://localhost:5000
 In a second terminal:
 
 ```bash
-cd meal-generator/frontend
+cd frontend
 npm install
 npm run dev        # app on http://localhost:5173 (proxies /api to the backend)
 ```
@@ -42,7 +42,7 @@ npm run dev        # app on http://localhost:5173 (proxies /api to the backend)
 Run backend tests:
 
 ```bash
-cd meal-generator/backend
+cd backend
 npm test
 ```
 
@@ -56,31 +56,21 @@ MONGO_URI_TEST=mongodb://localhost:27017/meal-generator-test npm test
 Check the frontend build separately:
 
 ```bash
-cd meal-generator/frontend
+cd frontend
 npm run build
 ```
 
 There is no `npm test` script in `frontend/package.json` at this stage.
 
-## CI/CD (GitHub Actions)
+## CI (GitHub Actions)
 
-The workflows are in `.github/` at the **repo root** (next to `meal-generator/`),
-because GitHub only reads them there.
+The CI workflow is `.github/workflows/ci.yml` at the repository root. It runs on pushes
+and pull requests and has two checks:
 
-- **CI** (`.github/workflows/ci.yml`) runs on every push and pull request:
-  backend tests against a temporary MongoDB, frontend build, and a Docker build check.
-- **CD** (`.github/workflows/cd.yml`) runs after CI passes on `main` (or on a `v*` tag):
-  builds one Docker image (API + React app on port 5000) and pushes it to
-  `ghcr.io/<owner>/<repo>`. If the repo secret `RENDER_DEPLOY_HOOK_URL` is set,
-  it also triggers a deploy on Render.
+- **Backend tests** run against a temporary MongoDB service.
+- **Frontend build check** runs `npm run build`.
 
-Run the image yourself:
-
-```bash
-cd meal-generator
-docker build -t meal-generator .
-docker run -p 5000:5000 -e MONGO_URI="<atlas uri>" meal-generator   # http://localhost:5000
-```
+CI does not deploy the application. There is currently no CD workflow configured in this repository.
 
 ## Issues
 
