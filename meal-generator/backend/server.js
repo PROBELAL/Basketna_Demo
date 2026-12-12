@@ -364,9 +364,9 @@ function readPlan(grid, meals) {
   const plan = {};
   for (let day = 0; day < 7; day++) {
     for (const slot of SLOTS) {
-      const key = grid?.[\`d\${day}_\${slot}\`];
+      const key = grid?.[`d${day}_${slot}`];
       if (typeof key === 'string' && Object.hasOwn(meals, key) && meals[key].slot === slot) {
-        plan[\`d\${day}_\${slot}\`] = key;
+        plan[`d${day}_${slot}`] = key;
       }
     }
   }
@@ -421,11 +421,11 @@ function nutritionTargets(body, baseTargets) {
     if (t.key === 'kcal') {
       t.min = Math.round(kcal * 0.75);
       t.max = Math.round(kcal * 1.15);
-      t.source = energy ? \`Mifflin–St Jeor estimate \${Math.round(kcal)} kcal/day\`
+      t.source = energy ? `Mifflin–St Jeor estimate ${Math.round(kcal)} kcal/day`
         : 'WHO EMRO reference 2,000 kcal/day';
     } else if (t.key === 'protein_g' && (valid || rules.proteinPerKg)) {
       t.min = Math.round(proteinPerKg * weight);
-      t.source = \`\${proteinPerKg} g per kg × \${weight} kg\${valid ? '' : ' (reference weight)'}\`;
+      t.source = `${proteinPerKg} g per kg × ${weight} kg${valid ? '' : ' (reference weight)'}`;
     } else if (t.key === 'iron_mg' && valid) {
       t.min = p.sex === 'f' && p.age < 50 ? 16 : 11;
     } else if (t.key === 'fiber_g' && diet === 'diabetes') {
@@ -450,7 +450,7 @@ function packsToBuy(qty, shop, prices) {
   const lines = [];
   const missing = [];
   for (const staple of Object.keys(qty).sort()) {
-    const price = prices[\`\${staple}|\${shop}\`];
+    const price = prices[`${staple}|${shop}`];
     if (!price) { missing.push(staple); continue; }
     const packs = Math.max(1, Math.ceil(qty[staple] / price.packSize - 1e-9));
     const packPrice = price.unitPrice * price.packSize;
@@ -479,7 +479,7 @@ function analyzeWeek(data, plan, people, targets) {
     const row = { shop, total: 0, low: 0, high: 0, missing: [], stale: [], freshShare: 0, oldest: null, lines: {} };
     let fresh = 0;
     for (const [staple, quantity] of Object.entries(qty)) {
-      const price = prices[\`\${staple}|\${shop}\`];
+      const price = prices[`${staple}|${shop}`];
       if (!price) { row.missing.push(staple); continue; }
       const cost = price.unitPrice * quantity;
       row.lines[staple] = cost;
@@ -527,22 +527,22 @@ function analyzeWeek(data, plan, people, targets) {
 async function solve(objective, rows, upper, integer) {
   const number = (value) => Number(value.toFixed(10)).toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 12 });
   const expression = (coeffs) => coeffs.map((coefficient, index) =>
-    coefficient ? \`\${coefficient < 0 ? '-' : '+'} \${number(Math.abs(coefficient))} x\${index}\` : '')
+    coefficient ? `${coefficient < 0 ? '-' : '+'} ${number(Math.abs(coefficient))} x${index}` : '')
     .filter(Boolean).join(' ') || '0 x0';
-  const lines = ['Minimize', \` obj: \${expression(objective)}\`, 'Subject To'];
+  const lines = ['Minimize', ` obj: ${expression(objective)}`, 'Subject To'];
   rows.forEach((row, index) => {
-    if (row.lo != null && row.lo === row.hi) lines.push(\` e\${index}: \${expression(row.coeffs)} = \${number(row.lo)}\`);
+    if (row.lo != null && row.lo === row.hi) lines.push(` e${index}: ${expression(row.coeffs)} = ${number(row.lo)}`);
     else {
-      if (row.lo != null) lines.push(\` l\${index}: \${expression(row.coeffs)} >= \${number(row.lo)}\`);
-      if (row.hi != null) lines.push(\` u\${index}: \${expression(row.coeffs)} <= \${number(row.hi)}\`);
+      if (row.lo != null) lines.push(` l${index}: ${expression(row.coeffs)} >= ${number(row.lo)}`);
+      if (row.hi != null) lines.push(` u${index}: ${expression(row.coeffs)} <= ${number(row.hi)}`);
     }
   });
-  lines.push('Bounds', ...upper.map((hi, index) => \` 0 <= x\${index} <= \${number(hi)}\`));
-  const generals = integer.map((yes, index) => yes ? \`x\${index}\` : '').filter(Boolean).join(' ');
-  if (generals) lines.push('General', \` \${generals}\`);
+  lines.push('Bounds', ...upper.map((hi, index) => ` 0 <= x${index} <= ${number(hi)}`));
+  const generals = integer.map((yes, index) => yes ? `x${index}` : '').filter(Boolean).join(' ');
+  if (generals) lines.push('General', ` ${generals}`);
   lines.push('End');
-  const result = (await highsReady).solve(lines.join('\\n'), { mip_rel_gap: 0 });
-  return result.Status === 'Optimal' ? objective.map((_, index) => result.Columns[\`x\${index}\`].Primal) : null;
+  const result = (await highsReady).solve(lines.join('\n'), { mip_rel_gap: 0 });
+  return result.Status === 'Optimal' ? objective.map((_, index) => result.Columns[`x${index}`].Primal) : null;
 }
 
 async function cheapestWeek(allMeals, shop, targets, maxRepeat) {
@@ -555,19 +555,19 @@ async function cheapestWeek(allMeals, shop, targets, maxRepeat) {
   };
   const active = order.filter((constraint) => limitOf(constraint) != null);
   const attempt = (dropped, soft = false) => {
-    const softMins = soft ? targets.filter((target) => target.min && dropped.includes(\`\${target.key} min\`)) : [];
+    const softMins = soft ? targets.filter((target) => target.min && dropped.includes(`${target.key} min`)) : [];
     const pad = (coeffs, key = -1, value = 0) => [...coeffs, ...softMins.map((_, index) => index === key ? value : 0)];
     const rows = SLOTS.map((slot) => ({ coeffs: pad(meals.map((meal) => meal.slot === slot ? 1 : 0)), lo: 7, hi: 7 }));
     for (const target of targets) {
-      const lo = target.min == null || dropped.includes(\`\${target.key} min\`) ? null : target.min * 7;
-      const hi = target.max == null || dropped.includes(\`\${target.key} max\`) ? null : target.max * 7;
+      const lo = target.min == null || dropped.includes(`${target.key} min`) ? null : target.min * 7;
+      const hi = target.max == null || dropped.includes(`${target.key} max`) ? null : target.max * 7;
       if (lo != null || hi != null) rows.push({ coeffs: pad(meals.map((meal) => meal.nutrition[target.key] ?? 0)), lo, hi });
     }
     softMins.forEach((target, index) => rows.push({
       coeffs: pad(meals.map((meal) => -(meal.nutrition[target.key] ?? 0)), index, target.min * 7), lo: null, hi: 0,
     }));
     return solve(
-      [...meals.map((meal) => meal.costs[shop]), ...softMins.map((target) => -1e5 * (order.indexOf(\`\${target.key} min\`) + 1))],
+      [...meals.map((meal) => meal.costs[shop]), ...softMins.map((target) => -1e5 * (order.indexOf(`${target.key} min`) + 1))],
       rows, [...meals.map(() => maxRepeat), ...softMins.map(() => 1)],
       [...meals.map(() => true), ...softMins.map(() => false)],
     );
@@ -596,7 +596,7 @@ function spreadWeek(meals, counts) {
   const plan = {};
   for (const slot of SLOTS) {
     const picked = meals.flatMap((meal, index) => meal.slot === slot ? Array(counts[index]).fill(meal.key) : []).sort();
-    [0, 2, 4, 6, 1, 3, 5].forEach((day, index) => { plan[\`d\${day}_\${slot}\`] = picked[index]; });
+    [0, 2, 4, 6, 1, 3, 5].forEach((day, index) => { plan[`d${day}_${slot}`] = picked[index]; });
   }
   return plan;
 }
