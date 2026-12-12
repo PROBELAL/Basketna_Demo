@@ -13,6 +13,7 @@ export default function Dashboard() {
   const [lang, setLang] = useState(localStorage.getItem('lang') === 'ar' ? 'ar' : 'en');
   // The generated plan is shared so Saved Plans can save it
   const [currentPlan, setCurrentPlan] = useState(null);
+  const [week, setWeek] = useState({ plan: {}, people: '' });
   const tr = (key, vars) => text(key, lang, vars);
 
   useEffect(() => {
@@ -57,7 +58,7 @@ export default function Dashboard() {
         </section>
 
         {activeTab === 'Plan Generator' && (
-          <PlanGenerator plan={currentPlan} setPlan={setCurrentPlan} lang={lang} />
+          <PlanGenerator plan={currentPlan} setPlan={setCurrentPlan} lang={lang} week={week} setWeek={setWeek} />
         )}
         {activeTab === 'Meals Catalog' && <MealsCatalog lang={lang} />}
         {activeTab === 'Saved Plans' && <SavedPlans currentPlan={currentPlan} lang={lang} />}
