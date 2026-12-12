@@ -2,7 +2,9 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
+const mongoose = require('mongoose');
 const app = require('../server');
+const seed = require('../seed');
 const { skipDb, useTestDb } = require('./helpers');
 
 useTestDb();
@@ -34,4 +36,74 @@ test('FR-04 BMI categories', { skip: skipDb }, async () => {
     const res = await request(app).post('/api/calculations').send({ weightKg, heightCm, age: 30 });
     assert.equal(res.body.bmiCategory, category);
   }
+});
+
+const profile = { sex: 'f', age: 30, weightKg: 70, heightCm: 175, activity: 'sedentary', goal: 'maintain' };
+const targetRequest = (body) => request(app).post('/api/nutrition/targets').send(body);
+
+test('F-08 rejects invalid diets and incomplete or invalid profiles before reading the database', async () => {
+  for (const diet of ['unsupported', '', null, ['balanced']]) await targetRequest({ diet }).expect(400);
+  for (const field of Object.keys(profile)) await targetRequest({ profile: { ...profile, [field]: undefined } }).expect(400);
+  for (const invalid of [{ age: 17 }, { age: 30.5 }, { heightCm: 0 }, { weightKg: [70] },
+    { sex: ['f'] }, { activity: 'unknown' }, { goal: 'unknown' }]) {
+    await targetRequest({ profile: { ...profile, ...invalid } }).expect(400);
+  }
+  await targetRequest({ profile: [] }).expect(400);
+  await targetRequest([]).expect(400);
+});
+
+test('F-08 calculates personal targets without persisting submitted details', { skip: skipDb }, async () => {
+  await seed();
+  const snapshot = async () => {
+    const db = mongoose.connection.db;
+    const names = (await db.listCollections({}, { nameOnly: true }).toArray()).map(({ name }) => name).sort();
+    return Promise.all(names.map(async (name) => [name, await db.collection(name).countDocuments()]));
+  };
+  const before = await snapshot();
+  const response = await targetRequest({ diet: 'balanced', profile: { ...profile, weightKg: '70', privateNote: 'discard' } })
+    .expect(200).expect('Cache-Control', 'no-store');
+  assert.deepEqual(response.body.profile, profile);
+  assert.equal(response.body.energy, 1779.3);
+  assert.equal(response.body.targets.find(({ key }) => key === 'protein_g').min, 58);
+  assert.deepEqual((await request(app).get('/api/calculations').expect(200)).body, []);
+  assert.deepEqual(await snapshot(), before);
+});
+
+test('F-08 changes estimates with activity, sex and goal', { skip: skipDb }, async () => {
+  const estimate = async (fields) => (await targetRequest({ profile: { ...profile, ...fields } }).expect(200)).body.energy;
+  const baseline = await estimate({});
+  assert.ok(await estimate({ activity: 'active' }) > baseline);
+  assert.ok(await estimate({ sex: 'm' }) > baseline);
+  assert.equal(await estimate({ goal: 'gain' }), baseline + 300);
+  assert.equal(await estimate({ goal: 'lose' }), baseline - 500);
+});
+
+test('F-08 accepts all seven diets and returns reference targets without a profile', { skip: skipDb }, async () => {
+  await seed();
+  const diets = ['balanced', 'keto', 'tayyibat', 'vegetarian', 'christian_fasting', 'high_protein', 'diabetes'];
+  const { body: meta } = await request(app).get('/api/meta').expect(200);
+  assert.deepEqual(meta.diets.map(({ key }) => key), diets);
+  for (const diet of diets) {
+    const { body } = await targetRequest({ diet, profile: null }).expect(200);
+    assert.equal(body.diet, diet);
+    assert.equal(body.profile, null);
+    assert.equal(body.energy, null);
+    assert.ok(body.targets.some(({ key }) => key === 'kcal'));
+    if (diet === 'keto') assert.equal(body.targets.find(({ key }) => key === 'net_carbs_g').max, 50);
+  }
+  assert.equal((await targetRequest({}).expect(200)).body.diet, 'balanced');
+});
+
+test('F-08 weekly analysis uses personal targets and ignores meals outside the selected diet', { skip: skipDb }, async () => {
+  await seed();
+  const { body: meta } = await request(app).get('/api/meta').expect(200);
+  const meals = Object.values(meta.meals);
+  const allowed = meals.find((meal) => meal.diets.includes('vegetarian'));
+  const excluded = meals.find((meal) => !meal.diets.includes('vegetarian'));
+  assert.ok(allowed && excluded);
+  const plan = { [`d0_${allowed.slot}`]: allowed.key, [`d1_${excluded.slot}`]: excluded.key };
+  const { body } = await request(app).post('/api/week/analyze').send({ diet: 'vegetarian', profile, plan }).expect(200);
+  assert.deepEqual(body.plan, { [`d0_${allowed.slot}`]: allowed.key });
+  assert.equal(body.checks.find(({ target }) => target.key === 'protein_g').target.min, 58);
+  assert.equal(Object.hasOwn(body, 'profile'), false);
 });

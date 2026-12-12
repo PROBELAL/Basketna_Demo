@@ -5,7 +5,7 @@ import styles from './PlanGenerator.module.css';
 
 const slots = ['breakfast', 'lunch', 'dinner'];
 
-export default function WeekPlanner({ lang, week, setWeek }) {
+export default function WeekPlanner({ lang, week, setWeek, nutrition }) {
   const [meta, setMeta] = useState(null);
   const [analysis, setAnalysis] = useState(null);
   const [suggestion, setSuggestion] = useState(null);
@@ -13,6 +13,7 @@ export default function WeekPlanner({ lang, week, setWeek }) {
   const [loading, setLoading] = useState('');
   const [error, setError] = useState('');
   const tr = (key, vars) => text(key, lang, vars);
+  const { diet, profile } = nutrition;
 
   useEffect(() => {
     let active = true;
@@ -41,7 +42,7 @@ export default function WeekPlanner({ lang, week, setWeek }) {
         const response = await fetch('/api/week/analyze', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(week),
+          body: JSON.stringify({ ...week, diet, profile: profile ?? undefined }),
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.message || tr('no_server'));
@@ -52,7 +53,7 @@ export default function WeekPlanner({ lang, week, setWeek }) {
     }
     analyze();
     return () => { active = false; };
-  }, [week, meta]);
+  }, [week, meta, diet, profile]);
 
   async function suggest(kind) {
     setLoading(kind);
@@ -62,13 +63,13 @@ export default function WeekPlanner({ lang, week, setWeek }) {
       const response = await fetch(`/api/week/${kind}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ people: week.people, budget: Number(budget) }),
+        body: JSON.stringify({ people: week.people, budget: Number(budget), diet, profile: profile ?? undefined }),
       });
       const data = await response.json();
       if (!response.ok) {
         setError(data.notice === 'budget_too_low'
           ? tr(data.notice, { minimum: money(data.minimum) })
-          : data.message || tr('no_server'));
+          : data.notice ? tr(data.notice) : data.message || tr('no_server'));
       } else {
         setSuggestion({ ...data, kind });
         setWeek({ ...week, plan: data.plan });
@@ -81,7 +82,7 @@ export default function WeekPlanner({ lang, week, setWeek }) {
   }
 
   function chooseMeal(cell, key) {
-    const plan = { ...week.plan };
+    const plan = Object.fromEntries(Object.entries(week.plan).filter(([, meal]) => fitsDiet(meta.meals[meal])));
     if (key) plan[cell] = key;
     else delete plan[cell];
     setSuggestion(null);
@@ -91,6 +92,7 @@ export default function WeekPlanner({ lang, week, setWeek }) {
   if (!meta) return <p className={error ? 'flash warn' : 'muted'}>{error || tr('loading')}</p>;
   if (Object.keys(meta.meals).length === 0) return <p className="card muted">{tr('no_prices')}</p>;
 
+  const fitsDiet = (meal) => meal?.diets.includes(diet);
   const shopName = (key) => nameOf(meta.shops.find((shop) => shop.key === key), lang) || key;
   const targetName = (key) => {
     const target = analysis?.checks.find((check) => check.target.key === key)?.target;
@@ -101,6 +103,7 @@ export default function WeekPlanner({ lang, week, setWeek }) {
   return (
     <>
       <h2 className={styles.title}>{tr('plan_my_week')}</h2>
+      <p className="muted small">{tr(`diet_${diet}`)}</p>
       <div className="card">
         <form className="form-row" onSubmit={(event) => { event.preventDefault(); suggest('cheapest'); }}>
           <label>{tr('people')}
@@ -157,9 +160,9 @@ export default function WeekPlanner({ lang, week, setWeek }) {
                 <th>{dayName}</th>
                 {slots.map((slot) => {
                   const cell = `d${day}_${slot}`;
-                  const chosen = week.plan[cell] || '';
+                  const chosen = fitsDiet(meta.meals[week.plan[cell]]) ? week.plan[cell] : '';
                   const choices = Object.values(meta.meals).filter((meal) =>
-                    meal.slot === slot && (meal.diets.includes('balanced') || meal.key === chosen));
+                    meal.slot === slot && fitsDiet(meal));
                   return (
                     <td key={slot}>
                       <select aria-label={`${dayName} ${tr(slot)}`} value={chosen}

@@ -5,8 +5,8 @@ import styles from './PlanGenerator.module.css';
 
 const emoji = { breakfast: '🍳', lunch: '🍲', dinner: '🍽️' };
 
-export default function PlanGenerator({ plan, setPlan, lang, week, setWeek }) {
-  const [view, setView] = useState(Object.keys(week.plan).length > 0 ? 'week' : 'day');
+export default function PlanGenerator({ plan, setPlan, lang, week, setWeek, nutrition, initialView }) {
+  const [view, setView] = useState(initialView ?? (Object.keys(week.plan).length > 0 ? 'week' : 'day'));
   const [budget, setBudget] = useState('');
   const [allergen, setAllergen] = useState('');
   const [loading, setLoading] = useState(false);
@@ -53,7 +53,7 @@ export default function PlanGenerator({ plan, setPlan, lang, week, setWeek }) {
         ))}
       </div>
 
-      {view === 'week' && <WeekPlanner lang={lang} week={week} setWeek={setWeek} />}
+      {view === 'week' && <WeekPlanner lang={lang} week={week} setWeek={setWeek} nutrition={nutrition} />}
 
       {view === 'day' && <>
         <h2 className={styles.title}>{tr('plan_my_day')}</h2>

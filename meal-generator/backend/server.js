@@ -362,12 +362,13 @@ app.post('/api/generate-plan', async (req, res) => {
 // FR-02 - Weekly planner (F-04)
 // Day 0 is Saturday. Plans use d0_breakfast ... d6_dinner keys.
 // ---------------------------------------------------------------
-function readPlan(grid, meals) {
+function readPlan(grid, meals, diet) {
   const plan = {};
   for (let day = 0; day < 7; day++) {
     for (const slot of SLOTS) {
       const key = grid?.[`d${day}_${slot}`];
-      if (typeof key === 'string' && Object.hasOwn(meals, key) && meals[key].slot === slot) {
+      if (typeof key === 'string' && Object.hasOwn(meals, key) && meals[key].slot === slot
+          && (!diet || meals[key].diets.includes(diet))) {
         plan[`d${day}_${slot}`] = key;
       }
     }
@@ -390,25 +391,34 @@ function readPeople(value, settings) {
   return Number(value);
 }
 
-function nutritionTargets(body, baseTargets) {
+const ACTIVITY_FACTORS = { sedentary: 1.2, light: 1.375, moderate: 1.55, active: 1.725, very_active: 1.9 };
+const GOAL_ADJUSTMENTS = { lose: -500, maintain: 0, gain: 300 };
+const MINIMUM_LOSS_ENERGY = { f: 1200, m: 1500 };
+
+function readNutritionProfile(given) {
+  if (!given || typeof given !== 'object' || Array.isArray(given)) return null;
+  const measurement = (value) => (typeof value === 'number' || typeof value === 'string') ? Number(value) : NaN;
+  const p = {
+    sex: given.sex, age: measurement(given.age), weightKg: measurement(given.weightKg),
+    heightCm: measurement(given.heightCm), activity: given.activity, goal: given.goal,
+  };
+  const valid = typeof p.sex === 'string' && Object.hasOwn(MINIMUM_LOSS_ENERGY, p.sex)
+    && typeof p.activity === 'string' && Object.hasOwn(ACTIVITY_FACTORS, p.activity)
+    && typeof p.goal === 'string' && Object.hasOwn(GOAL_ADJUSTMENTS, p.goal)
+    && Number.isInteger(p.age) && p.age >= 18 && p.age <= 100 && p.weightKg >= 30 && p.weightKg <= 250
+    && p.heightCm >= 120 && p.heightCm <= 230;
+  return valid ? p : null;
+}
+
+function nutritionTargets(body, baseTargets, p = readNutritionProfile(body.profile)) {
   const diet = body.diet || 'balanced';
   const rules = DIETS[diet];
-  const activity = { sedentary: 1.2, light: 1.375, moderate: 1.55, active: 1.725, very_active: 1.9 };
-  const goals = { lose: -500, maintain: 0, gain: 300 };
-  const lowest = { f: 1200, m: 1500 };
-  const given = body.profile || {};
-  const p = {
-    sex: String(given.sex), age: Number(given.age), weightKg: Number(given.weightKg),
-    heightCm: Number(given.heightCm), activity: String(given.activity), goal: String(given.goal),
-  };
-  const valid = Object.hasOwn(lowest, p.sex) && Object.hasOwn(activity, p.activity) && Object.hasOwn(goals, p.goal)
-    && p.age >= 18 && p.age <= 100 && p.weightKg >= 30 && p.weightKg <= 250
-    && p.heightCm >= 120 && p.heightCm <= 230;
+  const valid = p !== null;
   let energy = null;
   if (valid) {
     const bmr = 10 * p.weightKg + 6.25 * p.heightCm - 5 * p.age + (p.sex === 'm' ? 5 : -161);
-    energy = bmr * activity[p.activity] + goals[p.goal];
-    if (p.goal === 'lose') energy = Math.max(energy, lowest[p.sex]);
+    energy = bmr * ACTIVITY_FACTORS[p.activity] + GOAL_ADJUSTMENTS[p.goal];
+    if (p.goal === 'lose') energy = Math.max(energy, MINIMUM_LOSS_ENERGY[p.sex]);
   }
   const kcal = energy ?? 2000;
   const weight = valid ? p.weightKg : 70;
@@ -447,6 +457,24 @@ function nutritionTargets(body, baseTargets) {
   });
   return { diet, profile: valid ? p : null, energy, targets };
 }
+
+app.post('/api/nutrition/targets', async (req, res) => {
+  const body = req.body;
+  if (!body || typeof body !== 'object' || Array.isArray(body)
+      || (body.diet !== undefined && (typeof body.diet !== 'string' || !Object.hasOwn(DIETS, body.diet)))) {
+    return res.status(400).json({ message: 'Invalid diet or request body' });
+  }
+  const profile = readNutritionProfile(body.profile);
+  if (body.profile != null && !profile) {
+    return res.status(400).json({ message: 'Invalid personal profile' });
+  }
+  try {
+    const base = await NutritionTarget.find().sort({ _id: 1 }).lean();
+    res.set('Cache-Control', 'no-store').json(nutritionTargets(body, base, profile));
+  } catch {
+    res.status(500).json({ message: 'Server error' });
+  }
+});
 
 function packsToBuy(qty, shop, prices) {
   const lines = [];
@@ -613,7 +641,7 @@ app.post('/api/week/analyze', async (req, res) => {
     if (!validWeekInput(req.body, true)) return res.status(400).json({ message: 'Invalid weekly plan data' });
     const data = await loadData();
     const { targets } = nutritionTargets(req.body, data.targets);
-    const plan = readPlan(req.body.plan, data.meals);
+    const plan = readPlan(req.body.plan, data.meals, req.body.diet);
     res.json(analyzeWeek(data, plan, readPeople(req.body.people, data.settings), targets));
   } catch (error) {
     res.status(500).json({ message: 'Server error' });
