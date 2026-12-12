@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { fixed, messageText, text } from '../../text.js';
+import WeekPlanner from './WeekPlanner.jsx';
 import styles from './PlanGenerator.module.css';
 
 const emoji = { breakfast: '🍳', lunch: '🍲', dinner: '🍽️' };
 
-export default function PlanGenerator({ plan, setPlan, lang }) {
+export default function PlanGenerator({ plan, setPlan, lang, week, setWeek }) {
+  const [view, setView] = useState(Object.keys(week.plan).length > 0 ? 'week' : 'day');
   const [budget, setBudget] = useState('');
   const [allergen, setAllergen] = useState('');
   const [loading, setLoading] = useState(false);
@@ -26,12 +28,13 @@ export default function PlanGenerator({ plan, setPlan, lang }) {
       else setPlan(data);
     } catch {
       setError(tr('no_server'));
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }
 
-  function handleSubmit(e) {
-    e.preventDefault();
+  function handleSubmit(event) {
+    event.preventDefault();
     generate();
   }
 
@@ -42,54 +45,60 @@ export default function PlanGenerator({ plan, setPlan, lang }) {
 
   return (
     <section>
-      <h2 className={styles.title}>{tr('plan_my_day')}</h2>
-
-      <form className="card form-row" onSubmit={handleSubmit}>
-        <label>{tr('daily_budget')}
-          <input type="number" min="0" step="any" value={budget} onChange={(e) => setBudget(e.target.value)} required />
-        </label>
-        <label>{tr('avoid_allergen')}
-          <input placeholder={tr('example_peanuts')} value={allergen} onChange={(e) => setAllergen(e.target.value)} />
-        </label>
-        <button type="submit" disabled={loading}>{loading ? tr('generating') : tr('generate_plan')}</button>
-        {plan && (
-          <button type="button" className="secondary" onClick={regenerate} disabled={loading}>
-            {tr('regenerate')}
+      <div className="pills">
+        {['day', 'week'].map((item) => (
+          <button key={item} aria-pressed={view === item} onClick={() => setView(item)}>
+            {tr(`plan_my_${item}`)}
           </button>
-        )}
-      </form>
+        ))}
+      </div>
 
-      {error && <p className="flash warn">{error}</p>}
+      {view === 'week' && <WeekPlanner lang={lang} week={week} setWeek={setWeek} />}
 
-      {plan && (
-        <>
+      {view === 'day' && <>
+        <h2 className={styles.title}>{tr('plan_my_day')}</h2>
+        <form className="card form-row" onSubmit={handleSubmit}>
+          <label>{tr('daily_budget')}
+            <input type="number" min="0" step="any" value={budget}
+              onChange={(event) => setBudget(event.target.value)} required />
+          </label>
+          <label>{tr('avoid_allergen')}
+            <input placeholder={tr('example_peanuts')} value={allergen}
+              onChange={(event) => setAllergen(event.target.value)} />
+          </label>
+          <button type="submit" disabled={loading}>{loading ? tr('generating') : tr('generate_plan')}</button>
+          {plan && <button type="button" className="secondary" onClick={regenerate} disabled={loading}>
+            {tr('regenerate')}
+          </button>}
+        </form>
+
+        {error && <p className="flash warn">{error}</p>}
+        {plan && <>
           <div className="stats">
             <div className="stat"><strong>{fixed(plan.totalPrice)} {tr('egp')}</strong><span>{tr('total_price')}</span></div>
             <div className="stat"><strong>{plan.totalCalories}</strong><span>{tr('total_calories')}</span></div>
             <div className="stat"><strong>3</strong><span>{tr('meals_today')}</span></div>
           </div>
-
           <div className="meal-grid">
             {['breakfast', 'lunch', 'dinner'].map((type) => {
               const meal = plan.meals[type];
-              return (
-                <article key={type} className={`meal ${type}`}>
-                  <div className="art" aria-hidden="true">{emoji[type]}</div>
-                  <div className="body">
-                    <span><span className={`chip ${type}`}>{tr(type)}</span></span>
-                    <h3>{mealName(meal)}</h3>
-                    <div className="cost">{fixed(meal.price)} <small>{tr('egp')}</small></div>
-                    <div className="facts"><span>🔥 {meal.calories} {tr('kcal_short')}</span></div>
-                    {meal.allergens.length > 0 && (
-                      <p className="fits">{meal.allergens.map((a) => <span key={a} className="badge">{tr(`allergen_${a}`) || a}</span>)}</p>
-                    )}
-                  </div>
-                </article>
-              );
+              return <article key={type} className={`meal ${type}`}>
+                <div className="art" aria-hidden="true">{emoji[type]}</div>
+                <div className="body">
+                  <span><span className={`chip ${type}`}>{tr(type)}</span></span>
+                  <h3>{mealName(meal)}</h3>
+                  <div className="cost">{fixed(meal.price)} <small>{tr('egp')}</small></div>
+                  <div className="facts"><span>🔥 {meal.calories} {tr('kcal_short')}</span></div>
+                  {meal.allergens.length > 0 && <p className="fits">
+                    {meal.allergens.map((allergenName) => <span key={allergenName} className="badge">
+                      {tr(`allergen_${allergenName}`) || allergenName}</span>)}
+                  </p>}
+                </div>
+              </article>;
             })}
           </div>
-        </>
-      )}
+        </>}
+      </>}
     </section>
   );
 }

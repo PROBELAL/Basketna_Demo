@@ -1,3 +1,23 @@
 .title {
   margin-top: 0;
 }
+
+.budget {
+  border: 2px dashed var(--saffron);
+  background: var(--saffron-soft);
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem 0.2rem;
+}
+.week select { width: 100%; min-width: 9rem; }
+.advice { border-inline-start: 6px solid var(--saffron); font-size: 1.05rem; }
+.clear { border-color: var(--mint); background: var(--mint-soft); }
+.bars { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.55rem; }
+.bars li { display: grid; grid-template-columns: minmax(6rem, 9rem) 1fr; gap: 0.6rem; align-items: center; font-size: 0.9rem; font-weight: 600; }
+.track { background: var(--line); border-radius: 999px; }
+.fill { display: block; min-width: 6rem; padding: 0.15rem 0.7rem; border-radius: 999px; background: var(--nile); color: var(--on-accent); text-align: end; white-space: nowrap; }
+.best { background: var(--mint); }
+.incomplete { background: var(--muted); }
+.bestRow > * { background: var(--mint-soft); }
+.rings { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.75rem; margin-bottom: 0.75rem; text-align: center; }
+.rings > div { display: flex; flex-direction: column; align-items: center; }
+.rings svg { width: 88px; height: 88px; }

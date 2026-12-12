@@ -10,6 +10,7 @@ const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
+const highsReady = require('highs')(); // HiGHS mixed-integer optimizer for weekly plans
 const {
   Meal, Staple, Shop, Price, Retraction, NutritionTarget, Setting,
   SavedPlan, HealthCalculation, ShoppingList,
@@ -349,6 +350,359 @@ app.post('/api/generate-plan', async (req, res) => {
       totalPrice: pick.totalPrice,
       totalCalories: pick.b.calories + pick.l.calories + pick.d.calories,
     });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+
+// ---------------------------------------------------------------
+// FR-02 - Weekly planner (F-04)
+// Day 0 is Saturday. Plans use d0_breakfast ... d6_dinner keys.
+// ---------------------------------------------------------------
+function readPlan(grid, meals) {
+  const plan = {};
+  for (let day = 0; day < 7; day++) {
+    for (const slot of SLOTS) {
+      const key = grid?.[`d${day}_${slot}`];
+      if (typeof key === 'string' && Object.hasOwn(meals, key) && meals[key].slot === slot) {
+        plan[`d${day}_${slot}`] = key;
+      }
+    }
+  }
+  return plan;
+}
+
+function validWeekInput(body, requirePlan = false) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return false;
+  if (requirePlan && (!body.plan || typeof body.plan !== 'object' || Array.isArray(body.plan))) return false;
+  if (body.people !== undefined && body.people !== '' &&
+      (!Number.isInteger(Number(body.people)) || Number(body.people) < 1 || Number(body.people) > 20)) return false;
+  if (body.diet !== undefined && (typeof body.diet !== 'string' || !Object.hasOwn(DIETS, body.diet))) return false;
+  if (body.profile !== undefined && (!body.profile || typeof body.profile !== 'object' || Array.isArray(body.profile))) return false;
+  return true;
+}
+
+function readPeople(value, settings) {
+  if (value === undefined || value === '') return Number(settings.default_people);
+  return Number(value);
+}
+
+function nutritionTargets(body, baseTargets) {
+  const diet = body.diet || 'balanced';
+  const rules = DIETS[diet];
+  const activity = { sedentary: 1.2, light: 1.375, moderate: 1.55, active: 1.725, very_active: 1.9 };
+  const goals = { lose: -500, maintain: 0, gain: 300 };
+  const lowest = { f: 1200, m: 1500 };
+  const given = body.profile || {};
+  const p = {
+    sex: String(given.sex), age: Number(given.age), weightKg: Number(given.weightKg),
+    heightCm: Number(given.heightCm), activity: String(given.activity), goal: String(given.goal),
+  };
+  const valid = Object.hasOwn(lowest, p.sex) && Object.hasOwn(activity, p.activity) && Object.hasOwn(goals, p.goal)
+    && p.age >= 18 && p.age <= 100 && p.weightKg >= 30 && p.weightKg <= 250
+    && p.heightCm >= 120 && p.heightCm <= 230;
+  let energy = null;
+  if (valid) {
+    const bmr = 10 * p.weightKg + 6.25 * p.heightCm - 5 * p.age + (p.sex === 'm' ? 5 : -161);
+    energy = bmr * activity[p.activity] + goals[p.goal];
+    if (p.goal === 'lose') energy = Math.max(energy, lowest[p.sex]);
+  }
+  const kcal = energy ?? 2000;
+  const weight = valid ? p.weightKg : 70;
+  const proteinPerKg = rules.proteinPerKg ?? 0.83;
+  const targets = [];
+  for (const base of baseTargets) {
+    if (rules.dropTargets?.includes(base.key)) continue;
+    const t = {
+      key: base.key, labelAr: base.labelAr, labelEn: base.labelEn, unit: base.unit,
+      min: base.min ?? null, max: base.max ?? null, source: base.source || '',
+    };
+    if (t.key === 'kcal') {
+      t.min = Math.round(kcal * 0.75);
+      t.max = Math.round(kcal * 1.15);
+      t.source = energy ? `Mifflin–St Jeor estimate ${Math.round(kcal)} kcal/day`
+        : 'WHO EMRO reference 2,000 kcal/day';
+    } else if (t.key === 'protein_g' && (valid || rules.proteinPerKg)) {
+      t.min = Math.round(proteinPerKg * weight);
+      t.source = `${proteinPerKg} g per kg × ${weight} kg${valid ? '' : ' (reference weight)'}`;
+    } else if (t.key === 'iron_mg' && valid) {
+      t.min = p.sex === 'f' && p.age < 50 ? 16 : 11;
+    } else if (t.key === 'fiber_g' && diet === 'diabetes') {
+      t.min = Math.round((14 * kcal) / 1000);
+      t.source = 'Dietary Guidelines for Americans: 14 g per 1,000 kcal';
+    }
+    targets.push(t);
+  }
+  if (diet === 'keto') targets.push({
+    key: 'net_carbs_g', min: null, max: 50, labelAr: 'الكربوهيدرات الصافية',
+    labelEn: 'Net carbs', unit: 'g', source: 'ADA 2019 consensus: 20–50 g non-fiber carbs a day',
+  });
+  if (diet === 'diabetes') targets.push({
+    key: 'carbs_g', min: null, max: Math.round((0.45 * kcal) / 4),
+    labelAr: 'الكربوهيدرات', labelEn: 'Carbohydrates', unit: 'g',
+    source: 'ADA 2019 consensus: low carbohydrate = up to 45% of calories',
+  });
+  return { diet, profile: valid ? p : null, energy, targets };
+}
+
+function packsToBuy(qty, shop, prices) {
+  const lines = [];
+  const missing = [];
+  for (const staple of Object.keys(qty).sort()) {
+    const price = prices[`${staple}|${shop}`];
+    if (!price) { missing.push(staple); continue; }
+    const packs = Math.max(1, Math.ceil(qty[staple] / price.packSize - 1e-9));
+    const packPrice = price.unitPrice * price.packSize;
+    lines.push({
+      staple, qty: qty[staple], packs, packSize: price.packSize, packPrice,
+      cost: packs * packPrice, leftover: packs * price.packSize - qty[staple], price,
+    });
+  }
+  return { lines, missing, total: lines.reduce((sum, line) => sum + line.cost, 0) };
+}
+
+function analyzeWeek(data, plan, people, targets) {
+  const { staples, prices, meals, settings } = data;
+  const allQty = {};
+  const daily = { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0, fiber_g: 0, iron_mg: 0, veg_fruit_g: 0, net_carbs_g: 0 };
+  const unknown = new Set();
+  for (const key of Object.values(plan)) {
+    for (const [staple, qty] of Object.entries(meals[key].ingredients)) allQty[staple] = (allQty[staple] || 0) + qty * people;
+    for (const nutrient of Object.keys(daily)) daily[nutrient] += meals[key].nutrition[nutrient] || 0;
+    meals[key].unknown.forEach((staple) => unknown.add(staple));
+  }
+  for (const nutrient of Object.keys(daily)) daily[nutrient] /= 7;
+  const qty = Object.fromEntries(Object.entries(allQty).filter(([staple]) => staples[staple].compare));
+  const totals = [];
+  for (const shop of data.comparisonShops) {
+    const row = { shop, total: 0, low: 0, high: 0, missing: [], stale: [], freshShare: 0, oldest: null, lines: {} };
+    let fresh = 0;
+    for (const [staple, quantity] of Object.entries(qty)) {
+      const price = prices[`${staple}|${shop}`];
+      if (!price) { row.missing.push(staple); continue; }
+      const cost = price.unitPrice * quantity;
+      row.lines[staple] = cost;
+      row.total += cost;
+      row.low += price.low * quantity;
+      row.high += price.high * quantity;
+      if (!row.oldest || price.observedOn < row.oldest) row.oldest = price.observedOn;
+      if (price.stale) row.stale.push(staple);
+      else fresh += cost;
+    }
+    row.freshShare = row.total ? fresh / row.total : 0;
+    if (Object.keys(row.lines).length) totals.push(row);
+  }
+  totals.sort((a, b) => a.missing.length - b.missing.length || a.total - b.total);
+  const complete = totals.filter((row) => row.missing.length === 0);
+  const best = complete[0] || null;
+  const runnerUp = complete[1] || null;
+  const recommendation = {
+    kind: 'empty', best: best || totals[0] || null, runnerUp,
+    saving: runnerUp && best ? runnerUp.total - best.total : 0, split: null,
+  };
+  if (Object.keys(qty).length) {
+    if (!best) recommendation.kind = 'incomplete';
+    else if ([best, runnerUp].some((row) => row && row.freshShare < 0.9)) recommendation.kind = 'stale';
+    else {
+      const clear = !runnerUp || (best.high < runnerUp.low
+        && recommendation.saving >= runnerUp.total * Number(settings.min_saving_pct) / 100);
+      recommendation.kind = clear ? 'single' : 'no_clear_winner';
+    }
+  }
+  const outside = Object.keys(allQty).filter((staple) => !(staple in qty)).map((staple) => ({
+    staple, qty: allQty[staple], unit: staples[staple].unit,
+    known: Object.values(prices).filter((price) => !staples[price.staple].compare
+      && staples[price.staple].unit === staples[staple].unit).sort((a, b) => a.unitPrice - b.unitPrice),
+  }));
+  const checkout = {};
+  for (const row of totals) checkout[row.shop] = row.missing.length ? null : packsToBuy(qty, row.shop, prices).total;
+  const checks = targets.map((target) => {
+    const value = daily[target.key] ?? 0;
+    return { target, value, ok: (target.min == null || value >= target.min) && (target.max == null || value <= target.max) };
+  });
+  return { plan, people, qty, totals, recommendation, daily, checks, unknownNutrition: [...unknown].sort(), outside, checkout, pricedOn: data.date };
+}
+
+async function solve(objective, rows, upper, integer) {
+  const number = (value) => Number(value.toFixed(10)).toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 12 });
+  const expression = (coeffs) => coeffs.map((coefficient, index) =>
+    coefficient ? `${coefficient < 0 ? '-' : '+'} ${number(Math.abs(coefficient))} x${index}` : '')
+    .filter(Boolean).join(' ') || '0 x0';
+  const lines = ['Minimize', ` obj: ${expression(objective)}`, 'Subject To'];
+  rows.forEach((row, index) => {
+    if (row.lo != null && row.lo === row.hi) lines.push(` e${index}: ${expression(row.coeffs)} = ${number(row.lo)}`);
+    else {
+      if (row.lo != null) lines.push(` l${index}: ${expression(row.coeffs)} >= ${number(row.lo)}`);
+      if (row.hi != null) lines.push(` u${index}: ${expression(row.coeffs)} <= ${number(row.hi)}`);
+    }
+  });
+  lines.push('Bounds', ...upper.map((hi, index) => ` 0 <= x${index} <= ${number(hi)}`));
+  const generals = integer.map((yes, index) => yes ? `x${index}` : '').filter(Boolean).join(' ');
+  if (generals) lines.push('General', ` ${generals}`);
+  lines.push('End');
+  const result = (await highsReady).solve(lines.join('\n'), { mip_rel_gap: 0 });
+  return result.Status === 'Optimal' ? objective.map((_, index) => result.Columns[`x${index}`].Primal) : null;
+}
+
+async function cheapestWeek(allMeals, shop, targets, maxRepeat) {
+  const meals = allMeals.filter((meal) => shop in meal.costs);
+  if (!meals.length) return null;
+  const order = ['iron_mg min', 'fiber_g min', 'veg_fruit_g min', 'kcal max', 'protein_g min', 'kcal min'];
+  const limitOf = (constraint) => {
+    const [key, side] = constraint.split(' ');
+    return targets.find((target) => target.key === key && target[side] != null)?.[side] ?? null;
+  };
+  const active = order.filter((constraint) => limitOf(constraint) != null);
+  const attempt = (dropped, soft = false) => {
+    const softMins = soft ? targets.filter((target) => target.min && dropped.includes(`${target.key} min`)) : [];
+    const pad = (coeffs, key = -1, value = 0) => [...coeffs, ...softMins.map((_, index) => index === key ? value : 0)];
+    const rows = SLOTS.map((slot) => ({ coeffs: pad(meals.map((meal) => meal.slot === slot ? 1 : 0)), lo: 7, hi: 7 }));
+    for (const target of targets) {
+      const lo = target.min == null || dropped.includes(`${target.key} min`) ? null : target.min * 7;
+      const hi = target.max == null || dropped.includes(`${target.key} max`) ? null : target.max * 7;
+      if (lo != null || hi != null) rows.push({ coeffs: pad(meals.map((meal) => meal.nutrition[target.key] ?? 0)), lo, hi });
+    }
+    softMins.forEach((target, index) => rows.push({
+      coeffs: pad(meals.map((meal) => -(meal.nutrition[target.key] ?? 0)), index, target.min * 7), lo: null, hi: 0,
+    }));
+    return solve(
+      [...meals.map((meal) => meal.costs[shop]), ...softMins.map((target) => -1e5 * (order.indexOf(`${target.key} min`) + 1))],
+      rows, [...meals.map(() => maxRepeat), ...softMins.map(() => 1)],
+      [...meals.map(() => true), ...softMins.map(() => false)],
+    );
+  };
+  let dropped = null;
+  for (let count = 0; count <= active.length && !dropped; count++) {
+    if (await attempt(active.slice(0, count))) dropped = active.slice(0, count);
+  }
+  if (!dropped) return null;
+  for (const constraint of [...active].reverse()) {
+    const without = dropped.filter((item) => item !== constraint);
+    if (without.length < dropped.length && await attempt(without)) dropped = without;
+  }
+  const result = await attempt(dropped, true);
+  if (!result) return null;
+  const counts = result.slice(0, meals.length).map(Math.round);
+  const relaxed = dropped.filter((constraint) => {
+    const [key, side] = constraint.split(' ');
+    const weekly = meals.reduce((sum, meal, index) => sum + (meal.nutrition[key] ?? 0) * counts[index], 0);
+    return side === 'min' ? weekly < limitOf(constraint) * 7 - 1e-6 : weekly > limitOf(constraint) * 7 + 1e-6;
+  });
+  return { meals, counts, cost: meals.reduce((sum, meal, index) => sum + meal.costs[shop] * counts[index], 0), relaxed };
+}
+
+function spreadWeek(meals, counts) {
+  const plan = {};
+  for (const slot of SLOTS) {
+    const picked = meals.flatMap((meal, index) => meal.slot === slot ? Array(counts[index]).fill(meal.key) : []).sort();
+    [0, 2, 4, 6, 1, 3, 5].forEach((day, index) => { plan[`d${day}_${slot}`] = picked[index]; });
+  }
+  return plan;
+}
+
+function repeatLimit(meals, settings) {
+  const smallest = Math.min(...SLOTS.map((slot) => meals.filter((meal) => meal.slot === slot).length));
+  return smallest > 0 ? Math.max(Number(settings.max_repeat), Math.ceil(7 / smallest)) : Number(settings.max_repeat);
+}
+
+app.post('/api/week/analyze', async (req, res) => {
+  try {
+    if (!validWeekInput(req.body, true)) return res.status(400).json({ message: 'Invalid weekly plan data' });
+    const data = await loadData();
+    const { targets } = nutritionTargets(req.body, data.targets);
+    const plan = readPlan(req.body.plan, data.meals);
+    res.json(analyzeWeek(data, plan, readPeople(req.body.people, data.settings), targets));
+  } catch (error) {
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+app.post('/api/week/cheapest', async (req, res) => {
+  try {
+    if (!validWeekInput(req.body)) return res.status(400).json({ message: 'Invalid weekly planning data' });
+    const data = await loadData();
+    const { diet, targets } = nutritionTargets(req.body, data.targets);
+    const meals = Object.values(data.meals).filter((meal) => meal.diets.includes(diet));
+    const maxRepeat = repeatLimit(meals, data.settings);
+    let best = null;
+    for (const shop of data.comparisonShops) {
+      const week = await cheapestWeek(meals, shop, targets, maxRepeat);
+      if (!week) continue;
+      if (!best || week.relaxed.length < best.relaxed.length
+        || (week.relaxed.length === best.relaxed.length && week.cost < best.cost)) best = { ...week, shop };
+    }
+    if (!best) return res.status(404).json({
+      message: 'No full week fits this diet with the meals and prices available',
+      notice: diet === 'balanced' ? 'optimize_failed' : 'diet_no_week',
+    });
+    res.json({
+      plan: spreadWeek(best.meals, best.counts), shop: best.shop, costPerPerson: best.cost, maxRepeat,
+      relaxed: [...new Set(best.relaxed.map((constraint) => constraint.split(' ')[0]))],
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+app.post('/api/week/budget', async (req, res) => {
+  try {
+    const { budget } = req.body || {};
+    if (!validWeekInput(req.body) || typeof budget !== 'number' || !Number.isFinite(budget) || budget < 1 || budget > 1000000) {
+      return res.status(400).json({ message: 'Budget must be a number from 1 to 1,000,000', notice: 'budget_invalid' });
+    }
+    const data = await loadData();
+    const people = readPeople(req.body.people, data.settings);
+    const { diet, targets } = nutritionTargets(req.body, data.targets);
+    const dietMeals = Object.values(data.meals).filter((meal) => meal.diets.includes(diet));
+    const maxRepeat = repeatLimit(dietMeals, data.settings);
+    const perPerson = budget / people;
+    const mins = targets.filter((target) => target.min);
+    const limits = targets.filter((target) => target.max != null && target.key !== 'kcal');
+    const kcalMax = targets.find((target) => target.key === 'kcal')?.max ?? null;
+    let best = null;
+    let minimum = null;
+    for (const shop of data.comparisonShops) {
+      const floor = await cheapestWeek(dietMeals, shop, limits, maxRepeat);
+      if (!floor) continue;
+      minimum = minimum == null ? floor.cost : Math.min(minimum, floor.cost);
+      const meals = floor.meals;
+      const pad = (coeffs, key = -1, value = 0) => [...coeffs, ...mins.map((_, index) => index === key ? value : 0)];
+      const nutrient = (key) => meals.map((meal) => meal.nutrition[key] ?? 0);
+      const rows = SLOTS.map((slot) => ({ coeffs: pad(meals.map((meal) => meal.slot === slot ? 1 : 0)), lo: 7, hi: 7 }));
+      rows.push({ coeffs: pad(meals.map((meal) => meal.costs[shop])), lo: null, hi: perPerson });
+      mins.forEach((target, index) => rows.push({
+        coeffs: pad(nutrient(target.key).map((value) => -value), index, target.min * 7), lo: null, hi: 0,
+      }));
+      const kcalRow = kcalMax == null ? [] : [{ coeffs: pad(nutrient('kcal')), lo: null, hi: kcalMax * 7 }];
+      const limitRows = limits.map((target) => ({ coeffs: pad(nutrient(target.key)), lo: null, hi: target.max * 7 }));
+      const tieBreak = 1e-4 / Math.max(perPerson, 1);
+      const objective = [...meals.map((meal) => meal.costs[shop] * tieBreak), ...mins.map(() => -1)];
+      const upper = [...meals.map(() => maxRepeat), ...mins.map(() => 1)];
+      const integer = [...meals.map(() => true), ...mins.map(() => false)];
+      const solution = (await solve(objective, [...rows, ...kcalRow, ...limitRows], upper, integer))
+        || (await solve(objective, [...rows, ...limitRows], upper, integer));
+      if (!solution) continue;
+      const counts = solution.slice(0, meals.length).map(Math.round);
+      const cost = meals.reduce((sum, meal, index) => sum + meal.costs[shop] * counts[index], 0);
+      const coverage = {};
+      for (const target of mins) {
+        const weekly = meals.reduce((sum, meal, index) => sum + (meal.nutrition[target.key] ?? 0) * counts[index], 0);
+        coverage[target.key] = Math.min(1, weekly / (target.min * 7));
+      }
+      const score = Math.round(Object.values(coverage).reduce((sum, value) => sum + value, 0) * 1e6);
+      if (!best || score > best.score || (score === best.score && cost < best.cost)) {
+        best = { score, shop, meals, counts, cost, coverage };
+      }
+    }
+    if (minimum == null) return res.status(404).json({
+      message: 'No full week fits this diet with the meals and prices available',
+      notice: diet === 'balanced' ? 'optimize_failed' : 'diet_no_week',
+    });
+    if (!best) return res.status(404).json({
+      message: 'Budget is too low for a full week', notice: 'budget_too_low', minimum: Math.ceil(minimum * people),
+    });
+    res.json({ plan: spreadWeek(best.meals, best.counts), shop: best.shop, total: best.cost * people, budget, coverage: best.coverage });
   } catch (error) {
     res.status(500).json({ message: 'Server error' });
   }
