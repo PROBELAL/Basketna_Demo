@@ -1,27 +1,30 @@
 import { useEffect, useState } from 'react';
+import { messageText, text } from '../../text.js';
 import styles from './BmiCalculator.module.css';
 
-export default function BmiCalculator() {
+export default function BmiCalculator({ lang }) {
   const [form, setForm] = useState({ weightKg: '', heightCm: '', age: '' });
   const [result, setResult] = useState(null);
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const tr = (key, vars) => text(key, lang, vars);
+  const dateText = (value) => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB').format(new Date(value));
 
   async function loadHistory() {
     try {
       const response = await fetch('/api/calculations');
       const data = await response.json();
-      if (!response.ok) setError(data.message);
+      if (!response.ok) setError(messageText(data.message, lang));
       else setHistory(data);
     } catch {
-      setError('Could not reach the server');
+      setError(tr('no_server'));
     }
   }
 
   useEffect(() => {
     loadHistory();
-  }, []);
+  }, [lang]);
 
   async function calculate(e) {
     e.preventDefault();
@@ -38,13 +41,13 @@ export default function BmiCalculator() {
         }),
       });
       const data = await response.json();
-      if (!response.ok) setError(data.message);
+      if (!response.ok) setError(messageText(data.message, lang));
       else {
         setResult(data);
         setHistory([data, ...history].slice(0, 10));
       }
     } catch {
-      setError('Could not reach the server');
+      setError(tr('no_server'));
     }
     setLoading(false);
   }
@@ -53,13 +56,13 @@ export default function BmiCalculator() {
 
   return (
     <section>
-      <h2 className={styles.title}>BMI & Daily Calories</h2>
+      <h2 className={styles.title}>{tr('bmi_title')}</h2>
 
       <form className="card form-row" onSubmit={calculate}>
-        <label>Weight (kg)<input type="number" min="0" step="any" value={form.weightKg} onChange={update('weightKg')} required /></label>
-        <label>Height (cm)<input type="number" min="0" step="any" value={form.heightCm} onChange={update('heightCm')} required /></label>
-        <label>Age<input type="number" min="0" step="any" value={form.age} onChange={update('age')} required /></label>
-        <button type="submit" disabled={loading}>{loading ? 'Calculating…' : 'Calculate'}</button>
+        <label>{tr('weight_kg')}<input type="number" min="0" step="any" value={form.weightKg} onChange={update('weightKg')} required /></label>
+        <label>{tr('height_cm')}<input type="number" min="0" step="any" value={form.heightCm} onChange={update('heightCm')} required /></label>
+        <label>{tr('age')}<input type="number" min="0" step="any" value={form.age} onChange={update('age')} required /></label>
+        <button type="submit" disabled={loading}>{loading ? tr('calculating') : tr('calculate')}</button>
       </form>
 
       {error && <p className="flash warn">{error}</p>}
@@ -67,33 +70,33 @@ export default function BmiCalculator() {
       {result && (
         <>
           <div className="stats">
-            <div className="stat"><strong>{result.bmi}</strong><span>BMI</span></div>
-            <div className="stat"><strong>{result.bmiCategory}</strong><span>Category</span></div>
-            <div className="stat"><strong>{result.dailyCalories}</strong><span>Daily calories (kcal)</span></div>
+            <div className="stat"><strong>{result.bmi}</strong><span>{tr('bmi')}</span></div>
+            <div className="stat"><strong>{tr(`bmi_${result.bmiCategory}`)}</strong><span>{tr('category')}</span></div>
+            <div className="stat"><strong>{result.dailyCalories}</strong><span>{tr('daily_calories')} ({tr('kcal_short')})</span></div>
           </div>
-          <p className="muted small">Daily calories use Mifflin-St Jeor (average of male and female) at a sedentary activity level.</p>
+          <p className="muted small">{tr('bmi_note')}</p>
         </>
       )}
 
       <div className="card">
-        <h3>Recent calculations</h3>
+        <h3>{tr('recent_calculations')}</h3>
         {history.length === 0 ? (
-          <p className="muted">No calculations yet.</p>
+          <p className="muted">{tr('no_calculations')}</p>
         ) : (
           <div className="table-wrap">
             <table>
               <thead>
-                <tr><th>Date</th><th>Weight</th><th>Height</th><th>Age</th><th>BMI</th><th>Category</th><th>kcal</th></tr>
+                <tr><th>{tr('date')}</th><th>{tr('weight_kg')}</th><th>{tr('height_cm')}</th><th>{tr('age')}</th><th>{tr('bmi')}</th><th>{tr('category')}</th><th>{tr('kcal_short')}</th></tr>
               </thead>
               <tbody>
                 {history.map((h) => (
                   <tr key={h._id}>
-                    <td className="muted small">{new Date(h.createdAt).toLocaleDateString()}</td>
+                    <td className="muted small">{dateText(h.createdAt)}</td>
                     <td>{h.weightKg} kg</td>
                     <td>{h.heightCm} cm</td>
                     <td>{h.age}</td>
                     <td className={styles.num}>{h.bmi}</td>
-                    <td>{h.bmiCategory}</td>
+                    <td>{tr(`bmi_${h.bmiCategory}`)}</td>
                     <td className={styles.num}>{h.dailyCalories}</td>
                   </tr>
                 ))}
