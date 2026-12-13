@@ -1,3 +1,4 @@
+import { apiFetch } from '../../api.js';
 import { useEffect, useState } from 'react';
 import { fixed, groupEmoji, nameOf, text } from '../../text.js';
 
@@ -16,7 +17,7 @@ export default function Products({ lang }) {
 
   async function loadProducts() {
     try {
-      const [response, metaResponse] = await Promise.all([fetch('/api/prices'), fetch('/api/meta')]);
+      const [response, metaResponse] = await Promise.all([apiFetch('/api/prices'), apiFetch('/api/meta')]);
       const data = await response.json();
       const meta = await metaResponse.json();
       if (!response.ok || !metaResponse.ok) return setError(data.message || meta.message);
@@ -36,7 +37,7 @@ export default function Products({ lang }) {
     e.preventDefault();
     setError('');
     try {
-      const response = await fetch(form.key ? `/api/admin/products/${form.key}` : '/api/admin/products', {
+      const response = await apiFetch(form.key ? `/api/admin/products/${form.key}` : '/api/admin/products', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -60,7 +61,7 @@ export default function Products({ lang }) {
     if (!window.confirm(tr('confirm_delete', { name: nameOf(product, lang) }))) return;
     setError('');
     try {
-      const response = await fetch(`/api/admin/products/${product.key}`, { method: 'DELETE' });
+      const response = await apiFetch(`/api/admin/products/${product.key}`, { method: 'DELETE' });
       const data = await response.json();
       if (!response.ok) {
         window.scrollTo(0, 0);

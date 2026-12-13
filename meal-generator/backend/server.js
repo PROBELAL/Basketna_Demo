@@ -19,8 +19,58 @@ const {
 } = require('./schemas');
 
 const app = express();
-app.use(cors());
+
+const allowedOrigins = new Set([
+  'http://localhost:5173',
+  ...(process.env.FRONTEND_ORIGINS || '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+]);
+
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+    return callback(null, false);
+  },
+  credentials: true,
+}));
 app.use(express.json());
+
+// Vercel executes the exported Express app without entering the local listen block.
+// Keep one MongoDB connection per warm function instance.
+let mongoConnectionPromise;
+async function connectToDatabase() {
+  if (mongoose.connection.readyState === 1) return;
+  if (!process.env.MONGO_URI) throw new Error('MONGO_URI is not configured');
+
+  if (!mongoConnectionPromise) {
+    mongoConnectionPromise = mongoose.connect(process.env.MONGO_URI)
+      .then(() => ensureAdmin())
+      .catch((error) => {
+        mongoConnectionPromise = null;
+        throw error;
+      });
+  }
+
+  await mongoConnectionPromise;
+}
+
+mongoose.connection.on('disconnected', () => {
+  mongoConnectionPromise = null;
+});
+
+if (process.env.VERCEL === '1') {
+  app.use(async (req, res, next) => {
+    try {
+      await connectToDatabase();
+      next();
+    } catch (error) {
+      console.error('MongoDB connection or admin setup failed:', error.message);
+      res.status(503).json({ message: 'Database connection unavailable' });
+    }
+  });
+}
 
 // Health check (used by CI/CD and the hosting platform)
 app.get('/api/health', (req, res) => {
@@ -794,7 +844,7 @@ const JWT_SECRET = process.env.JWT_SECRET || require('crypto').randomBytes(32).t
 if (process.env.NODE_ENV === 'production' && (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32)) {
   throw new Error('JWT_SECRET must contain at least 32 characters in production');
 }
-const COOKIE = { httpOnly: true, sameSite: 'strict', secure: process.env.NODE_ENV === 'production', path: '/api' };
+const COOKIE = { httpOnly: true, sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'strict', secure: process.env.NODE_ENV === 'production', path: '/api' };
 const SESSION_HOURS = 12;
 const LOGIN_WINDOW = 15 * 60000;
 const failedLogins = new Map(); // Per email/IP, process-local; resets on restart.
@@ -1289,15 +1339,19 @@ app.use((error, req, res, next) => {
   res.status(status).json({ message: status === 500 ? 'Server error' : 'Invalid JSON request body' });
 });
 
-// Only connect and listen when run directly (tests import the app instead)
+// Local development starts a normal HTTP server. Vercel uses the exported app.
 if (require.main === module) {
-  mongoose
-    .connect(process.env.MONGO_URI)
-    .then(async () => { await ensureAdmin(); console.log('MongoDB connected'); })
-    .catch(() => { console.error('Database connection or admin setup failed'); process.exitCode = 1; });
-
   const PORT = process.env.PORT || 5000;
-  app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+
+  connectToDatabase()
+    .then(() => {
+      console.log('MongoDB connected');
+      app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+    })
+    .catch((error) => {
+      console.error('MongoDB connection or admin setup failed:', error.message);
+      process.exitCode = 1;
+    });
 }
 
 module.exports = app;

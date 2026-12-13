@@ -1,3 +1,4 @@
+import { apiFetch } from '../../api.js';
 import { useEffect, useState } from 'react';
 import { money, nameOf, text } from '../../text.js';
 import styles from './BmiCalculator.module.css';
@@ -18,7 +19,7 @@ export default function MyNutrition({ lang, nutrition, setNutrition, openPlanner
     const controller = new AbortController();
     async function loadMeta() {
       try {
-        const response = await fetch('/api/meta', { signal: controller.signal });
+        const response = await apiFetch('/api/meta', { signal: controller.signal });
         const data = await response.json();
         if (!response.ok) setError(data.message);
         else setMeta(data);
@@ -31,7 +32,7 @@ export default function MyNutrition({ lang, nutrition, setNutrition, openPlanner
   }, []);
 
   async function getTargets(wanted) {
-    const response = await fetch('/api/nutrition/targets', {
+    const response = await apiFetch('/api/nutrition/targets', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(wanted),

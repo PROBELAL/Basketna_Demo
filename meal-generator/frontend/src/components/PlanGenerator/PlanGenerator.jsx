@@ -1,3 +1,4 @@
+import { apiFetch } from '../../api.js';
 import { useState } from 'react';
 import { fixed, messageText, text } from '../../text.js';
 import WeekPlanner from './WeekPlanner.jsx';
@@ -18,7 +19,7 @@ export default function PlanGenerator({ plan, setPlan, lang, week, setWeek, nutr
     setLoading(true);
     setError('');
     try {
-      const response = await fetch('/api/generate-plan', {
+      const response = await apiFetch('/api/generate-plan', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ budget: Number(budget), allergen, excludeMealIds }),

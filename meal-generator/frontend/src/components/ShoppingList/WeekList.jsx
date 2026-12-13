@@ -1,3 +1,4 @@
+import { apiFetch } from '../../api.js';
 import { useEffect, useState } from 'react';
 import { fixed, money, nameOf, text } from '../../text.js';
 import { buildWeekListMessage, readWeekTicks, writeWeekTicks } from './week-list-utils.js';
@@ -21,8 +22,8 @@ export default function WeekList({ lang, week, openTab }) {
       setList(null);
       try {
         const [metaResponse, response] = await Promise.all([
-          fetch('/api/meta'),
-          fetch('/api/shopping-lists/week', {
+          apiFetch('/api/meta'),
+          apiFetch('/api/shopping-lists/week', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ ...week, shop }),

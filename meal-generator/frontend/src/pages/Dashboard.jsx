@@ -1,3 +1,4 @@
+import { apiFetch } from '../api.js';
 import { useEffect, useState } from 'react';
 import MealsCatalog from '../components/MealsCatalog/MealsCatalog.jsx';
 import PlanGenerator from '../components/PlanGenerator/PlanGenerator.jsx';
@@ -46,7 +47,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/auth/me').then((response) => response.json()).then((data) => {
+    apiFetch('/api/auth/me').then((response) => response.json()).then((data) => {
       if (active) setUser(data.user || null);
     }).catch(() => {});
     return () => { active = false; };

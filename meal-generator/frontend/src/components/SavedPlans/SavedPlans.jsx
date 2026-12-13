@@ -1,3 +1,4 @@
+import { apiFetch } from '../../api.js';
 import { useEffect, useState } from 'react';
 import { fixed, messageText, text } from '../../text.js';
 import styles from './SavedPlans.module.css';
@@ -18,7 +19,7 @@ export default function SavedPlans({ currentPlan, lang, week, openWeek }) {
     setLoading(true);
     setError('');
     try {
-      const response = await fetch('/api/plans');
+      const response = await apiFetch('/api/plans');
       const data = await response.json();
       if (!response.ok) setError(messageText(data.message, lang));
       else setPlans(data);
@@ -37,7 +38,7 @@ export default function SavedPlans({ currentPlan, lang, week, openWeek }) {
     setMessage('');
     const { breakfast, lunch, dinner } = currentPlan.meals;
     try {
-      const response = await fetch('/api/plans', {
+      const response = await apiFetch('/api/plans', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -56,7 +57,7 @@ export default function SavedPlans({ currentPlan, lang, week, openWeek }) {
   async function deletePlan(id) {
     setError('');
     try {
-      const response = await fetch(`/api/plans/${id}`, { method: 'DELETE' });
+      const response = await apiFetch(`/api/plans/${id}`, { method: 'DELETE' });
       const data = await response.json();
       if (!response.ok) return setError(messageText(data.message, lang));
       setPlans(plans.filter((p) => p._id !== id));

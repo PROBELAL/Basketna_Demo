@@ -1,3 +1,4 @@
+import { apiFetch } from '../../api.js';
 import { useEffect, useState } from 'react';
 import { dateText, fixed, mealEmoji, messageText, nameOf, text } from '../../text.js';
 import Prices from './Prices.jsx';
@@ -21,7 +22,7 @@ export default function MealsCatalog({ lang }) {
     setLoading(true);
     setError('');
     try {
-      const [response, metaResponse] = await Promise.all([fetch('/api/meals'), fetch('/api/meta')]);
+      const [response, metaResponse] = await Promise.all([apiFetch('/api/meals'), apiFetch('/api/meta')]);
       const data = await response.json();
       const metaData = await metaResponse.json();
       if (!response.ok) setError(messageText(data.message, lang));
@@ -44,7 +45,7 @@ export default function MealsCatalog({ lang }) {
     e.preventDefault();
     setError('');
     try {
-      const response = await fetch('/api/meals', {
+      const response = await apiFetch('/api/meals', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -67,7 +68,7 @@ export default function MealsCatalog({ lang }) {
   async function deleteMeal(id) {
     setError('');
     try {
-      const response = await fetch(`/api/meals/${id}`, { method: 'DELETE' });
+      const response = await apiFetch(`/api/meals/${id}`, { method: 'DELETE' });
       const data = await response.json();
       if (!response.ok) return setError(messageText(data.message, lang));
       setMeals(meals.filter((m) => m._id !== id));

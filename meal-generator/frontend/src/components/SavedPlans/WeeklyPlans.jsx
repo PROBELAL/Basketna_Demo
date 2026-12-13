@@ -1,3 +1,4 @@
+import { apiFetch } from '../../api.js';
 import { useEffect, useState } from 'react';
 import { dateText, money, nameOf, text } from '../../text.js';
 import styles from './SavedPlans.module.css';
@@ -14,7 +15,7 @@ export default function WeeklyPlans({ lang, week, openWeek }) {
 
   async function loadPlans() {
     try {
-      const [plansResponse, metaResponse] = await Promise.all([fetch('/api/weekly-plans'), fetch('/api/meta')]);
+      const [plansResponse, metaResponse] = await Promise.all([apiFetch('/api/weekly-plans'), apiFetch('/api/meta')]);
       const plansData = await plansResponse.json();
       const metaData = await metaResponse.json();
       if (!plansResponse.ok || !metaResponse.ok) setError(tr('no_server'));
@@ -36,7 +37,7 @@ export default function WeeklyPlans({ lang, week, openWeek }) {
     setError('');
     setBusy(true);
     try {
-      const response = await fetch(`/api/weekly-plans${path}`, {
+      const response = await apiFetch(`/api/weekly-plans${path}`, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
@@ -54,7 +55,7 @@ export default function WeeklyPlans({ lang, week, openWeek }) {
     setError('');
     setBusy(true);
     try {
-      const response = await fetch(`/api/weekly-plans/${id}`);
+      const response = await apiFetch(`/api/weekly-plans/${id}`);
       const saved = await response.json();
       if (!response.ok) return setError(saved.message);
       openWeek({ plan: saved.plan, people: saved.people });
