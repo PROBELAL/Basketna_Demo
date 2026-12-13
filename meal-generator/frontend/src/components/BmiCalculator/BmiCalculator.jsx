@@ -1,3 +1,4 @@
+import { apiFetch } from '../../api.js';
 import { useEffect, useState } from 'react';
 import { messageText, text } from '../../text.js';
 import styles from './BmiCalculator.module.css';
@@ -13,7 +14,7 @@ export default function BmiCalculator({ lang }) {
 
   async function loadHistory() {
     try {
-      const response = await fetch('/api/calculations');
+      const response = await apiFetch('/api/calculations');
       const data = await response.json();
       if (!response.ok) setError(messageText(data.message, lang));
       else setHistory(data);
@@ -31,7 +32,7 @@ export default function BmiCalculator({ lang }) {
     setLoading(true);
     setError('');
     try {
-      const response = await fetch('/api/calculations', {
+      const response = await apiFetch('/api/calculations', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

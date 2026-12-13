@@ -1,3 +1,4 @@
+import { apiFetch } from '../../api.js';
 import { useEffect, useState } from 'react';
 import { fixed, text } from '../../text.js';
 import WeekList from './WeekList.jsx';
@@ -18,12 +19,12 @@ export default function ShoppingList({ lang, week, openTab }) {
     setLoading(true);
     setError('');
     try {
-      const listResponse = await fetch('/api/shopping-lists');
+      const listResponse = await apiFetch('/api/shopping-lists');
       const listData = await listResponse.json();
       if (!listResponse.ok) setError(listData.message);
       else setList(listData);
 
-      const plansResponse = await fetch('/api/plans');
+      const plansResponse = await apiFetch('/api/plans');
       const plansData = await plansResponse.json();
       if (plansResponse.ok) setPlans(plansData);
     } catch {
@@ -37,7 +38,7 @@ export default function ShoppingList({ lang, week, openTab }) {
   async function addItems(items) {
     setError('');
     try {
-      const response = await fetch('/api/shopping-lists', {
+      const response = await apiFetch('/api/shopping-lists', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ items }),
@@ -70,7 +71,7 @@ export default function ShoppingList({ lang, week, openTab }) {
   async function togglePurchased(item) {
     setError('');
     try {
-      const response = await fetch(`/api/shopping-lists/${list._id}/items/${item._id}`, {
+      const response = await apiFetch(`/api/shopping-lists/${list._id}/items/${item._id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ purchased: !item.purchased }),
@@ -86,7 +87,7 @@ export default function ShoppingList({ lang, week, openTab }) {
   async function deleteItem(itemId) {
     setError('');
     try {
-      const response = await fetch(`/api/shopping-lists/${list._id}/items/${itemId}`, { method: 'DELETE' });
+      const response = await apiFetch(`/api/shopping-lists/${list._id}/items/${itemId}`, { method: 'DELETE' });
       const data = await response.json();
       if (!response.ok) setError(data.message);
       else setList(data);

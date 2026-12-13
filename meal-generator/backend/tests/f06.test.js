@@ -72,13 +72,13 @@ test('F-06 login and logout use production cookie flags and exactly 12-hour toke
       const login = await request(app).post('/api/auth/login').send({ email: 'a@test.local', password: 'test-only-password' });
       assert.equal(login.status, 200);
       const cookie = login.headers['set-cookie'][0];
-      for (const flag of ['HttpOnly', 'Secure', 'SameSite=Strict', 'Path=/api', 'Max-Age=43200']) assert.ok(cookie.includes(flag), 'missing cookie flag');
+      for (const flag of ['HttpOnly', 'Secure', 'SameSite=None', 'Path=/api', 'Max-Age=43200']) assert.ok(cookie.includes(flag), 'missing cookie flag');
       const token = jwt.verify(cookie.split(';')[0].slice(8), process.env.JWT_SECRET);
       assert.equal(token.exp - token.iat, 43200);
       const logout = await request(app).post('/api/auth/logout');
       const clear = logout.headers['set-cookie'][0];
       assert.ok(clear.startsWith('session=;'));
-      for (const flag of ['HttpOnly', 'Secure', 'SameSite=Strict', 'Path=/api', 'Expires=Thu, 01 Jan 1970']) assert.ok(clear.includes(flag), 'missing logout flag');
+      for (const flag of ['HttpOnly', 'Secure', 'SameSite=None', 'Path=/api', 'Expires=Thu, 01 Jan 1970']) assert.ok(clear.includes(flag), 'missing logout flag');
     })().catch(() => { console.error('Production session check failed'); process.exitCode = 1; });
   `;
   execFileSync(process.execPath, ['-e', code], {

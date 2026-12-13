@@ -1,3 +1,4 @@
+import { apiFetch } from '../../api.js';
 import { useEffect, useState } from 'react';
 import { fixed, mealEmoji, nameOf, text } from '../../text.js';
 
@@ -14,7 +15,7 @@ export default function Dishes({ lang }) {
 
   async function loadDishes() {
     try {
-      const [response, metaResponse] = await Promise.all([fetch('/api/meals'), fetch('/api/meta')]);
+      const [response, metaResponse] = await Promise.all([apiFetch('/api/meals'), apiFetch('/api/meta')]);
       const data = await response.json();
       const meta = await metaResponse.json();
       if (!response.ok || !metaResponse.ok) return setError(data.message || meta.message);
@@ -33,7 +34,7 @@ export default function Dishes({ lang }) {
     e.preventDefault();
     setError('');
     try {
-      const response = await fetch(form._id ? `/api/admin/meals/${form._id}` : '/api/admin/meals', {
+      const response = await apiFetch(form._id ? `/api/admin/meals/${form._id}` : '/api/admin/meals', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -59,7 +60,7 @@ export default function Dishes({ lang }) {
     if (!window.confirm(tr('confirm_delete', { name: name(dish) }))) return;
     setError('');
     try {
-      const response = await fetch(`/api/admin/meals/${dish._id}`, { method: 'DELETE' });
+      const response = await apiFetch(`/api/admin/meals/${dish._id}`, { method: 'DELETE' });
       const data = await response.json();
       if (!response.ok) return setError(data.message);
       setForm(null);

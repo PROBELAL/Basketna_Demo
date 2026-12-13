@@ -1,3 +1,4 @@
+import { apiFetch } from '../../api.js';
 import { useEffect, useState } from 'react';
 import { dayNames, mealEmoji, money, nameOf, text } from '../../text.js';
 import WeekResults from './WeekResults.jsx';
@@ -19,7 +20,7 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition }) {
     let active = true;
     async function loadMeta() {
       try {
-        const response = await fetch('/api/meta');
+        const response = await apiFetch('/api/meta');
         const data = await response.json();
         if (!response.ok) throw new Error(data.message || tr('no_server'));
         if (active) setMeta(data);
@@ -39,7 +40,7 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition }) {
     let active = true;
     async function analyze() {
       try {
-        const response = await fetch('/api/week/analyze', {
+        const response = await apiFetch('/api/week/analyze', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ...week, diet, profile: profile ?? undefined }),
@@ -60,7 +61,7 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition }) {
     setError('');
     setSuggestion(null);
     try {
-      const response = await fetch(`/api/week/${kind}`, {
+      const response = await apiFetch(`/api/week/${kind}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ people: week.people, budget: Number(budget), diet, profile: profile ?? undefined }),

@@ -1,3 +1,4 @@
+import { apiFetch } from '../../api.js';
 import { useState } from 'react';
 import { text } from '../../text.js';
 import Dishes from './Dishes.jsx';
@@ -17,7 +18,7 @@ export default function Admin({ lang, user, setUser }) {
     setLoading(true);
     setError('');
     try {
-      const response = await fetch('/api/auth/login', {
+      const response = await apiFetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
@@ -36,7 +37,7 @@ export default function Admin({ lang, user, setUser }) {
 
   async function signOut() {
     try {
-      const response = await fetch('/api/auth/logout', { method: 'POST' });
+      const response = await apiFetch('/api/auth/logout', { method: 'POST' });
       if (response.ok) setUser(null);
     } catch {
       setError(tr('no_server'));

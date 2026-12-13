@@ -1,3 +1,4 @@
+import { apiFetch } from '../../api.js';
 import { useEffect, useState } from 'react';
 import { dateText, fixed, groupEmoji, messageText, nameOf, text } from '../../text.js';
 import styles from './MealsCatalog.module.css';
@@ -14,7 +15,7 @@ export default function Prices({ lang }) {
 
   async function loadPrices() {
     try {
-      const [metaResponse, response] = await Promise.all([fetch('/api/meta'), fetch('/api/prices')]);
+      const [metaResponse, response] = await Promise.all([apiFetch('/api/meta'), apiFetch('/api/prices')]);
       const metaData = await metaResponse.json();
       const prices = await response.json();
       if (!metaResponse.ok || !response.ok) return setError(messageText(metaData.message || prices.message, lang));
@@ -32,7 +33,7 @@ export default function Prices({ lang }) {
   async function openHistory(staple) {
     setError('');
     try {
-      const response = await fetch(`/api/prices/${staple}`);
+      const response = await apiFetch(`/api/prices/${staple}`);
       const result = await response.json();
       if (!response.ok) setError(messageText(result.message, lang));
       else setHistory(result);

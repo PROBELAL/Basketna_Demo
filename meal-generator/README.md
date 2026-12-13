@@ -4,7 +4,7 @@ React (Vite) frontend + Node/Express backend + MongoDB, built per the architectu
 
 ```
 backend/   server.js (all endpoints) + schemas.js (all models)
-frontend/  React: pages/Dashboard.jsx + 5 feature components, each with its own fetch() calls
+frontend/  React: pages/Dashboard.jsx + feature components; API requests are routed through src/api.js
 ```
 
 ## Implemented in Part 1: Meals Catalog, Shop Prices and Arabic
@@ -62,15 +62,15 @@ npm run build
 
 There is no `npm test` script in `frontend/package.json` at this stage.
 
-## CI (GitHub Actions)
+## CI/CD (GitHub Actions + GitHub Pages)
 
-The CI workflow is `.github/workflows/ci.yml` at the repository root. It runs on pushes
-and pull requests and has two checks:
+The `.github/workflows/ci.yml` workflow runs backend tests against a temporary MongoDB
+service and builds the Vite frontend on pushes and pull requests. A push to `main` (or a
+manual run on `main`) also uploads the frontend build and deploys it to GitHub Pages,
+but only after both checks pass.
 
-- **Backend tests** run against a temporary MongoDB service.
-- **Frontend build check** runs `npm run build`.
-
-CI does not deploy the application. There is currently no CD workflow configured in this repository.
+See the repository-root `DEPLOYMENT.md` for the one-time GitHub Pages, Vercel, MongoDB
+Atlas, and `VITE_API_BASE_URL` configuration steps.
 
 ## Issues
 
