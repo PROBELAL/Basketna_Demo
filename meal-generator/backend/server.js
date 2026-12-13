@@ -1199,6 +1199,81 @@ app.get('/api/calculations', async (req, res) => {
  });
 
 // ---------------------------------------------------------------
+// ----- Weekly shopping list: whole packs at one shop, grouped by aisle -----
+app.post('/api/shopping-lists/week', async (req, res) => {
+  if (!validWeekInput(req.body, true)) {
+    return res.status(400).json({ message: 'A valid weekly plan and household size are required' });
+  }
+
+  const expectedSlots = Array.from({ length: 7 }, (_, day) =>
+    SLOTS.map((slot) => `d${day}_${slot}`)
+  ).flat();
+  const submittedKeys = Object.keys(req.body.plan);
+  if (submittedKeys.length !== expectedSlots.length
+      || expectedSlots.some((key) => typeof req.body.plan[key] !== 'string')
+      || submittedKeys.some((key) => !expectedSlots.includes(key))) {
+    return res.status(400).json({ message: 'The weekly plan must contain all 21 meal slots' });
+  }
+
+  try {
+    const data = await loadData();
+    const plan = readPlan(req.body.plan, data.meals);
+    if (Object.keys(plan).length !== expectedSlots.length) {
+      return res.status(400).json({ message: 'The weekly plan contains an unknown meal or a meal in the wrong slot' });
+    }
+
+    const people = readPeople(req.body.people, data.settings);
+    if (!Number.isInteger(people) || people < 1 || people > 20) {
+      return res.status(400).json({ message: 'Household size must be between 1 and 20' });
+    }
+    if (req.body.shop !== undefined && req.body.shop !== ''
+        && (typeof req.body.shop !== 'string' || !data.comparisonShops.includes(req.body.shop))) {
+      return res.status(400).json({ message: 'Choose one of the available comparison shops' });
+    }
+
+    const week = analyzeWeek(data, plan, people, data.targets);
+    const options = week.totals
+      .map((row) => ({ shop: row.shop, total: week.checkout[row.shop], missing: row.missing.length }))
+      .sort((a, b) => a.missing - b.missing || (a.total ?? Number.POSITIVE_INFINITY) - (b.total ?? Number.POSITIVE_INFINITY));
+
+    const shop = (req.body.shop && req.body.shop !== '')
+      ? req.body.shop
+      : week.recommendation.best?.shop || null;
+    const { lines, missing, total } = packsToBuy(week.qty, shop, data.prices);
+
+    const groups = {
+      produce: ['vegetables', 'fruits', 'starchy'],
+      meat: ['protein'],
+      dairy: ['dairy'],
+      dry: ['grains', 'legumes'],
+      pantry: ['fats', 'sugars', 'other'],
+    };
+    const aisles = Object.entries(groups)
+      .map(([aisle, foodGroups]) => ({
+        aisle,
+        lines: lines.filter((line) => foodGroups.includes(data.staples[line.staple].foodGroup)),
+      }))
+      .filter((aisle) => aisle.lines.length > 0);
+
+    res.json({
+      shop,
+      options,
+      aisles,
+      missing,
+      total,
+      complete: missing.length === 0,
+      people,
+      outside: week.outside,
+      empty: false,
+      usedTotal: lines.reduce((sum, line) => sum + line.qty * line.price.unitPrice, 0),
+      pantryTotal: (aisles.find((aisle) => aisle.aisle === 'pantry')?.lines || [])
+        .reduce((sum, line) => sum + line.cost, 0),
+    });
+  } catch {
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
 // Production: serve the built React app from the same server
 // (frontend/dist locally, or ./public inside the Docker image)
 // ---------------------------------------------------------------

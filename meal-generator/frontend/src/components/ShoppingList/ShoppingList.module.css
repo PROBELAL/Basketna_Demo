@@ -64,3 +64,12 @@
   text-decoration: line-through;
   opacity: 0.5;
 }
+
+.detail {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.78rem;
+  font-weight: 400;
+  line-height: 1.4;
+  opacity: 0.75;
+}

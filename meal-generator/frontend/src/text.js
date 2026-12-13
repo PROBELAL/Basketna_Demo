@@ -5,6 +5,7 @@ const texts = {
   nav_meals: ['Meals', 'الوجبات'],
   list_shop: ['Buying at', 'هتشتري من'],
   checkout_total: ['You pay at the till', 'هتدفع عند الكاشير'],
+  known_subtotal: ['Known subtotal (items without prices are excluded)', 'الإجمالي المعروف (الأصناف اللي من غير أسعار مش محسوبة)'],
   checkout: ['At the till', 'عند الكاشير'],
   checkout_note: ['Each item is rounded up to whole packs as the shop sells them. Leftovers carry into the next weeks.', 'كل صنف متقرب لعبوات كاملة زي ما المحل بيبيع. اللي بيفضل بيكفي الأسابيع الجاية.'],
   used_this_week: ['Value of what this week uses', 'قيمة اللي هيتاكل الأسبوع ده'],
