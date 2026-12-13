@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
-import { fixed, messageText, text } from '../../text.js';
+import { fixed, text } from '../../text.js';
+import WeekList from './WeekList.jsx';
 import styles from './ShoppingList.module.css';
 
-export default function ShoppingList({ lang }) {
+export default function ShoppingList({ lang, week, openTab }) {
+  const [view, setView] = useState(Object.keys(week.plan).length > 0 ? 'week_list' : 'my_list');
   const [list, setList] = useState({ _id: null, items: [] });
   const [plans, setPlans] = useState([]);
   const [selectedPlanId, setSelectedPlanId] = useState('');
@@ -11,7 +13,6 @@ export default function ShoppingList({ lang }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const tr = (key, vars) => text(key, lang, vars);
-  const mealName = (meal) => (lang === 'ar' && meal.nameAr) || meal.name;
 
   async function loadData() {
     setLoading(true);
@@ -19,10 +20,9 @@ export default function ShoppingList({ lang }) {
     try {
       const listResponse = await fetch('/api/shopping-lists');
       const listData = await listResponse.json();
-      if (!listResponse.ok) setError(messageText(listData.message, lang));
+      if (!listResponse.ok) setError(listData.message);
       else setList(listData);
 
-      // Saved plans, so the user can add a plan's meals to the list
       const plansResponse = await fetch('/api/plans');
       const plansData = await plansResponse.json();
       if (plansResponse.ok) setPlans(plansData);
@@ -32,9 +32,7 @@ export default function ShoppingList({ lang }) {
     setLoading(false);
   }
 
-  useEffect(() => {
-    loadData();
-  }, [lang]);
+  useEffect(() => { loadData(); }, []);
 
   async function addItems(items) {
     setError('');
@@ -45,7 +43,7 @@ export default function ShoppingList({ lang }) {
         body: JSON.stringify({ items }),
       });
       const data = await response.json();
-      if (!response.ok) return setError(messageText(data.message, lang));
+      if (!response.ok) return setError(data.message);
       setList(data);
       return true;
     } catch {
@@ -53,20 +51,20 @@ export default function ShoppingList({ lang }) {
     }
   }
 
-  async function addItem(e) {
-    e.preventDefault();
+  async function addItem(event) {
+    event.preventDefault();
     const ok = await addItems([{ name, estimatedPrice: Number(price) }]);
-    if (ok) {
-      setName('');
-      setPrice('');
-    }
+    if (ok) { setName(''); setPrice(''); }
   }
 
   function addFromPlan() {
-    const plan = plans.find((p) => p._id === selectedPlanId);
+    const plan = plans.find((item) => item._id === selectedPlanId);
     if (!plan) return;
     const { breakfast, lunch, dinner } = plan.meals;
-    addItems([breakfast, lunch, dinner].map((m) => ({ name: mealName(m), estimatedPrice: m.price })));
+    addItems([breakfast, lunch, dinner].map((meal) => ({
+      name: (lang === 'ar' && meal.nameAr) || meal.name,
+      estimatedPrice: meal.price,
+    })));
   }
 
   async function togglePurchased(item) {
@@ -78,7 +76,7 @@ export default function ShoppingList({ lang }) {
         body: JSON.stringify({ purchased: !item.purchased }),
       });
       const data = await response.json();
-      if (!response.ok) setError(messageText(data.message, lang));
+      if (!response.ok) setError(data.message);
       else setList(data);
     } catch {
       setError(tr('no_server'));
@@ -90,68 +88,81 @@ export default function ShoppingList({ lang }) {
     try {
       const response = await fetch(`/api/shopping-lists/${list._id}/items/${itemId}`, { method: 'DELETE' });
       const data = await response.json();
-      if (!response.ok) setError(messageText(data.message, lang));
+      if (!response.ok) setError(data.message);
       else setList(data);
     } catch {
       setError(tr('no_server'));
     }
   }
 
-  const total = list.items.reduce((sum, i) => sum + i.estimatedPrice, 0);
-  const remaining = list.items.filter((i) => !i.purchased).reduce((sum, i) => sum + i.estimatedPrice, 0);
+  const total = list.items.reduce((sum, item) => sum + item.estimatedPrice, 0);
+  const remaining = list.items.filter((item) => !item.purchased)
+    .reduce((sum, item) => sum + item.estimatedPrice, 0);
 
   return (
     <section>
       <h2 className={styles.title}>{tr('Shopping List')}</h2>
-
-      <div className="stats">
-        <div className="stat"><strong>{fixed(total)} {tr('egp')}</strong><span>{tr('total_cost')}</span></div>
-        <div className="stat"><strong>{fixed(remaining)} {tr('egp')}</strong><span>{tr('still_to_buy')}</span></div>
-        <div className="stat"><strong>{list.items.filter((i) => i.purchased).length}/{list.items.length}</strong><span>{tr('items_bought')}</span></div>
+      <div className="pills">
+        {['my_list', 'week_list'].map((item) => (
+          <button key={item} aria-pressed={view === item} onClick={() => setView(item)}>{tr(item)}</button>
+        ))}
       </div>
 
-      <form className="card form-row" onSubmit={addItem}>
-        <label>{tr('item')}<input value={name} onChange={(e) => setName(e.target.value)} required /></label>
-        <label>{tr('estimated_price')}<input type="number" min="0" step="any" value={price} onChange={(e) => setPrice(e.target.value)} required /></label>
-        <button type="submit">{tr('add_item')}</button>
-      </form>
+      {view === 'week_list' && <WeekList lang={lang} week={week} openTab={openTab} />}
 
-      {plans.length > 0 && (
-        <div className="card form-row">
-          <label className={styles.planPick}>{tr('from_saved_plan')}
-            <select value={selectedPlanId} onChange={(e) => setSelectedPlanId(e.target.value)}>
-              <option value="">{tr('choose_saved_plan')}</option>
-              {plans.map((p) => (
-                <option key={p._id} value={p._id}>
-                  {mealName(p.meals.breakfast)} · {mealName(p.meals.lunch)} · {mealName(p.meals.dinner)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button type="button" className="secondary" onClick={addFromPlan} disabled={!selectedPlanId}>
-            {tr('add_plan_meals')}
-          </button>
-        </div>
-      )}
+      {view === 'my_list' && (
+        <>
+          <div className="stats">
+            <div className="stat"><strong>{fixed(total)} {tr('egp')}</strong><span>{tr('total_cost')}</span></div>
+            <div className="stat"><strong>{fixed(remaining)} {tr('egp')}</strong><span>{tr('still_to_buy')}</span></div>
+            <div className="stat"><strong>{list.items.filter((item) => item.purchased).length}/{list.items.length}</strong><span>{tr('items_bought')}</span></div>
+          </div>
 
-      {error && <p className="flash warn">{error}</p>}
-      {loading && <p className="muted">{tr('loading')}</p>}
+          <form className="card form-row" onSubmit={addItem}>
+            <label>{tr('item')}<input value={name} onChange={(event) => setName(event.target.value)} required /></label>
+            <label>{tr('estimated_price')}<input type="number" min="0" step="any" value={price}
+              onChange={(event) => setPrice(event.target.value)} required /></label>
+            <button type="submit">{tr('add_item')}</button>
+          </form>
 
-      <div className="card">
-        {!loading && list.items.length === 0 && <p className="muted">{tr('list_is_empty')}</p>}
-        <ul className={styles.list}>
-          {list.items.map((item) => (
-            <li key={item._id}>
-              <label>
-                <input type="checkbox" checked={item.purchased} onChange={() => togglePurchased(item)} />
-                <span className={styles.name}>{item.name}</span>
-                <span className={styles.cost}>{fixed(item.estimatedPrice)} {tr('egp')}</span>
+          {plans.length > 0 && (
+            <div className="card form-row">
+              <label className={styles.planPick}>{tr('from_saved_plan')}
+                <select value={selectedPlanId} onChange={(event) => setSelectedPlanId(event.target.value)}>
+                  <option value="">{tr('choose_saved_plan')}</option>
+                  {plans.map((item) => (
+                    <option key={item._id} value={item._id}>
+                      {['breakfast', 'lunch', 'dinner'].map((slot) =>
+                        (lang === 'ar' && item.meals[slot].nameAr) || item.meals[slot].name).join(' · ')}
+                    </option>
+                  ))}
+                </select>
               </label>
-              <button className="danger" onClick={() => deleteItem(item._id)}>{tr('delete')}</button>
-            </li>
-          ))}
-        </ul>
-      </div>
+              <button type="button" className="secondary" onClick={addFromPlan} disabled={!selectedPlanId}>
+                {tr('add_plan_meals')}
+              </button>
+            </div>
+          )}
+
+          {error && <p className="flash warn">{error}</p>}
+          {loading && <p className="muted">{tr('loading')}</p>}
+          <div className="card">
+            {!loading && list.items.length === 0 && <p className="muted">{tr('list_is_empty')}</p>}
+            <ul className={styles.list}>
+              {list.items.map((item) => (
+                <li key={item._id}>
+                  <label>
+                    <input type="checkbox" checked={item.purchased} onChange={() => togglePurchased(item)} />
+                    <span className={styles.name}>{item.name}</span>
+                    <span className={styles.cost}>{fixed(item.estimatedPrice)} {tr('egp')}</span>
+                  </label>
+                  <button className="danger" onClick={() => deleteItem(item._id)}>{tr('delete')}</button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </>
+      )}
     </section>
   );
 }

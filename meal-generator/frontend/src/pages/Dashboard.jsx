@@ -107,7 +107,7 @@ export default function Dashboard() {
           <BmiCalculator lang={lang} />
           <MyNutrition lang={lang} nutrition={nutrition} setNutrition={setNutrition} openPlanner={showWeeklyPlanner} />
         </>}
-        {activeTab === 'Shopping List' && <ShoppingList lang={lang} />}
+        {activeTab === 'Shopping List' && <ShoppingList lang={lang} week={week} openTab={setActiveTab} />}
         {activeTab === 'Admin' && <Admin lang={lang} user={user} setUser={setUser} />}
       </main>
 
