@@ -1,6 +1,7 @@
 import { apiFetch } from '../../api.js';
 import { useEffect, useState } from 'react';
-import { dateText, fixed, mealEmoji, messageText, nameOf, text } from '../../text.js';
+import { dateText, fixed, messageText, nameOf, text } from '../../text.js';
+import MealArtwork from './MealArtwork.jsx';
 import Prices from './Prices.jsx';
 import styles from './MealsCatalog.module.css';
 
@@ -161,7 +162,7 @@ export default function MealsCatalog({ lang }) {
           <div className="meal-grid">
             {shown.map((meal) => (
               <article key={meal._id} className={`meal ${meal.type}`}>
-                <div className="art" aria-hidden="true">{mealEmoji(meal.key, meal.type)}</div>
+                <div className="art" aria-hidden="true"><MealArtwork meal={{ ...meal, name: name(meal) }} /></div>
                 <div className="body">
                   <span><span className={`chip ${meal.type}`}>{tr(meal.type)}</span></span>
                   <h3>{name(meal)}</h3>
