@@ -4,6 +4,16 @@ import { money, nameOf, text } from '../../text.js';
 import styles from './BmiCalculator.module.css';
 
 const activities = ['sedentary', 'light', 'moderate', 'active', 'very_active'];
+
+const dietEmojis = {
+  balanced: '🥗',
+  keto: '🥑',
+  tayyibat: '🍚',
+  vegetarian: '🥦',
+  christian_fasting: '🌿',
+  high_protein: '💪',
+  diabetes: '🍎',
+};
 const emptyProfile = { sex: 'f', age: '', weightKg: '', heightCm: '', activity: 'sedentary', goal: 'maintain' };
 
 // Choose a diet and get personal daily targets. The weekly planner follows both.
@@ -88,7 +98,7 @@ export default function MyNutrition({ lang, nutrition, setNutrition, openPlanner
       <div className={styles.diets}>
         {meta?.diets.map((d) => (
           <article key={d.key} className={`card ${styles.diet} ${d.key === nutrition.diet ? styles.chosen : ''}`}>
-            <h3>{d.emoji} {tr(`diet_${d.key}`)}</h3>
+            <h3>{dietEmojis[d.key] || '🍽️'} {tr(`diet_${d.key}`)}</h3>
             <p className="small">{tr(`diet_${d.key}_desc`)}</p>
             {d.allowedOnly && <p className="small"><strong>{tr('allowed_label')}:</strong> {names(d.allowedOnly)}</p>}
             {d.excluded.length > 0 && <p className="small"><strong>{tr('excluded_label')}:</strong> {names(d.excluded)}</p>}
