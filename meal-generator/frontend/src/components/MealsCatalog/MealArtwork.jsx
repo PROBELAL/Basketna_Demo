@@ -72,8 +72,8 @@ function getMealKind(meal) {
   if (/lentil soup|soup|شوربة|عدس/.test(words)) return 'soup';
   if (/egg|omelette|omelet|shakshuka|toast|بيض|شكشوكة|عجة/.test(words)) return 'eggs';
   if (/fish|tilapia|سمك|بلطي/.test(words)) return 'fish';
-  if (/foul|ful|bean|فول|لوبيا|فاصوليا/.test(words)) return 'stew';
   if (/sandwich|hawawshi|سندوتش|حواوشي/.test(words)) return 'sandwich';
+  if (/foul|ful|bean|فول|لوبيا|فاصوليا/.test(words)) return 'stew';
   if (/oat|porridge|شوفان/.test(words)) return 'oats';
   if (/chicken|دجاج|فراخ/.test(words)) return 'chicken';
   if (/kofta|beef|meat|كفتة|لحمة/.test(words)) return 'meat';
@@ -215,8 +215,6 @@ function MealIllustration({ kind }) {
           <path d="M79 36 Q82 25 91 28" fill="none" stroke="#66924c" strokeWidth="4" strokeLinecap="round" />
         </g>
       );
-    case 'oats':
-      return null;
     default:
       return (
         <g strokeLinejoin="round">
