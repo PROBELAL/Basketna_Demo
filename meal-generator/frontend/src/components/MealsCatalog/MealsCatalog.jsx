@@ -5,6 +5,16 @@ import MealArtwork from './MealArtwork.jsx';
 import Prices from './Prices.jsx';
 import styles from './MealsCatalog.module.css';
 
+const dietEmojis = {
+  balanced: '🥗',
+  keto: '🥑',
+  tayyibat: '🍚',
+  vegetarian: '🥦',
+  christian_fasting: '🌿',
+  high_protein: '💪',
+  diabetes: '🍎',
+};
+
 const emptyForm = { name: '', type: 'breakfast', price: '', calories: '', allergens: '' };
 
 export default function MealsCatalog({ lang }) {
@@ -138,7 +148,7 @@ export default function MealsCatalog({ lang }) {
               <button aria-pressed={!diet} onClick={() => setDiet('')}>{tr('all')}</button>
               {meta.diets.filter((d) => d.key !== 'balanced').map((d) => (
                 <button key={d.key} aria-pressed={diet === d.key} onClick={() => setDiet(d.key)}>
-                  {d.emoji} {tr(`diet_${d.key}`)}
+                  <span aria-hidden="true">{dietEmojis[d.key] || '🍽️'}</span> {tr(`diet_${d.key}`)}
                 </button>
               ))}
             </div>
