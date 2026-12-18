@@ -146,6 +146,34 @@ function startSession(res, user) {
   return publicUser(user);
 }
 
+app.post('/api/auth/register', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const { name, email, password } = req.body || {};
+  const fullName = typeof name === 'string' ? name.trim() : '';
+  const address = typeof email === 'string' ? email.trim().toLowerCase() : '';
+  if (!fullName || fullName.length > 100) {
+    return res.status(400).json({ code: 'invalid_name', message: 'Enter a name of 1 to 100 characters' });
+  }
+  if (address.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
+    return res.status(400).json({ code: 'invalid_email', message: 'Enter a valid email address of up to 254 characters' });
+  }
+  if (typeof password !== 'string' || [...password].length < 10 || Buffer.byteLength(password, 'utf8') > 72) {
+    return res.status(400).json({ code: 'invalid_password', message: 'Use at least 10 characters and no more than 72 UTF-8 bytes' });
+  }
+
+  const duplicate = () => res.status(409).json({ code: 'duplicate_email', message: 'An account with this email already exists' });
+  try {
+    await User.init();
+    if (await User.exists({ email: address })) return duplicate();
+    const passwordHash = await bcrypt.hash(password, 12);
+    const user = await User.create({ name: fullName, email: address, passwordHash, role: 'user' });
+    return res.status(201).json({ user: publicUser(user), message: 'Account created. You can now sign in.' });
+  } catch (error) {
+    if (error.code === 11000) return duplicate();
+    return res.status(500).json({ message: 'Could not create account' });
+  }
+});
+
 app.post('/api/auth/login', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   try {

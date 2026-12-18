@@ -3,7 +3,7 @@ import { apiFetch } from '../../api.js';
 import { messageText, text } from '../../text.js';
 import styles from './SavedPlans.module.css';
 
-export default function Login({ lang, onLogin }) {
+export default function Login({ lang, onLogin, onSignUp }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -49,6 +49,7 @@ export default function Login({ lang, onLogin }) {
             value={password} onChange={(event) => setPassword(event.target.value)} required />
         </label>
         <button type="submit" disabled={loading}>{tr(loading ? 'auth_signing_in' : 'login')}</button>
+        {onSignUp && <button type="button" className="secondary" onClick={onSignUp}>{tr('signup')}</button>}
       </form>
     </section>
   );

@@ -9,6 +9,7 @@ import ShoppingList from '../components/ShoppingList/ShoppingList.jsx';
 import { text } from '../text.js';
 import { readNutrition, writeNutrition } from '../account-storage.js';
 import Login from '../components/SavedPlans/Login.jsx';
+import SignUp from '../components/Auth/SignUp.jsx';
 import Admin from '../components/SavedPlans/Admin.jsx';
 
 const tabs = ['Plan Generator', 'Meals Catalog', 'Saved Plans', 'BMI & Calories', 'Shopping List'];
@@ -114,7 +115,10 @@ function AccountDashboard({ user, setUser, sessionLoading, sessionError }) {
           {user ? <>
             <span className="muted small">{tr('auth_signed_in', { name: user.name })}</span>
             <button disabled={loggingOut} onClick={signOut}>{tr('logout')}</button>
-          </> : <button onClick={() => setActiveTab('Login')}>{tr('login')}</button>}
+          </> : <>
+            <button onClick={() => setActiveTab('Login')}>{tr('login')}</button>
+            <button onClick={() => setActiveTab('Sign Up')}>{tr('signup')}</button>
+          </>}
           <button
             className="lang"
             aria-label={tr('change_language')}
@@ -135,7 +139,8 @@ function AccountDashboard({ user, setUser, sessionLoading, sessionError }) {
         {authError && <p className="flash warn" role="alert">{authError}</p>}
         {sessionError && !user && <p className="flash warn">{tr('auth_restore_failed')}</p>}
         {(activeTab === 'Login' || (!user && ['Saved Plans', 'BMI & Calories', 'Shopping List', 'Admin'].includes(activeTab)))
-          && <Login lang={lang} onLogin={setUser} />}
+          && <Login lang={lang} onLogin={setUser} onSignUp={() => setActiveTab('Sign Up')} />}
+        {!user && activeTab === 'Sign Up' && <SignUp lang={lang} onLogin={() => setActiveTab('Login')} />}
         {activeTab === 'Plan Generator' && (
           <PlanGenerator plan={currentPlan} setPlan={setCurrentPlan} lang={lang} week={week} setWeek={setWeek}
             nutrition={nutrition} initialView={plannerView} />
