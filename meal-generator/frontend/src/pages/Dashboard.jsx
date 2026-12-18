@@ -7,27 +7,52 @@ import BmiCalculator from '../components/BmiCalculator/BmiCalculator.jsx';
 import MyNutrition from '../components/BmiCalculator/MyNutrition.jsx';
 import ShoppingList from '../components/ShoppingList/ShoppingList.jsx';
 import { text } from '../text.js';
+import { readNutrition, writeNutrition } from '../account-storage.js';
+import Login from '../components/SavedPlans/Login.jsx';
 import Admin from '../components/SavedPlans/Admin.jsx';
 
 const tabs = ['Plan Generator', 'Meals Catalog', 'Saved Plans', 'BMI & Calories', 'Shopping List'];
-const defaultNutrition = { diet: 'balanced', profile: null };
 
+
+// Restore the existing cookie session before mounting account-specific screens.
 export default function Dashboard() {
+  const [user, setUser] = useState(null);
+  const [sessionLoading, setSessionLoading] = useState(true);
+  const [sessionError, setSessionError] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function restoreSession() {
+      try {
+        const response = await apiFetch('/api/auth/me', { signal: controller.signal });
+        const data = await response.json();
+        if (!response.ok) throw new Error('Session unavailable');
+        if (!controller.signal.aborted) setUser(data.user || null);
+      } catch {
+        if (!controller.signal.aborted) setSessionError(true);
+      } finally {
+        if (!controller.signal.aborted) setSessionLoading(false);
+      }
+    }
+    restoreSession();
+    return () => controller.abort();
+  }, []);
+
+  // Changing account (including logout) remounts and clears all private UI state.
+  return <AccountDashboard key={user?._id || 'guest'} user={user} setUser={setUser}
+    sessionLoading={sessionLoading} sessionError={sessionError} />;
+}
+
+function AccountDashboard({ user, setUser, sessionLoading, sessionError }) {
   const [activeTab, setActiveTab] = useState(tabs[0]);
   const [lang, setLang] = useState(localStorage.getItem('lang') === 'ar' ? 'ar' : 'en');
   // The generated plan is shared so Saved Plans can save it
   const [currentPlan, setCurrentPlan] = useState(null);
-  const [user, setUser] = useState(null);
   const [week, setWeek] = useState({ plan: {}, people: '' });
   const [plannerView, setPlannerView] = useState(null);
-  const [nutrition, setNutrition] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem('nutrition'));
-      return typeof saved?.diet === 'string' ? { diet: saved.diet, profile: saved.profile ?? null } : defaultNutrition;
-    } catch {
-      return defaultNutrition;
-    }
-  });
+  const [nutrition, setNutrition] = useState(() => readNutrition(window.localStorage, user?._id));
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [authError, setAuthError] = useState('');
   const tr = (key, vars) => text(key, lang, vars);
 
   useEffect(() => {
@@ -38,20 +63,22 @@ export default function Dashboard() {
   }, [lang]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem('nutrition', JSON.stringify(nutrition));
-    } catch {
-      // The selection still works for this visit if storage is unavailable.
-    }
-  }, [nutrition]);
+    writeNutrition(window.localStorage, user?._id, nutrition);
+  }, [nutrition, user?._id]);
 
-  useEffect(() => {
-    let active = true;
-    apiFetch('/api/auth/me').then((response) => response.json()).then((data) => {
-      if (active) setUser(data.user || null);
-    }).catch(() => {});
-    return () => { active = false; };
-  }, []);
+  async function signOut() {
+    setLoggingOut(true);
+    setAuthError('');
+    try {
+      const response = await apiFetch('/api/auth/logout', { method: 'POST' });
+      if (!response.ok) setAuthError(tr('auth_logout_failed'));
+      else setUser(null);
+    } catch {
+      setAuthError(tr('no_server'));
+    } finally {
+      setLoggingOut(false);
+    }
+  }
 
   function openWeek(saved) {
     setWeek(saved);
@@ -62,6 +89,8 @@ export default function Dashboard() {
     setPlannerView('week');
     setActiveTab('Plan Generator');
   }
+
+  if (sessionLoading) return <p className="flash" role="status">{tr('auth_loading')}</p>;
 
   return (
     <>
@@ -80,7 +109,12 @@ export default function Dashboard() {
               {tr(tab)}
             </button>
           ))}
-          <button aria-current={activeTab === 'Admin' ? 'page' : undefined} onClick={() => setActiveTab('Admin')}>{tr('nav_admin')}</button>
+          {user?.role === 'admin' && <button aria-current={activeTab === 'Admin' ? 'page' : undefined}
+            onClick={() => setActiveTab('Admin')}>{tr('nav_admin')}</button>}
+          {user ? <>
+            <span className="muted small">{tr('auth_signed_in', { name: user.name })}</span>
+            <button disabled={loggingOut} onClick={signOut}>{tr('logout')}</button>
+          </> : <button onClick={() => setActiveTab('Login')}>{tr('login')}</button>}
           <button
             className="lang"
             aria-label={tr('change_language')}
@@ -98,18 +132,22 @@ export default function Dashboard() {
           <span className="deco" aria-hidden="true">🍳🍲🍽️</span>
         </section>
 
+        {authError && <p className="flash warn" role="alert">{authError}</p>}
+        {sessionError && !user && <p className="flash warn">{tr('auth_restore_failed')}</p>}
+        {(activeTab === 'Login' || (!user && ['Saved Plans', 'BMI & Calories', 'Shopping List', 'Admin'].includes(activeTab)))
+          && <Login lang={lang} onLogin={setUser} />}
         {activeTab === 'Plan Generator' && (
           <PlanGenerator plan={currentPlan} setPlan={setCurrentPlan} lang={lang} week={week} setWeek={setWeek}
             nutrition={nutrition} initialView={plannerView} />
         )}
-        {activeTab === 'Meals Catalog' && <MealsCatalog lang={lang} />}
-        {activeTab === 'Saved Plans' && <SavedPlans currentPlan={currentPlan} lang={lang} week={week} openWeek={openWeek} />}
-        {activeTab === 'BMI & Calories' && <>
+        {activeTab === 'Meals Catalog' && <MealsCatalog lang={lang} user={user} openLogin={() => setActiveTab('Login')} />}
+        {user && activeTab === 'Saved Plans' && <SavedPlans currentPlan={currentPlan} lang={lang} week={week} openWeek={openWeek} />}
+        {user && activeTab === 'BMI & Calories' && <>
           <BmiCalculator lang={lang} />
           <MyNutrition lang={lang} nutrition={nutrition} setNutrition={setNutrition} openPlanner={showWeeklyPlanner} />
         </>}
-        {activeTab === 'Shopping List' && <ShoppingList lang={lang} week={week} openTab={setActiveTab} />}
-        {activeTab === 'Admin' && <Admin lang={lang} user={user} setUser={setUser} />}
+        {user && activeTab === 'Shopping List' && <ShoppingList lang={lang} week={week} openTab={setActiveTab} userId={user._id} />}
+        {user?.role === 'admin' && activeTab === 'Admin' && <Admin lang={lang} user={user} setUser={setUser} />}
       </main>
 
       <footer>

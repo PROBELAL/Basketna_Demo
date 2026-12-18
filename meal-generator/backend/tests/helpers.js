@@ -20,13 +20,15 @@ const sampleMeals = [
 
 // Call once at the top of a test file that has DB tests.
 // Every test starts with an empty database holding only the sample meals.
-function useTestDb() {
+function useTestDb({ authenticate = false } = {}) {
   if (skipDb) return;
   const { Meal } = require('../schemas');
   before(() => mongoose.connect(uri));
   beforeEach(async () => {
     await mongoose.connection.dropDatabase();
-    await Meal.insertMany(sampleMeals);
+    // Fixtures are shared catalog meals; unowned unkeyed legacy meals stay private.
+    await Meal.insertMany(sampleMeals.map((meal, index) => ({ ...meal, key: `fixture_${index}` })));
+    signedInAgent = authenticate ? await signIn() : null;
   });
   after(async () => {
     await mongoose.connection.dropDatabase();
@@ -34,4 +36,25 @@ function useTestDb() {
   });
 }
 
-module.exports = { skipDb, sampleMeals, useTestDb };
+let signedInAgent;
+
+// Use a real cookie session for feature tests whose endpoints now require login.
+async function signIn({ email = 'fixture@test.local', name = 'Fixture user', role = 'user' } = {}) {
+  const request = require('supertest');
+  const bcrypt = require('bcryptjs');
+  const { User } = require('../schemas');
+  const password = 'fixture-test-password';
+  const user = await User.create({ email, name, role, passwordHash: await bcrypt.hash(password, 4) });
+  const agent = request.agent(require('../server'));
+  const login = await agent.post('/api/auth/login').send({ email, password });
+  require('node:assert/strict').equal(login.status, 200);
+  agent.testUser = user;
+  return agent;
+}
+
+function userRequest() {
+  if (!signedInAgent) throw new Error('Call useTestDb({ authenticate: true }) before userRequest');
+  return signedInAgent;
+}
+
+module.exports = { skipDb, sampleMeals, useTestDb, signIn, userRequest };

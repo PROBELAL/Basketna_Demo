@@ -5,24 +5,24 @@ const request = require('supertest');
 const mongoose = require('mongoose');
 const app = require('../server');
 const seed = require('../seed');
-const { skipDb, useTestDb } = require('./helpers');
+const { skipDb, useTestDb, userRequest } = require('./helpers');
 
-useTestDb();
+useTestDb({ authenticate: true });
 
-test('FR-04 rejects non-positive body measurements', async () => {
-  const res = await request(app).post('/api/calculations').send({ weightKg: 70, heightCm: 0, age: 20 });
+test('FR-04 rejects non-positive body measurements', { skip: skipDb }, async () => {
+  const res = await userRequest(app).post('/api/calculations').send({ weightKg: 70, heightCm: 0, age: 20 });
   assert.equal(res.status, 400);
 });
 
 test('FR-04 BMI, category and daily calories', { skip: skipDb }, async () => {
-  const res = await request(app).post('/api/calculations').send({ weightKg: 70, heightCm: 175, age: 22 });
+  const res = await userRequest(app).post('/api/calculations').send({ weightKg: 70, heightCm: 175, age: 22 });
   assert.equal(res.status, 201);
   assert.equal(res.body.bmi, 22.9);
   assert.equal(res.body.bmiCategory, 'Normal');
   // (10*70 + 6.25*175 - 5*22 - 78) * 1.2 = 1926.9 -> 1927
   assert.equal(res.body.dailyCalories, 1927);
 
-  const history = await request(app).get('/api/calculations');
+  const history = await userRequest(app).get('/api/calculations');
   assert.equal(history.body.length, 1);
 });
 
@@ -33,7 +33,7 @@ test('FR-04 BMI categories', { skip: skipDb }, async () => {
     [110, 170, 'Obese'],
   ];
   for (const [weightKg, heightCm, category] of cases) {
-    const res = await request(app).post('/api/calculations').send({ weightKg, heightCm, age: 30 });
+    const res = await userRequest(app).post('/api/calculations').send({ weightKg, heightCm, age: 30 });
     assert.equal(res.body.bmiCategory, category);
   }
 });
@@ -65,7 +65,7 @@ test('F-08 calculates personal targets without persisting submitted details', { 
   assert.deepEqual(response.body.profile, profile);
   assert.equal(response.body.energy, 1779.3);
   assert.equal(response.body.targets.find(({ key }) => key === 'protein_g').min, 58);
-  assert.deepEqual((await request(app).get('/api/calculations').expect(200)).body, []);
+  assert.deepEqual((await userRequest(app).get('/api/calculations').expect(200)).body, []);
   assert.deepEqual(await snapshot(), before);
 });
 

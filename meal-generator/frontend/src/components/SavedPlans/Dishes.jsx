@@ -19,7 +19,7 @@ export default function Dishes({ lang }) {
       const data = await response.json();
       const meta = await metaResponse.json();
       if (!response.ok || !metaResponse.ok) return setError(data.message || meta.message);
-      setDishes(data);
+      setDishes(data.filter((dish) => Boolean(dish.key)));
       setProducts(Object.values(meta.staples));
     } catch {
       setError(tr('no_server'));

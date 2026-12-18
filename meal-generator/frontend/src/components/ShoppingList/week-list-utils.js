@@ -1,6 +1,7 @@
-export function readWeekTicks(storage) {
+export function readWeekTicks(storage, userId) {
+  if (!userId) return { week: '', items: [] };
   try {
-    const saved = JSON.parse(storage.getItem('week-ticks'));
+    const saved = JSON.parse(storage.getItem(`week-ticks:${userId}`));
     if (saved && typeof saved.week === 'string' && Array.isArray(saved.items)
         && saved.items.every((item) => typeof item === 'string')) return saved;
   } catch {
@@ -9,9 +10,10 @@ export function readWeekTicks(storage) {
   return { week: '', items: [] };
 }
 
-export function writeWeekTicks(storage, value) {
+export function writeWeekTicks(storage, value, userId) {
+  if (!userId) return;
   try {
-    storage.setItem('week-ticks', JSON.stringify(value));
+    storage.setItem(`week-ticks:${userId}`, JSON.stringify(value));
   } catch {
     // Keep the current session usable when browser storage is unavailable.
   }
