@@ -4,13 +4,13 @@ import { fixed, money, nameOf, text } from '../../text.js';
 import { buildWeekListMessage, readWeekTicks, writeWeekTicks } from './week-list-utils.js';
 import styles from './ShoppingList.module.css';
 
-export default function WeekList({ lang, week, openTab }) {
+export default function WeekList({ lang, week, openTab, userId }) {
   const [meta, setMeta] = useState(null);
   const [list, setList] = useState(null);
   const [shop, setShop] = useState('');
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState('');
-  const [ticks, setTicks] = useState(() => readWeekTicks(window.localStorage));
+  const [ticks, setTicks] = useState(() => readWeekTicks(window.localStorage, userId));
   const tr = (key, vars) => text(key, lang, vars);
   const hasWeek = Object.keys(week.plan || {}).length === 21;
 
@@ -76,7 +76,7 @@ export default function WeekList({ lang, week, openTab }) {
       items: items.includes(staple) ? items.filter((item) => item !== staple) : [...items, staple],
     };
     setTicks(next);
-    writeWeekTicks(window.localStorage, next);
+    writeWeekTicks(window.localStorage, next, userId);
   }
 
   const message = buildWeekListMessage({

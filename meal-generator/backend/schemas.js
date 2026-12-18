@@ -2,6 +2,8 @@ const mongoose = require('mongoose');
 
 // FR-01 - Meals
 const mealSchema = new mongoose.Schema({
+  // Optional for legacy records; authenticated writes always assign the owner.
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true },
   name: { type: String, required: true, trim: true },
   type: { type: String, required: true, enum: ['breakfast', 'lunch', 'dinner'] },
   price: { type: Number, required: true, min: 0 },
@@ -81,6 +83,8 @@ const settingSchema = new mongoose.Schema({
 
 // FR-03 - SavedPlans
 const savedPlanSchema = new mongoose.Schema({
+  // Optional for legacy records; authenticated writes always assign the owner.
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true },
   meals: {
     breakfast: { type: Object, required: true },
     lunch: { type: Object, required: true },
@@ -93,23 +97,27 @@ const savedPlanSchema = new mongoose.Schema({
 
 // FR-03 - WeeklyPlans
 const weeklyPlanSchema = new mongoose.Schema({
+  // Optional for legacy records; authenticated writes always assign the owner.
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true },
   title: { type: String, required: true, maxlength: 120 },
   people: { type: Number, required: true, min: 1, max: 20, validate: Number.isInteger },
   plan: { type: Object, required: true }, // { d0_breakfast: meal key, ... }
   createdAt: { type: Date, default: Date.now },
 });
 
-// FR-03 - Users: the admin
+// Shared accounts for regular users and administrators
 const userSchema = new mongoose.Schema({
   email: { type: String, required: true, unique: true, trim: true, lowercase: true, maxlength: 254 },
   name: { type: String, required: true },
   passwordHash: { type: String, required: true, select: false, match: /^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/ },
-  role: { type: String, enum: ['admin'], default: 'admin' },
+  role: { type: String, enum: ['admin', 'user'], default: 'user' },
   createdAt: { type: Date, default: Date.now },
 });
 
 // FR-04 - HealthCalculations
 const healthCalculationSchema = new mongoose.Schema({
+  // Optional for legacy records; authenticated writes always assign the owner.
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true },
   weightKg: { type: Number, required: true },
   heightCm: { type: Number, required: true },
   age: { type: Number, required: true },
@@ -121,6 +129,8 @@ const healthCalculationSchema = new mongoose.Schema({
 
 // FR-05 - ShoppingLists
 const shoppingListSchema = new mongoose.Schema({
+  // Optional for legacy records; authenticated writes always assign the owner.
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true },
   items: [
     {
       name: { type: String, required: true, trim: true },

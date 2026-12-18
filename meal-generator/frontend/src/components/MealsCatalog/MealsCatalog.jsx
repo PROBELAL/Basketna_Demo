@@ -17,7 +17,7 @@ const dietEmojis = {
 
 const emptyForm = { name: '', type: 'breakfast', price: '', calories: '', allergens: '' };
 
-export default function MealsCatalog({ lang }) {
+export default function MealsCatalog({ lang, user, openLogin }) {
   const [meals, setMeals] = useState([]);
   const [meta, setMeta] = useState(null); // ingredients, shops, diets and counts
   const [view, setView] = useState('meals');
@@ -128,7 +128,7 @@ export default function MealsCatalog({ lang }) {
             </div>
           )}
 
-          <form className="card form-row" onSubmit={addMeal}>
+          {user ? <form className="card form-row" onSubmit={addMeal}>
             <label>{tr('name')}<input value={form.name} onChange={update('name')} required /></label>
             <label>{tr('type')}
               <select value={form.type} onChange={update('type')}>
@@ -141,7 +141,8 @@ export default function MealsCatalog({ lang }) {
             <label>{tr('calories')}<input type="number" min="0" step="any" value={form.calories} onChange={update('calories')} required /></label>
             <label>{tr('allergens')}<input placeholder={tr('allergen_placeholder')} value={form.allergens} onChange={update('allergens')} /></label>
             <button type="submit">{tr('add_meal')}</button>
-          </form>
+          </form> : <p className="card muted">{tr('auth_custom_meal_notice')}{' '}
+            <button className="secondary" onClick={openLogin}>{tr('login')}</button></p>}
 
           {meta && (
             <div className="pills">
@@ -199,7 +200,7 @@ export default function MealsCatalog({ lang }) {
                     </details>
                   )}
                   <div className={styles.footer}>
-                    <button className="danger" onClick={() => deleteMeal(meal._id)}>{tr('delete')}</button>
+                    {user && !meal.key && meal.userId === user._id && <button className="danger" onClick={() => deleteMeal(meal._id)}>{tr('delete')}</button>}
                   </div>
                 </div>
               </article>

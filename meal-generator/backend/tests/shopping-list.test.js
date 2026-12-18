@@ -3,44 +3,44 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
 const app = require('../server');
-const { skipDb, useTestDb } = require('./helpers');
+const { skipDb, useTestDb, userRequest } = require('./helpers');
 
-useTestDb();
+useTestDb({ authenticate: true });
 
-test('FR-05 rejects an empty shopping list', async () => {
-  const res = await request(app).post('/api/shopping-lists').send({ items: [] });
+test('FR-05 rejects an empty shopping list', { skip: skipDb }, async () => {
+  const res = await userRequest(app).post('/api/shopping-lists').send({ items: [] });
   assert.equal(res.status, 400);
 });
 
-test('FR-05 rejects an item with a negative price', async () => {
-  const res = await request(app)
+test('FR-05 rejects an item with a negative price', { skip: skipDb }, async () => {
+  const res = await userRequest(app)
     .post('/api/shopping-lists')
     .send({ items: [{ name: 'Rice', estimatedPrice: -5 }] });
   assert.equal(res.status, 400);
 });
 
-test('FR-05 rejects a non-boolean purchased flag', async () => {
+test('FR-05 rejects a non-boolean purchased flag', { skip: skipDb }, async () => {
   const id = '64b000000000000000000001';
-  const res = await request(app).patch(`/api/shopping-lists/${id}/items/${id}`).send({ purchased: 'yes' });
+  const res = await userRequest(app).patch(`/api/shopping-lists/${id}/items/${id}`).send({ purchased: 'yes' });
   assert.equal(res.status, 400);
 });
 
 test('FR-05 shopping list add, tick and remove', { skip: skipDb }, async () => {
-  let res = await request(app).get('/api/shopping-lists');
+  let res = await userRequest(app).get('/api/shopping-lists');
   assert.deepEqual(res.body.items, []);
 
-  res = await request(app).post('/api/shopping-lists').send({ items: [{ name: 'Rice', estimatedPrice: 30 }] });
+  res = await userRequest(app).post('/api/shopping-lists').send({ items: [{ name: 'Rice', estimatedPrice: 30 }] });
   assert.equal(res.status, 201);
-  res = await request(app).post('/api/shopping-lists').send({ items: [{ name: 'Beans', estimatedPrice: 20 }] });
+  res = await userRequest(app).post('/api/shopping-lists').send({ items: [{ name: 'Beans', estimatedPrice: 20 }] });
   assert.equal(res.body.items.length, 2, 'second add goes into the same active list');
 
   const listId = res.body._id;
   const itemId = res.body.items[0]._id;
-  res = await request(app).patch(`/api/shopping-lists/${listId}/items/${itemId}`).send({ purchased: true });
+  res = await userRequest(app).patch(`/api/shopping-lists/${listId}/items/${itemId}`).send({ purchased: true });
   assert.equal(res.status, 200);
   assert.equal(res.body.items[0].purchased, true);
 
-  res = await request(app).delete(`/api/shopping-lists/${listId}/items/${itemId}`);
+  res = await userRequest(app).delete(`/api/shopping-lists/${listId}/items/${itemId}`);
   assert.equal(res.body.items.length, 1);
 });
 
@@ -146,18 +146,18 @@ test('F-10 rejects an invalid shop and invalid household size', { skip: skipDb }
   assert.equal(invalidPeople.status, 400);
 });
 
-test('F-10 browser tick state uses week-ticks and survives reloads', async () => {
+test('F-10 browser tick state uses an account key and survives reloads', async () => {
   const { readWeekTicks, writeWeekTicks } = await import('../../frontend/src/components/ShoppingList/week-list-utils.js');
   const storage = {
     value: null,
-    getItem(key) { assert.equal(key, 'week-ticks'); return this.value; },
-    setItem(key, value) { assert.equal(key, 'week-ticks'); this.value = value; },
+    getItem(key) { assert.equal(key, 'week-ticks:account-a'); return this.value; },
+    setItem(key, value) { assert.equal(key, 'week-ticks:account-a'); this.value = value; },
   };
   const saved = { week: 'week-and-shop', items: ['rice', 'tomatoes'] };
-  writeWeekTicks(storage, saved);
-  assert.deepEqual(readWeekTicks(storage), saved);
+  writeWeekTicks(storage, saved, 'account-a');
+  assert.deepEqual(readWeekTicks(storage, 'account-a'), saved);
   storage.value = '{invalid json';
-  assert.deepEqual(readWeekTicks(storage), { week: '', items: [] });
+  assert.deepEqual(readWeekTicks(storage, 'account-a'), { week: '', items: [] });
 });
 
 test('F-10 builds the same checklist text used for copy and WhatsApp sharing', async () => {

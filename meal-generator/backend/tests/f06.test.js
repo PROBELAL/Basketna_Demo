@@ -19,7 +19,7 @@ const dish = { name: 'Test rice dish', type: 'lunch', price: 10, calories: 400 }
 const product = { name: 'Okra', nameAr: 'Okra', unit: 'kg', foodGroup: 'vegetables', prices: { carrefour_eg: 30 } };
 const week = { d0_breakfast: 'shakshuka', d0_lunch: 'koshari' };
 async function signIn() {
-  await User.create({ email: adminEmail, name: 'Test Admin', passwordHash: await bcrypt.hash(password, 4) });
+  await User.create({ email: adminEmail, name: 'Test Admin', role: 'admin', passwordHash: await bcrypt.hash(password, 4) });
   const agent = request.agent(app);
   assert.equal((await agent.post('/api/auth/login').send({ email: adminEmail, password })).status, 200);
   return agent;
@@ -44,14 +44,15 @@ test('F-06 rejects missing, injection, malformed or overlong login credentials',
   }
 });
 
-test('F-06 weekly validation rejects malformed plans and household sizes before DB access', async () => {
+test('F-06 weekly validation rejects malformed input for authenticated accounts', { skip: skipDb }, async () => {
+  const owner = await signIn();
   for (const body of [{}, { plan: [] }, { plan: {} }, { plan: week, people: 0 }, { plan: week, people: 21 },
     { plan: week, people: 1.5 }, { plan: week, title: 3 }, { plan: week, title: 'x'.repeat(121) },
     { plan: { d7_lunch: 'koshari' } }, { plan: { d0_lunch: { $ne: '' } } }]) {
-    assert.equal((await request(app).post('/api/weekly-plans').send(body)).status, 400);
+    assert.equal((await owner.post('/api/weekly-plans').send(body)).status, 400);
   }
-  assert.equal((await request(app).get('/api/weekly-plans/invalid')).status, 400);
-  assert.equal((await request(app).delete('/api/weekly-plans/invalid')).status, 400);
+  assert.equal((await owner.get('/api/weekly-plans/invalid')).status, 400);
+  assert.equal((await owner.delete('/api/weekly-plans/invalid')).status, 400);
 });
 
 test('F-06 model rejects plaintext password storage and fractional households', () => {
@@ -168,7 +169,7 @@ test('F-06 ten failures lock email/IP for a full 15 minutes; success resets fail
 
 test('F-06 concurrent failures do not lose counts or permit a locked login', { skip: skipDb }, async () => {
   const email = 'concurrent-f06@test.local';
-  await User.create({ email, name: 'Admin', passwordHash: await bcrypt.hash(password, 4) });
+  await User.create({ email, name: 'Admin', role: 'admin', passwordHash: await bcrypt.hash(password, 4) });
   const results = await Promise.all(Array.from({ length: 14 }, () => request(app).post('/api/auth/login').send({ email, password: 'wrong' })));
   assert.equal(results.filter((r) => r.status === 401).length, 10);
   assert.ok(results.every((r) => [401, 429].includes(r.status)));
@@ -182,41 +183,43 @@ test('F-06 non-admin accounts cannot use an existing session to manage data', { 
 });
 
 test('F-06 saves, lists newest first, reopens and deletes weeks separately from daily plans', { skip: skipDb }, async () => {
+  const owner = await signIn();
   await seed();
-  const saved = await request(app).post('/api/weekly-plans').send({ plan: week, people: 2, title: 'First week', total: 1 });
+  const saved = await owner.post('/api/weekly-plans').send({ plan: week, people: 2, title: 'First week', total: 1 });
   assert.equal(saved.status, 201);
   assert.deepEqual(saved.body.plan, week);
   assert.equal(saved.body.people, 2);
   await WeeklyPlan.updateOne({ _id: saved.body._id }, { $set: { createdAt: new Date('2020-01-01') } });
-  const second = await request(app).post('/api/weekly-plans').send({ plan: week, title: '' });
+  const second = await owner.post('/api/weekly-plans').send({ plan: week, title: '' });
   assert.equal(second.status, 201);
   assert.equal(second.body.title, '2026-11-01');
-  const listed = await request(app).get('/api/weekly-plans');
+  const listed = await owner.get('/api/weekly-plans');
   assert.equal(listed.status, 200);
   assert.equal(listed.body[0]._id, second.body._id);
-  const open = await request(app).get(`/api/weekly-plans/${saved.body._id}`);
+  const open = await owner.get(`/api/weekly-plans/${saved.body._id}`);
   assert.equal(open.status, 200);
   assert.equal(open.body.mealCount, 2);
   assert.deepEqual(open.body.plan, week);
   assert.ok(open.body.total > 1);
   assert.equal(await SavedPlan.countDocuments(), 0);
-  assert.equal((await request(app).delete(`/api/weekly-plans/${saved.body._id}`)).status, 200);
-  assert.equal((await request(app).get(`/api/weekly-plans/${saved.body._id}`)).status, 404);
-  assert.equal((await request(app).delete(`/api/weekly-plans/${saved.body._id}`)).status, 404);
+  assert.equal((await owner.delete(`/api/weekly-plans/${saved.body._id}`)).status, 200);
+  assert.equal((await owner.get(`/api/weekly-plans/${saved.body._id}`)).status, 404);
+  assert.equal((await owner.delete(`/api/weekly-plans/${saved.body._id}`)).status, 404);
   assert.equal(await WeeklyPlan.countDocuments(), 1);
 });
 
 test('F-06 reopening uses current prices and leaves deleted meal slots empty', { skip: skipDb }, async () => {
+  const owner = await signIn();
   await seed();
   const plan = { d0_breakfast: 'shakshuka' };
-  const saved = await request(app).post('/api/weekly-plans').send({ plan, people: 2 });
+  const saved = await owner.post('/api/weekly-plans').send({ plan, people: 2 });
   assert.equal(saved.status, 201);
-  const before = (await request(app).get(`/api/weekly-plans/${saved.body._id}`)).body.total;
+  const before = (await owner.get(`/api/weekly-plans/${saved.body._id}`)).body.total;
   await Price.updateMany({}, { $mul: { unitPriceEgp: 2, packPriceEgp: 2 } });
-  const repriced = (await request(app).get(`/api/weekly-plans/${saved.body._id}`)).body;
+  const repriced = (await owner.get(`/api/weekly-plans/${saved.body._id}`)).body;
   assert.ok(Math.abs(repriced.total - before * 2) < 0.001);
   await Meal.deleteOne({ key: 'shakshuka' });
-  const removed = await request(app).get(`/api/weekly-plans/${saved.body._id}`);
+  const removed = await owner.get(`/api/weekly-plans/${saved.body._id}`);
   assert.equal(removed.status, 200);
   assert.deepEqual(removed.body.plan, {});
   assert.equal(removed.body.total, null);
@@ -224,9 +227,10 @@ test('F-06 reopening uses current prices and leaves deleted meal slots empty', {
 });
 
 test('F-06 refuses unknown or incorrectly slotted meal keys when saving a week', { skip: skipDb }, async () => {
+  const owner = await signIn();
   await seed();
   for (const plan of [{ d0_breakfast: 'koshari' }, { d0_lunch: 'gone' }, { ...week, d1_lunch: 'constructor' }]) {
-    assert.equal((await request(app).post('/api/weekly-plans').send({ plan })).status, 400);
+    assert.equal((await owner.post('/api/weekly-plans').send({ plan })).status, 400);
   }
   assert.equal(await WeeklyPlan.countDocuments(), 0);
 });
@@ -304,7 +308,7 @@ test('F-06 admin product validation rejects bad prices, names, units and missing
 
 test('F-06 throttle isolates the same email at different trusted client IPs', { skip: skipDb }, async () => {
   const email = 'per-ip-f06@test.local';
-  await User.create({ email, name: 'Admin', passwordHash: await bcrypt.hash(password, 4) });
+  await User.create({ email, name: 'Admin', role: 'admin', passwordHash: await bcrypt.hash(password, 4) });
   const previous = app.get('trust proxy');
   app.set('trust proxy', true); // Test-only simulated deployment; never trust headers by default.
   const login = (ip) => request(app).post('/api/auth/login').set('X-Forwarded-For', ip).send({ email, password: 'wrong' });

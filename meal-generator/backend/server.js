@@ -82,6 +82,143 @@ const isValidId = (id) => mongoose.Types.ObjectId.isValid(id);
 const isNonNegative = (n) => typeof n === 'number' && Number.isFinite(n) && n >= 0;
 const isPositive = (n) => typeof n === 'number' && Number.isFinite(n) && n > 0;
 
+// Shared user/admin sessions: signed JWT, never exposed to frontend JavaScript.
+const JWT_SECRET = process.env.JWT_SECRET || require('crypto').randomBytes(32).toString('hex');
+if (process.env.NODE_ENV === 'production' && (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32)) {
+  throw new Error('JWT_SECRET must contain at least 32 characters in production');
+}
+const COOKIE = { httpOnly: true, sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'strict', secure: process.env.NODE_ENV === 'production', path: '/api' };
+const SESSION_HOURS = 12;
+const LOGIN_WINDOW = 15 * 60000;
+const failedLogins = new Map(); // Per email/IP, process-local; resets on restart.
+const dummyPasswordHash = bcrypt.hashSync(require('crypto').randomBytes(32).toString('hex'), 12);
+const publicUser = (user) => user && ({ _id: user._id, email: user.email, name: user.name, role: user.role });
+
+async function currentUser(req) {
+  try {
+    const token = (req.headers.cookie || '').split(/;\s*/).find((c) => c.startsWith('session='))?.slice(8);
+    if (!token) return null;
+    const { sub } = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
+    if (typeof sub !== 'string' || !isValidId(sub)) return null;
+    return await User.findById(sub);
+  } catch (error) {
+    if (['JsonWebTokenError', 'TokenExpiredError', 'NotBeforeError'].includes(error.name)) return null;
+    throw error;
+  }
+}
+
+async function requireAuth(req, res, next) {
+  res.set('Cache-Control', 'no-store');
+  try {
+    req.user = await currentUser(req);
+    if (!req.user) return res.status(401).json({ message: 'Please sign in' });
+    next();
+  } catch {
+    res.status(500).json({ message: 'Server error' });
+  }
+}
+
+const requireRole = (role) => (req, res, next) => {
+  if (!req.user) return res.status(401).json({ message: 'Please sign in' });
+  if (req.user.role !== role) return res.status(403).json({ message: 'You do not have permission' });
+  next();
+};
+const adminOnly = [requireAuth, requireRole('admin')];
+
+// Public catalog reads may include this account's custom meals.
+async function optionalAuth(req, res, next) {
+  res.set('Cache-Control', 'no-store');
+  try {
+    req.user = await currentUser(req);
+    next();
+  } catch {
+    res.status(500).json({ message: 'Server error' });
+  }
+}
+const sharedMeals = { key: { $type: 'string', $ne: '' } };
+const visibleMeals = (user) => user
+  ? { $or: [sharedMeals, { userId: user._id, key: { $exists: false } }] }
+  : sharedMeals;
+
+function startSession(res, user) {
+  const token = jwt.sign({ sub: String(user._id) }, JWT_SECRET, { algorithm: 'HS256', expiresIn: `${SESSION_HOURS}h` });
+  res.cookie('session', token, { ...COOKIE, maxAge: SESSION_HOURS * 3600000 });
+  return publicUser(user);
+}
+
+app.post('/api/auth/login', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const { email, password } = req.body || {};
+    if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || email.length > 254 ||
+        typeof password !== 'string' || !password || Buffer.byteLength(password, 'utf8') > 72) {
+      return res.status(400).json({ message: 'A valid email and password (up to 72 bytes) are required' });
+    }
+    const address = email.trim().toLowerCase();
+    const attemptKey = `${req.ip} ${address}`;
+    const now = Date.now();
+    // Prune expired entries without clearing active locks.
+    for (const [key, entry] of failedLogins) {
+      if (entry.until <= now && entry.failures.every((at) => at <= now - LOGIN_WINDOW)) failedLogins.delete(key);
+    }
+    const blocked = () => {
+      const until = failedLogins.get(attemptKey)?.until || 0;
+      if (until <= Date.now()) return false;
+      res.set('Retry-After', String(Math.ceil((until - Date.now()) / 1000)));
+      res.status(429).json({ message: 'Too many attempts. Try again in 15 minutes' });
+      return true;
+    };
+    if (blocked()) return;
+    if (!failedLogins.has(attemptKey) && failedLogins.size >= 10000) {
+      return res.status(429).json({ message: 'Too many attempts. Try again later' });
+    }
+    const user = await User.findOne({ email: address }).select('+passwordHash');
+    const ok = await bcrypt.compare(password, user?.passwordHash || dummyPasswordHash);
+    // Recheck after bcrypt, so parallel requests cannot bypass a newly imposed lock.
+    if (blocked()) return;
+    if (!user || !ok || !['admin', 'user'].includes(user.role)) {
+      const at = Date.now();
+      const failures = (failedLogins.get(attemptKey)?.failures || []).filter((time) => time > at - LOGIN_WINDOW);
+      failures.push(at);
+      failedLogins.set(attemptKey, { failures, until: failures.length >= 10 ? at + LOGIN_WINDOW : 0 });
+      return res.status(401).json({ message: 'Wrong email or password' });
+    }
+    failedLogins.delete(attemptKey);
+    res.json({ user: startSession(res, user) });
+  } catch {
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+app.post('/api/auth/logout', (req, res) => {
+  res.clearCookie('session', COOKIE);
+  res.json({ message: 'Signed out' });
+});
+app.get('/api/auth/me', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    res.json({ user: publicUser(await currentUser(req)) });
+  } catch {
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// First-start bootstrap; never changes an existing admin's credentials.
+async function ensureAdmin() {
+  const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
+  if (!ADMIN_EMAIL && !ADMIN_PASSWORD) return;
+  if (await User.exists({ role: 'admin' })) return;
+  if (typeof ADMIN_EMAIL !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ADMIN_EMAIL.trim()) || ADMIN_EMAIL.length > 254 ||
+      typeof ADMIN_PASSWORD !== 'string' || ADMIN_PASSWORD.length < 10 || Buffer.byteLength(ADMIN_PASSWORD, 'utf8') > 72) {
+    throw new Error('Set a valid ADMIN_EMAIL and ADMIN_PASSWORD of 10 characters or more, up to 72 UTF-8 bytes');
+  }
+  const passwordHash = await bcrypt.hash(ADMIN_PASSWORD, 12);
+  await User.updateOne({ email: ADMIN_EMAIL.trim().toLowerCase() }, { $setOnInsert: {
+    email: ADMIN_EMAIL.trim().toLowerCase(), name: 'Admin', role: 'admin', passwordHash,
+  } }, { upsert: true, runValidators: true });
+}
+app.locals.ensureAdmin = ensureAdmin;
+
 // ---------------------------------------------------------------
 // FR-01 - Meals Catalog (meals, shop prices, diets)
 // ---------------------------------------------------------------
@@ -134,7 +271,7 @@ async function loadData(date = today()) {
     Setting.find().lean(),
     Staple.find().sort({ _id: 1 }).lean(),
     Shop.find().sort({ _id: 1 }).lean(),
-    Meal.find({ key: { $exists: true } }).sort({ type: 1, _id: 1 }).lean(),
+    Meal.find(sharedMeals).sort({ type: 1, _id: 1 }).lean(),
     NutritionTarget.find().sort({ _id: 1 }).lean(),
     Price.find({ observedOn: { $lte: date } }).sort({ _id: 1 }).lean(),
     Retraction.find().lean(),
@@ -225,9 +362,9 @@ async function refreshMealPrices() {
 }
 app.locals.refreshMealPrices = refreshMealPrices; // used by seed.js
 
-app.get('/api/meals', async (req, res) => {
+app.get('/api/meals', optionalAuth, async (req, res) => {
   try {
-    const [meals, data] = await Promise.all([Meal.find().sort({ type: 1, name: 1 }).lean(), loadData()]);
+    const [meals, data] = await Promise.all([Meal.find(visibleMeals(req.user)).sort({ type: 1, name: 1 }).lean(), loadData()]);
     res.json(meals.map((m) => {
       const info = data.meals[m.key];
       if (!info) return { ...m, allergens: m.allergens || [] };
@@ -244,7 +381,7 @@ app.get('/api/meals', async (req, res) => {
   }
 });
 
-app.post('/api/meals', async (req, res) => {
+app.post('/api/meals', requireAuth, async (req, res) => {
   try {
     const { name, type, price, calories, allergens = [] } = req.body;
     if (!name || typeof name !== 'string' || !name.trim()) {
@@ -260,6 +397,7 @@ app.post('/api/meals', async (req, res) => {
       return res.status(400).json({ message: 'Allergens must be an array of strings' });
     }
     const meal = await Meal.create({
+      userId: req.user._id,
       name: name.trim(),
       type,
       price,
@@ -272,10 +410,10 @@ app.post('/api/meals', async (req, res) => {
   }
 });
 
-app.delete('/api/meals/:id', async (req, res) => {
+app.delete('/api/meals/:id', requireAuth, async (req, res) => {
   try {
     if (!isValidId(req.params.id)) return res.status(400).json({ message: 'Invalid meal ID' });
-    const meal = await Meal.findByIdAndDelete(req.params.id);
+    const meal = await Meal.findOneAndDelete({ _id: req.params.id, userId: req.user._id, key: { $exists: false } });
     if (!meal) return res.status(404).json({ message: 'Meal not found' });
     res.json({ message: 'Meal deleted' });
   } catch (error) {
@@ -353,7 +491,7 @@ app.get('/api/prices/:staple', async (req, res) => {
 // ---------------------------------------------------------------
 // FR-02 - Plan Generator (handles generate AND regenerate)
 // ---------------------------------------------------------------
-app.post('/api/generate-plan', async (req, res) => {
+app.post('/api/generate-plan', optionalAuth, async (req, res) => {
   try {
     const { budget, allergen = '', excludeMealIds = [] } = req.body;
     if (!isPositive(budget)) {
@@ -365,7 +503,7 @@ app.post('/api/generate-plan', async (req, res) => {
 
     // Hard allergen filter (case-insensitive)
     const wanted = allergen.trim().toLowerCase();
-    const safeMeals = (await Meal.find()).filter(
+    const safeMeals = (await Meal.find(visibleMeals(req.user))).filter(
       (m) => !wanted || !m.allergens.some((a) => a.toLowerCase() === wanted)
     );
 
@@ -791,16 +929,16 @@ app.post('/api/week/budget', async (req, res) => {
 // ---------------------------------------------------------------
 // FR-03 - Saved Plans
 // ---------------------------------------------------------------
-app.get('/api/plans', async (req, res) => {
+app.get('/api/plans', requireAuth, async (req, res) => {
   try {
-    const plans = await SavedPlan.find().sort({ createdAt: -1 });
+    const plans = await SavedPlan.find({ userId: req.user._id }).sort({ createdAt: -1 });
     res.json(plans);
   } catch (error) {
     res.status(500).json({ message: 'Server error' });
   }
 });
 
-app.post('/api/plans', async (req, res) => {
+app.post('/api/plans', requireAuth, async (req, res) => {
   try {
     const { mealIds } = req.body;
     const types = ['breakfast', 'lunch', 'dinner'];
@@ -811,13 +949,14 @@ app.post('/api/plans', async (req, res) => {
     // Totals are computed from the database, not trusted from the frontend
     const meals = {};
     for (const t of types) {
-      const meal = await Meal.findById(mealIds[t]);
+      const meal = await Meal.findOne({ _id: mealIds[t], ...visibleMeals(req.user) });
       if (!meal || meal.type !== t) {
         return res.status(404).json({ message: `The ${t} meal was not found` });
       }
       meals[t] = meal.toObject();
     }
     const plan = await SavedPlan.create({
+      userId: req.user._id,
       meals,
       totalPrice: meals.breakfast.price + meals.lunch.price + meals.dinner.price,
       totalCalories: meals.breakfast.calories + meals.lunch.calories + meals.dinner.calories,
@@ -828,125 +967,16 @@ app.post('/api/plans', async (req, res) => {
   }
 });
 
-app.delete('/api/plans/:id', async (req, res) => {
+app.delete('/api/plans/:id', requireAuth, async (req, res) => {
   try {
     if (!isValidId(req.params.id)) return res.status(400).json({ message: 'Invalid plan ID' });
-    const plan = await SavedPlan.findByIdAndDelete(req.params.id);
+    const plan = await SavedPlan.findOneAndDelete({ _id: req.params.id, userId: req.user._id });
     if (!plan) return res.status(404).json({ message: 'Plan not found' });
     res.json({ message: 'Plan deleted' });
   } catch (error) {
     res.status(500).json({ message: 'Server error' });
   }
 });
-
-// Admin sessions: signed JWT, never exposed to frontend JavaScript.
-const JWT_SECRET = process.env.JWT_SECRET || require('crypto').randomBytes(32).toString('hex');
-if (process.env.NODE_ENV === 'production' && (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32)) {
-  throw new Error('JWT_SECRET must contain at least 32 characters in production');
-}
-const COOKIE = { httpOnly: true, sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'strict', secure: process.env.NODE_ENV === 'production', path: '/api' };
-const SESSION_HOURS = 12;
-const LOGIN_WINDOW = 15 * 60000;
-const failedLogins = new Map(); // Per email/IP, process-local; resets on restart.
-const dummyPasswordHash = bcrypt.hashSync(require('crypto').randomBytes(32).toString('hex'), 12);
-const publicUser = (user) => user && ({ _id: user._id, email: user.email, name: user.name, role: user.role });
-
-async function currentUser(req) {
-  try {
-    const token = (req.headers.cookie || '').split(/;\s*/).find((c) => c.startsWith('session='))?.slice(8);
-    if (!token) return null;
-    const { sub } = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
-    if (typeof sub !== 'string' || !isValidId(sub)) return null;
-    return await User.findById(sub);
-  } catch (error) {
-    if (['JsonWebTokenError', 'TokenExpiredError', 'NotBeforeError'].includes(error.name)) return null;
-    throw error;
-  }
-}
-
-const adminOnly = async (req, res, next) => {
-  try {
-    req.user = await currentUser(req);
-    if (!req.user) return res.status(401).json({ message: 'Please sign in' });
-    if (req.user.role !== 'admin') return res.status(403).json({ message: 'You do not have permission' });
-    next();
-  } catch {
-    res.status(500).json({ message: 'Server error' });
-  }
-};
-
-app.post('/api/auth/login', async (req, res) => {
-  try {
-    const { email, password } = req.body || {};
-    if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || email.length > 254 ||
-        typeof password !== 'string' || !password || Buffer.byteLength(password, 'utf8') > 72) {
-      return res.status(400).json({ message: 'A valid email and password (up to 72 bytes) are required' });
-    }
-    const address = email.trim().toLowerCase();
-    const attemptKey = `${req.ip} ${address}`;
-    const now = Date.now();
-    // Prune expired entries without clearing active locks.
-    for (const [key, entry] of failedLogins) {
-      if (entry.until <= now && entry.failures.every((at) => at <= now - LOGIN_WINDOW)) failedLogins.delete(key);
-    }
-    const blocked = () => {
-      const until = failedLogins.get(attemptKey)?.until || 0;
-      if (until <= Date.now()) return false;
-      res.set('Retry-After', String(Math.ceil((until - Date.now()) / 1000)));
-      res.status(429).json({ message: 'Too many attempts. Try again in 15 minutes' });
-      return true;
-    };
-    if (blocked()) return;
-    if (!failedLogins.has(attemptKey) && failedLogins.size >= 10000) {
-      return res.status(429).json({ message: 'Too many attempts. Try again later' });
-    }
-    const user = await User.findOne({ email: address }).select('+passwordHash');
-    const ok = await bcrypt.compare(password, user?.passwordHash || dummyPasswordHash);
-    // Recheck after bcrypt, so parallel requests cannot bypass a newly imposed lock.
-    if (blocked()) return;
-    if (!user || !ok || user.role !== 'admin') {
-      const at = Date.now();
-      const failures = (failedLogins.get(attemptKey)?.failures || []).filter((time) => time > at - LOGIN_WINDOW);
-      failures.push(at);
-      failedLogins.set(attemptKey, { failures, until: failures.length >= 10 ? at + LOGIN_WINDOW : 0 });
-      return res.status(401).json({ message: 'Wrong email or password' });
-    }
-    failedLogins.delete(attemptKey);
-    const token = jwt.sign({ sub: String(user._id) }, JWT_SECRET, { algorithm: 'HS256', expiresIn: `${SESSION_HOURS}h` });
-    res.cookie('session', token, { ...COOKIE, maxAge: SESSION_HOURS * 3600000 });
-    res.json({ user: publicUser(user) });
-  } catch {
-    res.status(500).json({ message: 'Server error' });
-  }
-});
-
-app.post('/api/auth/logout', (req, res) => {
-  res.clearCookie('session', COOKIE);
-  res.json({ message: 'Signed out' });
-});
-app.get('/api/auth/me', async (req, res) => {
-  try {
-    res.json({ user: publicUser(await currentUser(req)) });
-  } catch {
-    res.status(500).json({ message: 'Server error' });
-  }
-});
-
-// First-start bootstrap; never changes an existing admin's credentials.
-async function ensureAdmin() {
-  const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
-  if (!ADMIN_EMAIL && !ADMIN_PASSWORD) return;
-  if (await User.exists({ role: 'admin' })) return;
-  if (typeof ADMIN_EMAIL !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ADMIN_EMAIL.trim()) || ADMIN_EMAIL.length > 254 ||
-      typeof ADMIN_PASSWORD !== 'string' || ADMIN_PASSWORD.length < 10 || Buffer.byteLength(ADMIN_PASSWORD, 'utf8') > 72) {
-    throw new Error('Set a valid ADMIN_EMAIL and ADMIN_PASSWORD of 10 characters or more, up to 72 UTF-8 bytes');
-  }
-  const passwordHash = await bcrypt.hash(ADMIN_PASSWORD, 12);
-  await User.updateOne({ email: ADMIN_EMAIL.trim().toLowerCase() }, { $setOnInsert: {
-    email: ADMIN_EMAIL.trim().toLowerCase(), name: 'Admin', role: 'admin', passwordHash,
-  } }, { upsert: true, runValidators: true });
-}
-app.locals.ensureAdmin = ensureAdmin;
 
 // ----- Admin: add, edit and delete dishes and products -----
 // Adds a dish, or saves the one with that ID. A dish with ingredients follows the shop prices and joins the weekly planner.
@@ -973,13 +1003,13 @@ app.post(['/api/admin/meals', '/api/admin/meals/:id'], adminOnly, async (req, re
       return res.status(400).json({ message: 'The same product is there twice' });
     }
 
-    const meal = id ? await Meal.findById(id) : new Meal();
+    const meal = id ? await Meal.findOne({ _id: id, ...sharedMeals }) : new Meal();
     if (!meal) return res.status(404).json({ message: 'Meal not found' });
     meal.set({
       name: name.trim(), nameAr: nameAr.trim() || name.trim(), type, price, calories, allergens,
       ingredients: ingredients.length > 0 ? ingredients.map(({ staple, qty }) => ({ staple, qty })) : undefined,
     });
-    if (ingredients.length > 0 && !meal.key) meal.key = `dish_${meal._id}`;
+    if (!meal.key) meal.key = `dish_${meal._id}`;
     await meal.save();
     await refreshMealPrices();
     res.status(id ? 200 : 201).json(await Meal.findById(meal._id));
@@ -991,7 +1021,7 @@ app.post(['/api/admin/meals', '/api/admin/meals/:id'], adminOnly, async (req, re
 app.delete('/api/admin/meals/:id', adminOnly, async (req, res) => {
   try {
     if (!isValidId(req.params.id)) return res.status(400).json({ message: 'Invalid meal ID' });
-    if (!(await Meal.findByIdAndDelete(req.params.id))) return res.status(404).json({ message: 'Meal not found' });
+    if (!(await Meal.findOneAndDelete({ _id: req.params.id, ...sharedMeals }))) return res.status(404).json({ message: 'Meal not found' });
     res.json({ message: 'Meal deleted' });
   } catch {
     res.status(500).json({ message: 'Server error' });
@@ -1051,7 +1081,7 @@ app.post(['/api/admin/products', '/api/admin/products/:key'], adminOnly, async (
 app.delete('/api/admin/products/:key', adminOnly, async (req, res) => {
   try {
     const { key } = req.params;
-    const used = await Meal.find({ 'ingredients.staple': key }).lean();
+    const used = await Meal.find({ ...sharedMeals, 'ingredients.staple': key }).lean();
     if (used.length > 0) {
       const names = used.map((m) => m.name).join(', ');
       return res.status(409).json({ message: `This product is used in: ${names}${used.length > 3 ? '…' : ''}. Remove it from them first.` });
@@ -1075,18 +1105,18 @@ function savedWeekView(doc, data) {
     total: cheapest?.total ?? null, shop: cheapest?.shop ?? null,
   };
 }
-app.get('/api/weekly-plans', async (req, res) => {
+app.get('/api/weekly-plans', requireAuth, async (req, res) => {
   try {
-    const [plans, data] = await Promise.all([WeeklyPlan.find().sort({ createdAt: -1, _id: -1 }).lean(), loadData()]);
+    const [plans, data] = await Promise.all([WeeklyPlan.find({ userId: req.user._id }).sort({ createdAt: -1, _id: -1 }).lean(), loadData()]);
     res.json(plans.map((doc) => savedWeekView(doc, data)));
   } catch {
     res.status(500).json({ message: 'Server error' });
   }
 });
-app.get('/api/weekly-plans/:id', async (req, res) => {
+app.get('/api/weekly-plans/:id', requireAuth, async (req, res) => {
   try {
     if (!isValidId(req.params.id)) return res.status(400).json({ message: 'Invalid plan ID' });
-    const doc = await WeeklyPlan.findById(req.params.id).lean();
+    const doc = await WeeklyPlan.findOne({ _id: req.params.id, userId: req.user._id }).lean();
     if (!doc) return res.status(404).json({ message: 'Plan not found' });
     res.json(savedWeekView(doc, await loadData()));
   } catch {
@@ -1094,7 +1124,7 @@ app.get('/api/weekly-plans/:id', async (req, res) => {
   }
 });
 
-app.post('/api/weekly-plans', async (req, res) => {
+app.post('/api/weekly-plans', requireAuth, async (req, res) => {
   try {
     const { title = '', people } = req.body || {};
     if (!validWeekInput(req.body, true) || Object.keys(req.body.plan).length === 0 ||
@@ -1111,17 +1141,17 @@ app.post('/api/weekly-plans', async (req, res) => {
     }
     const count = readPeople(people, data.settings);
     if (!Number.isInteger(count) || count < 1 || count > 20) return res.status(400).json({ message: 'Invalid household size' });
-    const doc = await WeeklyPlan.create({ title: title.trim() || data.date, people: count, plan });
+    const doc = await WeeklyPlan.create({ userId: req.user._id, title: title.trim() || data.date, people: count, plan });
     res.status(201).json(doc);
   } catch (error) {
     res.status(500).json({ message: 'Server error' });
   }
 });
 
-app.delete('/api/weekly-plans/:id', async (req, res) => {
+app.delete('/api/weekly-plans/:id', requireAuth, async (req, res) => {
   try {
     if (!isValidId(req.params.id)) return res.status(400).json({ message: 'Invalid plan ID' });
-    const doc = await WeeklyPlan.findByIdAndDelete(req.params.id);
+    const doc = await WeeklyPlan.findOneAndDelete({ _id: req.params.id, userId: req.user._id });
     if (!doc) return res.status(404).json({ message: 'Plan not found' });
     res.json({ message: 'Plan deleted' });
   } catch (error) {
@@ -1136,7 +1166,7 @@ app.delete('/api/weekly-plans/:id', async (req, res) => {
 // average of the male (+5) and female (-161) constants = -78,
 // multiplied by a sedentary activity factor of 1.2.
 // ---------------------------------------------------------------
-app.post('/api/calculations', async (req, res) => {
+app.post('/api/calculations', requireAuth, async (req, res) => {
   try {
     const { weightKg, heightCm, age } = req.body;
     if (!isPositive(weightKg) || !isPositive(heightCm) || !isPositive(age)) {
@@ -1154,6 +1184,7 @@ app.post('/api/calculations', async (req, res) => {
     const dailyCalories = Math.round(bmr * 1.2);
 
     const calculation = await HealthCalculation.create({
+      userId: req.user._id,
       weightKg, heightCm, age, bmi, bmiCategory, dailyCalories,
     });
     res.status(201).json(calculation);
@@ -1162,9 +1193,9 @@ app.post('/api/calculations', async (req, res) => {
   }
 });
 
-app.get('/api/calculations', async (req, res) => {
+app.get('/api/calculations', requireAuth, async (req, res) => {
   try {
-    const history = await HealthCalculation.find().sort({ createdAt: -1 }).limit(10);
+    const history = await HealthCalculation.find({ userId: req.user._id }).sort({ createdAt: -1 }).limit(10);
     res.json(history);
   } catch (error) {
     res.status(500).json({ message: 'Server error' });
@@ -1172,18 +1203,18 @@ app.get('/api/calculations', async (req, res) => {
 });
 
  // ---------------------------------------------------------------
- // FR-05 - Shopping List (one active list: the most recent one)
+ // FR-05 - Personal Shopping List (the account's most recent list)
  // ---------------------------------------------------------------
- app.get('/api/shopping-lists', async (req, res) => {
+ app.get('/api/shopping-lists', requireAuth, async (req, res) => {
    try {
-     const list = await ShoppingList.findOne().sort({ createdAt: -1 });
+     const list = await ShoppingList.findOne({ userId: req.user._id }).sort({ createdAt: -1 });
      res.json(list || { _id: null, items: [] });
    } catch (error) {
      res.status(500).json({ message: 'Server error' });
    }
  });
 
- app.post('/api/shopping-lists', async (req, res) => {
+ app.post('/api/shopping-lists', requireAuth, async (req, res) => {
    try {
      const { items } = req.body;
      if (!Array.isArray(items) || items.length === 0) {
@@ -1199,12 +1230,12 @@ app.get('/api/calculations', async (req, res) => {
      }
      const newItems = items.map((i) => ({ name: i.name.trim(), estimatedPrice: i.estimatedPrice }));
 
-     let list = await ShoppingList.findOne().sort({ createdAt: -1 });
+     let list = await ShoppingList.findOne({ userId: req.user._id }).sort({ createdAt: -1 });
      if (list) {
        list.items.push(...newItems);
        await list.save();
      } else {
-       list = await ShoppingList.create({ items: newItems });
+       list = await ShoppingList.create({ userId: req.user._id, items: newItems });
      }
      res.status(201).json(list);
    } catch (error) {
@@ -1212,7 +1243,7 @@ app.get('/api/calculations', async (req, res) => {
    }
  });
 
- app.patch('/api/shopping-lists/:listId/items/:itemId', async (req, res) => {
+ app.patch('/api/shopping-lists/:listId/items/:itemId', requireAuth, async (req, res) => {
    try {
      const { listId, itemId } = req.params;
      const { purchased } = req.body;
@@ -1220,7 +1251,7 @@ app.get('/api/calculations', async (req, res) => {
      if (typeof purchased !== 'boolean') return res.status(400).json({ message: 'Purchased must be true or false' });
 
      const list = await ShoppingList.findOneAndUpdate(
-       { _id: listId, 'items._id': itemId },
+       { _id: listId, userId: req.user._id, 'items._id': itemId },
        { $set: { 'items.$.purchased': purchased } },
        { new: true }
      );
@@ -1231,13 +1262,13 @@ app.get('/api/calculations', async (req, res) => {
    }
  });
 
- app.delete('/api/shopping-lists/:listId/items/:itemId', async (req, res) => {
+ app.delete('/api/shopping-lists/:listId/items/:itemId', requireAuth, async (req, res) => {
    try {
      const { listId, itemId } = req.params;
      if (!isValidId(listId) || !isValidId(itemId)) return res.status(400).json({ message: 'Invalid ID' });
 
      const list = await ShoppingList.findOneAndUpdate(
-       { _id: listId, 'items._id': itemId },
+       { _id: listId, userId: req.user._id, 'items._id': itemId },
        { $pull: { items: { _id: itemId } } },
        { new: true }
      );

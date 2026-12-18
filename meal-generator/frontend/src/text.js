@@ -315,6 +315,18 @@ const texts = {
   group_fats: ['Oils and fats', 'زيوت ودهون'],
   group_sugars: ['Sugar', 'سكر'],
   group_other: ['Spices and other', 'توابل وغيرها'],
+  auth_login_title: ['Sign in to Basketna', 'تسجيل الدخول إلى بسكتنا'],
+  auth_required: ['Sign in to access your personal plans and history.', 'سجّل الدخول للوصول إلى خططك وسجلاتك الخاصة.'],
+  auth_loading: ['Restoring your session...', 'جارٍ استعادة جلسة الدخول...'],
+  auth_signing_in: ['Signing in...', 'جارٍ تسجيل الدخول...'],
+  auth_credentials_required: ['Enter your email and password.', 'أدخل البريد الإلكتروني وكلمة المرور.'],
+  auth_credentials_invalid: ['Enter a valid email and a password of up to 72 UTF-8 bytes.', 'أدخل بريدًا إلكترونيًا صحيحًا وكلمة مرور بحد أقصى 72 بايت.'],
+  auth_admin_only: ['Administrator access is required.', 'هذه الصفحة متاحة للمشرف فقط.'],
+  auth_signed_in: ['Signed in as {name}', 'تم تسجيل الدخول باسم {name}'],
+  auth_logout_failed: ['Could not sign out. Please try again.', 'تعذّر تسجيل الخروج. حاول مرة أخرى.'],
+  auth_restore_failed: ['Could not restore your session. Please sign in again.', 'تعذّرت استعادة جلسة الدخول. سجّل الدخول مرة أخرى.'],
+  auth_rate_limited: ['Too many attempts. Please try again later.', 'محاولات كثيرة. حاول مرة أخرى لاحقًا.'],
+  auth_custom_meal_notice: ['Sign in to add and manage your own meals.', 'سجّل الدخول لإضافة وجباتك الخاصة وإدارتها.'],
 };
 
 // The text for a key, with {placeholders} filled in. Empty when there is no such key.
@@ -324,6 +336,12 @@ export function text(key, lang, vars = {}) {
 }
 
 const apiMessageKeys = {
+  'Please sign in': 'auth_required',
+  'Wrong email or password': 'login_failed',
+  'You do not have permission': 'auth_admin_only',
+  'A valid email and password (up to 72 bytes) are required': 'auth_credentials_invalid',
+  'Too many attempts. Try again in 15 minutes': 'auth_rate_limited',
+  'Too many attempts. Try again later': 'auth_rate_limited',
   'Server error': 'api_server_error',
   'Name is required': 'api_name_required',
   'Type must be breakfast, lunch, or dinner': 'api_type_invalid',
