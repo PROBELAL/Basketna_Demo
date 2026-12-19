@@ -186,4 +186,22 @@ test('FR-04 rejects invalid calculated numeric results before persistence', () =
     { bmi: 22, bmr: 1600, dailyCalories: -1 },
   ]) assert.equal(isValid(invalid), false);
 });
+test('FR-04 rejects non-finite and non-numeric BMI values at the validation boundary', () => {
+  const validate = app.locals.validateBmiInputs;
+  const valid = { weightKg: 70, heightCm: 175, age: 22 };
+  for (const [field, value] of [
+    ['weightKg', NaN], ['weightKg', Infinity], ['weightKg', -Infinity], ['weightKg', '70'],
+    ['heightCm', NaN], ['heightCm', Infinity], ['heightCm', -Infinity], ['heightCm', '175'],
+    ['age', NaN], ['age', Infinity], ['age', -Infinity], ['age', '22'], ['age', 22.5],
+  ]) {
+    assert.ok(validate({ ...valid, [field]: value }), `${field}: ${String(value)}`);
+  }
+  assert.equal(validate(valid), null);
+  assert.equal(validate({ ...valid, weightKg: 30 }), null);
+  assert.equal(validate({ ...valid, weightKg: 250 }), null);
+  assert.equal(validate({ ...valid, heightCm: 120 }), null);
+  assert.equal(validate({ ...valid, heightCm: 230 }), null);
+  assert.equal(validate({ ...valid, age: 18 }), null);
+  assert.equal(validate({ ...valid, age: 100 }), null);
+});
 
