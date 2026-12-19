@@ -151,7 +151,7 @@ function AccountDashboard({ user, setUser, sessionLoading, sessionError }) {
           <BmiCalculator lang={lang} />
           <MyNutrition lang={lang} nutrition={nutrition} setNutrition={setNutrition} openPlanner={showWeeklyPlanner} />
         </>}
-        {user && activeTab === 'Shopping List' && <ShoppingList lang={lang} week={week} openTab={setActiveTab} userId={user._id} />}
+        {user && activeTab === 'Shopping List' && <ShoppingList lang={lang} week={week} openPlanner={showWeeklyPlanner} userId={user._id} />}
         {user?.role === 'admin' && activeTab === 'Admin' && <Admin lang={lang} user={user} setUser={setUser} />}
       </main>
 

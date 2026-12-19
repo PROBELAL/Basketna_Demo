@@ -11,13 +11,13 @@ export default function PlanGenerator({ plan, setPlan, lang, week, setWeek, nutr
   const [budget, setBudget] = useState('');
   const [allergen, setAllergen] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null);
   const tr = (key, vars) => text(key, lang, vars);
   const mealName = (meal) => (lang === 'ar' && meal.nameAr) || meal.name;
 
   async function generate(excludeMealIds = []) {
     setLoading(true);
-    setError('');
+    setError(null);
     try {
       const response = await apiFetch('/api/generate-plan', {
         method: 'POST',
@@ -25,10 +25,10 @@ export default function PlanGenerator({ plan, setPlan, lang, week, setWeek, nutr
         body: JSON.stringify({ budget: Number(budget), allergen, excludeMealIds }),
       });
       const data = await response.json();
-      if (!response.ok) setError(messageText(data.message, lang));
+      if (!response.ok) setError({ message: data.message });
       else setPlan(data);
     } catch {
-      setError(tr('no_server'));
+      setError({ key: 'no_server' });
     } finally {
       setLoading(false);
     }
@@ -73,7 +73,7 @@ export default function PlanGenerator({ plan, setPlan, lang, week, setWeek, nutr
           </button>}
         </form>
 
-        {error && <p className="flash warn">{error}</p>}
+        {error && <p className="flash warn">{error.key ? tr(error.key) : messageText(error.message, lang)}</p>}
         {plan && <>
           <div className="stats">
             <div className="stat"><strong>{fixed(plan.totalPrice)} {tr('egp')}</strong><span>{tr('total_price')}</span></div>

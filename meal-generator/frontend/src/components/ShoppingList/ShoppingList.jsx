@@ -4,7 +4,7 @@ import { fixed, text } from '../../text.js';
 import WeekList from './WeekList.jsx';
 import styles from './ShoppingList.module.css';
 
-export default function ShoppingList({ lang, week, openTab, userId }) {
+export default function ShoppingList({ lang, week, openPlanner, userId }) {
   const [view, setView] = useState(Object.keys(week.plan).length > 0 ? 'week_list' : 'my_list');
   const [list, setList] = useState({ _id: null, items: [] });
   const [plans, setPlans] = useState([]);
@@ -109,7 +109,7 @@ export default function ShoppingList({ lang, week, openTab, userId }) {
         ))}
       </div>
 
-      {view === 'week_list' && <WeekList lang={lang} week={week} openTab={openTab} userId={userId} />}
+      {view === 'week_list' && <WeekList lang={lang} week={week} openPlanner={openPlanner} userId={userId} />}
 
       {view === 'my_list' && (
         <>
