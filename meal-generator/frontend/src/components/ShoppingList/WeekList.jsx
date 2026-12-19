@@ -4,7 +4,7 @@ import { fixed, money, nameOf, text } from '../../text.js';
 import { buildWeekListMessage, readWeekTicks, writeWeekTicks } from './week-list-utils.js';
 import styles from './ShoppingList.module.css';
 
-export default function WeekList({ lang, week, openTab, userId }) {
+export default function WeekList({ lang, week, openPlanner, userId }) {
   const [meta, setMeta] = useState(null);
   const [list, setList] = useState(null);
   const [shop, setShop] = useState('');
@@ -50,7 +50,7 @@ export default function WeekList({ lang, week, openTab, userId }) {
     return (
       <div className="card">
         <p className="muted">{tr('list_empty')}</p>
-        <button className="secondary" onClick={() => openTab('Plan Generator')}>{tr('plan_my_week')}</button>
+        <button className="secondary" onClick={openPlanner}>{tr('plan_my_week')}</button>
       </div>
     );
   }
