@@ -1201,6 +1201,17 @@ const BMI_INPUT_LIMITS = {
   heightCm: { min: 120, max: 230 },
 };
 
+function validateBmiInputs({ weightKg, heightCm, age } = {}) {
+  if (typeof age !== 'number' || !Number.isFinite(age) || !Number.isInteger(age)
+      || age < BMI_INPUT_LIMITS.age.min || age > BMI_INPUT_LIMITS.age.max) return 'Invalid age';
+  if (typeof weightKg !== 'number' || !Number.isFinite(weightKg)
+      || weightKg < BMI_INPUT_LIMITS.weightKg.min || weightKg > BMI_INPUT_LIMITS.weightKg.max) return 'Invalid weight';
+  if (typeof heightCm !== 'number' || !Number.isFinite(heightCm)
+      || heightCm < BMI_INPUT_LIMITS.heightCm.min || heightCm > BMI_INPUT_LIMITS.heightCm.max) return 'Invalid height';
+  return null;
+}
+app.locals.validateBmiInputs = validateBmiInputs;
+
 function isValidBmiResult({ bmi, bmr, dailyCalories }) {
   return Number.isFinite(bmi) && bmi > 0
     && Number.isFinite(bmr)
@@ -1213,18 +1224,8 @@ app.post('/api/calculations', requireAuth, async (req, res) => {
     const body = req.body || {};
     const { weightKg, heightCm, age } = body;
 
-    if (typeof age !== 'number' || !Number.isFinite(age) || !Number.isInteger(age)
-        || age < BMI_INPUT_LIMITS.age.min || age > BMI_INPUT_LIMITS.age.max) {
-      return res.status(400).json({ message: 'Invalid age' });
-    }
-    if (typeof weightKg !== 'number' || !Number.isFinite(weightKg)
-        || weightKg < BMI_INPUT_LIMITS.weightKg.min || weightKg > BMI_INPUT_LIMITS.weightKg.max) {
-      return res.status(400).json({ message: 'Invalid weight' });
-    }
-    if (typeof heightCm !== 'number' || !Number.isFinite(heightCm)
-        || heightCm < BMI_INPUT_LIMITS.heightCm.min || heightCm > BMI_INPUT_LIMITS.heightCm.max) {
-      return res.status(400).json({ message: 'Invalid height' });
-    }
+    const inputError = validateBmiInputs(body);
+    if (inputError) return res.status(400).json({ message: inputError });
 
     const profile = body.profile == null ? null : readNutritionProfile(body.profile);
     if (body.profile != null && !profile) {
