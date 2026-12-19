@@ -1,0 +1,53 @@
+name: Seed production catalog data
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_seed:
+        description: "Confirm that missing catalog records may be added to the production MongoDB database."
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: basketna-production-catalog-seed
+  cancel-in-progress: false
+
+jobs:
+  seed:
+    name: Add missing production catalog data
+    if: ${{ inputs.confirm_seed }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: meal-generator/backend
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: meal-generator/backend/package-lock.json
+
+      - name: Verify production database secret
+        env:
+          PRODUCTION_MONGO_URI: ${{ secrets.PRODUCTION_MONGO_URI }}
+        run: |
+          if [ -z "$PRODUCTION_MONGO_URI" ]; then
+            echo "::error::Add the PRODUCTION_MONGO_URI repository secret before running this workflow."
+            exit 1
+          fi
+
+      - name: Install backend dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Seed missing catalog records
+        env:
+          MONGO_URI: ${{ secrets.PRODUCTION_MONGO_URI }}
+        run: npm run seed
