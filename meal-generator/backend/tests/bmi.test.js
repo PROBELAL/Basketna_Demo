@@ -21,6 +21,7 @@ test('FR-04 BMI, category and daily calories', { skip: skipDb }, async () => {
   assert.equal(res.body.bmiCategory, 'Normal');
   // (10*70 + 6.25*175 - 5*22 - 78) * 1.2 = 1926.9 -> 1927
   assert.equal(res.body.dailyCalories, 1927);
+  assert.equal(res.body.calorieMethod, 'legacy_average_sedentary');
 
   const history = await userRequest(app).get('/api/calculations');
   assert.equal(history.body.length, 1);
@@ -40,6 +41,34 @@ test('FR-04 BMI categories', { skip: skipDb }, async () => {
 
 const profile = { sex: 'f', age: 30, weightKg: 70, heightCm: 175, activity: 'sedentary', goal: 'maintain' };
 const targetRequest = (body) => request(app).post('/api/nutrition/targets').send(body);
+
+test('FR-04 shared profile calculation matches the weekly planner target', { skip: skipDb }, async () => {
+  const sharedProfile = {
+    sex: 'f', age: 21, weightKg: 60, heightCm: 165, activity: 'sedentary', goal: 'maintain',
+  };
+  const response = await userRequest(app).post('/api/calculations').send({
+    weightKg: 60, heightCm: 165, age: 21, profile: sharedProfile,
+  }).expect(201);
+  const targets = await targetRequest({ diet: 'balanced', profile: sharedProfile }).expect(200);
+
+  assert.equal(response.body.bmi, 22);
+  assert.equal(response.body.dailyCalories, Math.round(targets.body.energy));
+  assert.equal(response.body.dailyCalories, 1638);
+  assert.equal(response.body.calorieMethod, 'personalized_profile');
+
+  const history = await userRequest(app).get('/api/calculations').expect(200);
+  assert.equal(history.body[0].dailyCalories, 1638);
+  assert.equal(history.body[0].calorieMethod, 'personalized_profile');
+});
+
+test('FR-04 rejects a profile that does not match submitted BMI measurements', async () => {
+  await userRequest(app).post('/api/calculations').send({
+    weightKg: 61, heightCm: 165, age: 21,
+    profile: { sex: 'f', age: 21, weightKg: 60, heightCm: 165, activity: 'sedentary', goal: 'maintain' },
+  }).expect(400);
+});
+
+
 
 test('F-08 rejects invalid diets and incomplete or invalid profiles before reading the database', async () => {
   for (const diet of ['unsupported', '', null, ['balanced']]) await targetRequest({ diet }).expect(400);

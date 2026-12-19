@@ -1196,9 +1196,17 @@ app.delete('/api/weekly-plans/:id', requireAuth, async (req, res) => {
 // ---------------------------------------------------------------
 app.post('/api/calculations', requireAuth, async (req, res) => {
   try {
-    const { weightKg, heightCm, age } = req.body;
+    const body = req.body || {};
+    const { weightKg, heightCm, age } = body;
+    const profile = body.profile == null ? null : readNutritionProfile(body.profile);
+    if (body.profile != null && !profile) {
+      return res.status(400).json({ message: 'Invalid personal profile' });
+    }
     if (!isPositive(weightKg) || !isPositive(heightCm) || !isPositive(age)) {
       return res.status(400).json({ message: 'Weight, height, and age must be positive numbers' });
+    }
+    if (profile && (profile.weightKg !== Number(weightKg) || profile.heightCm !== Number(heightCm) || profile.age !== Number(age))) {
+      return res.status(400).json({ message: 'Personal profile measurements must match the calculation inputs' });
     }
 
     const heightM = heightCm / 100;
@@ -1208,12 +1216,17 @@ app.post('/api/calculations', requireAuth, async (req, res) => {
     else if (bmi < 25) bmiCategory = 'Normal';
     else if (bmi < 30) bmiCategory = 'Overweight';
 
+    // Profile-based estimates use the exact same assumptions as the weekly planner.
+    // Legacy requests without a profile keep the original average-sex/sedentary formula.
     const bmr = 10 * weightKg + 6.25 * heightCm - 5 * age - 78;
-    const dailyCalories = Math.round(bmr * 1.2);
+    const dailyCalories = profile
+      ? Math.round(nutritionTargets({ profile }, [], profile).energy)
+      : Math.round(bmr * 1.2);
+    const calorieMethod = profile ? 'personalized_profile' : 'legacy_average_sedentary';
 
     const calculation = await HealthCalculation.create({
       userId: req.user._id,
-      weightKg, heightCm, age, bmi, bmiCategory, dailyCalories,
+      weightKg, heightCm, age, bmi, bmiCategory, dailyCalories, calorieMethod,
     });
     res.status(201).json(calculation);
   } catch (error) {

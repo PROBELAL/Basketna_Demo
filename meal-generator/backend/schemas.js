@@ -124,6 +124,8 @@ const healthCalculationSchema = new mongoose.Schema({
   bmi: { type: Number, required: true },
   bmiCategory: { type: String, required: true },
   dailyCalories: { type: Number, required: true },
+  // Optional on legacy documents; never rewrite historical calorie assumptions.
+  calorieMethod: { type: String, enum: ['personalized_profile', 'legacy_average_sedentary'] },
   createdAt: { type: Date, default: Date.now },
 });
 

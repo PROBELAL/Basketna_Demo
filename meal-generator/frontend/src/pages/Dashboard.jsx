@@ -148,7 +148,7 @@ function AccountDashboard({ user, setUser, sessionLoading, sessionError }) {
         {activeTab === 'Meals Catalog' && <MealsCatalog lang={lang} user={user} openLogin={() => setActiveTab('Login')} />}
         {user && activeTab === 'Saved Plans' && <SavedPlans currentPlan={currentPlan} lang={lang} week={week} openWeek={openWeek} />}
         {user && activeTab === 'BMI & Calories' && <>
-          <BmiCalculator lang={lang} />
+          <BmiCalculator lang={lang} nutrition={nutrition} />
           <MyNutrition lang={lang} nutrition={nutrition} setNutrition={setNutrition} openPlanner={showWeeklyPlanner} />
         </>}
         {user && activeTab === 'Shopping List' && <ShoppingList lang={lang} week={week} openPlanner={showWeeklyPlanner} userId={user._id} />}
