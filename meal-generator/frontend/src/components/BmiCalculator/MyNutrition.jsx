@@ -86,7 +86,25 @@ export default function MyNutrition({ lang, nutrition, setNutrition, openPlanner
   }
 
   const update = (field) => (e) => setForm({ ...form, [field]: e.target.value });
-  const names = (keys) => keys.filter((k) => meta.staples[k]).map((k) => nameOf(meta.staples[k], lang)).join(' · ');
+  const resolveNames = (keys) => {
+    const resolved = [];
+    let missing = 0;
+    for (const key of keys) {
+      const name = nameOf(meta?.staples?.[key], lang);
+      if (name) resolved.push(name);
+      else missing += 1;
+    }
+    return { names: resolved.join(' · '), missing };
+  };
+  const renderNames = (keys, emptyKey) => {
+    if (!Array.isArray(keys)) return tr('ingredient_names_unavailable');
+    if (keys.length === 0) return tr(emptyKey);
+    const result = resolveNames(keys);
+    return <>
+      {result.names && <>{result.names} </>}
+      {result.missing > 0 && <span className="muted">{tr(result.names ? 'ingredient_names_partial' : 'ingredient_names_unavailable')}</span>}
+    </>;
+  };
 
   return (
     <>
@@ -100,9 +118,13 @@ export default function MyNutrition({ lang, nutrition, setNutrition, openPlanner
           <article key={d.key} className={`card ${styles.diet} ${d.key === nutrition.diet ? styles.chosen : ''}`}>
             <h3>{dietEmojis[d.key] || '🍽️'} {tr(`diet_${d.key}`)}</h3>
             <p className="small">{tr(`diet_${d.key}_desc`)}</p>
-            {d.allowedOnly && <p className="small"><strong>{tr('allowed_label')}:</strong> {names(d.allowedOnly)}</p>}
-            {d.excluded.length > 0 && <p className="small"><strong>{tr('excluded_label')}:</strong> {names(d.excluded)}</p>}
-            {d.caution && <p className="small">⚠️ {tr(`caution_${d.key}`, { items: names(d.unconfirmed) })}</p>}
+            {Array.isArray(d.allowedOnly) && <p className="small"><strong>{tr('allowed_label')}:</strong> {renderNames(d.allowedOnly, 'no_allowed_items')}</p>}
+            <p className="small"><strong>{tr('excluded_label')}:</strong> {renderNames(d.excluded, 'no_excluded_items')}</p>
+            {d.caution && <p className="small">⚠️ {tr(`caution_${d.key}`)}</p>}
+            {d.unconfirmed?.length > 0 && (() => {
+              const unresolved = resolveNames(d.unconfirmed);
+              return <p className="small">{unresolved.names && tr('uncertain_ingredients', { items: unresolved.names })}{unresolved.missing > 0 && <span className="muted">{tr(unresolved.names ? 'ingredient_names_partial' : 'ingredient_names_unavailable')}</span>}</p>;
+            })()}
             {d.sources.length > 0 && (
               <details className="muted small">
                 <summary>{tr('sources_label')}</summary>
