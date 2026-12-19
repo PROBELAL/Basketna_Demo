@@ -136,3 +136,72 @@ test('F-08 weekly analysis uses personal targets and ignores meals outside the s
   assert.equal(body.checks.find(({ target }) => target.key === 'protein_g').target.min, 58);
   assert.equal(Object.hasOwn(body, 'profile'), false);
 });
+
+test('FR-04 rejects unrealistic, missing, malformed and non-finite BMI inputs without saving history', { skip: skipDb }, async () => {
+  const invalidBodies = [
+    { weightKg: 0.1, heightCm: 33, age: 99 }, // confirmed example: negative calories
+    { weightKg: 0.1, heightCm: 33, age: 16000 }, // confirmed example: extreme age
+    { weightKg: 0, heightCm: 175, age: 22 },
+    { weightKg: -1, heightCm: 175, age: 22 },
+    { weightKg: 70, heightCm: 0, age: 22 },
+    { weightKg: 70, heightCm: -1, age: 22 },
+    { weightKg: 70, heightCm: 175, age: 0 },
+    { weightKg: 70, heightCm: 175, age: -1 },
+    { weightKg: 29.9, heightCm: 175, age: 22 },
+    { weightKg: 250.1, heightCm: 175, age: 22 },
+    { weightKg: 70, heightCm: 119.9, age: 22 },
+    { weightKg: 70, heightCm: 230.1, age: 22 },
+    { weightKg: 70, heightCm: 175, age: 17 },
+    { weightKg: 70, heightCm: 175, age: 101 },
+    { weightKg: 70, heightCm: 175, age: 22.5 },
+    { weightKg: '70', heightCm: 175, age: 22 },
+    { weightKg: 70, heightCm: '175', age: 22 },
+    { weightKg: 70, heightCm: 175, age: '22' },
+    { weightKg: null, heightCm: 175, age: 22 }, // JSON representation of NaN/Infinity is null
+    { weightKg: 70, heightCm: null, age: 22 },
+    { weightKg: 70, heightCm: 175, age: null },
+    { heightCm: 175, age: 22 },
+    { weightKg: 70, age: 22 },
+    { weightKg: 70, heightCm: 175 },
+  ];
+
+  for (const body of invalidBodies) {
+    const response = await userRequest(app).post('/api/calculations').send(body);
+    assert.equal(response.status, 400, JSON.stringify(body));
+  }
+
+  const history = await userRequest(app).get('/api/calculations').expect(200);
+  assert.deepEqual(history.body, []);
+});
+
+test('FR-04 rejects invalid calculated numeric results before persistence', () => {
+  const isValid = app.locals.isValidBmiResult;
+  assert.equal(isValid({ bmi: 22.9, bmr: 1605.75, dailyCalories: 1927 }), true);
+  for (const invalid of [
+    { bmi: NaN, bmr: 1600, dailyCalories: 1900 },
+    { bmi: Infinity, bmr: 1600, dailyCalories: 1900 },
+    { bmi: 22, bmr: NaN, dailyCalories: 1900 },
+    { bmi: 22, bmr: 1600, dailyCalories: Infinity },
+    { bmi: 22, bmr: 1600, dailyCalories: 0 },
+    { bmi: 22, bmr: 1600, dailyCalories: -1 },
+  ]) assert.equal(isValid(invalid), false);
+});
+test('FR-04 rejects non-finite and non-numeric BMI values at the validation boundary', () => {
+  const validate = app.locals.validateBmiInputs;
+  const valid = { weightKg: 70, heightCm: 175, age: 22 };
+  for (const [field, value] of [
+    ['weightKg', NaN], ['weightKg', Infinity], ['weightKg', -Infinity], ['weightKg', '70'],
+    ['heightCm', NaN], ['heightCm', Infinity], ['heightCm', -Infinity], ['heightCm', '175'],
+    ['age', NaN], ['age', Infinity], ['age', -Infinity], ['age', '22'], ['age', 22.5],
+  ]) {
+    assert.ok(validate({ ...valid, [field]: value }), `${field}: ${String(value)}`);
+  }
+  assert.equal(validate(valid), null);
+  assert.equal(validate({ ...valid, weightKg: 30 }), null);
+  assert.equal(validate({ ...valid, weightKg: 250 }), null);
+  assert.equal(validate({ ...valid, heightCm: 120 }), null);
+  assert.equal(validate({ ...valid, heightCm: 230 }), null);
+  assert.equal(validate({ ...valid, age: 18 }), null);
+  assert.equal(validate({ ...valid, age: 100 }), null);
+});
+

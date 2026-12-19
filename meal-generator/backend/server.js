@@ -1194,18 +1194,44 @@ app.delete('/api/weekly-plans/:id', requireAuth, async (req, res) => {
 // average of the male (+5) and female (-161) constants = -78,
 // multiplied by a sedentary activity factor of 1.2.
 // ---------------------------------------------------------------
+// Supported adult profile boundaries, shared with My Nutrition.
+const BMI_INPUT_LIMITS = {
+  age: { min: 18, max: 100 },
+  weightKg: { min: 30, max: 250 },
+  heightCm: { min: 120, max: 230 },
+};
+
+function validateBmiInputs({ weightKg, heightCm, age } = {}) {
+  if (typeof age !== 'number' || !Number.isFinite(age) || !Number.isInteger(age)
+      || age < BMI_INPUT_LIMITS.age.min || age > BMI_INPUT_LIMITS.age.max) return 'Invalid age';
+  if (typeof weightKg !== 'number' || !Number.isFinite(weightKg)
+      || weightKg < BMI_INPUT_LIMITS.weightKg.min || weightKg > BMI_INPUT_LIMITS.weightKg.max) return 'Invalid weight';
+  if (typeof heightCm !== 'number' || !Number.isFinite(heightCm)
+      || heightCm < BMI_INPUT_LIMITS.heightCm.min || heightCm > BMI_INPUT_LIMITS.heightCm.max) return 'Invalid height';
+  return null;
+}
+app.locals.validateBmiInputs = validateBmiInputs;
+
+function isValidBmiResult({ bmi, bmr, dailyCalories }) {
+  return Number.isFinite(bmi) && bmi > 0
+    && Number.isFinite(bmr)
+    && Number.isFinite(dailyCalories) && dailyCalories > 0;
+}
+app.locals.isValidBmiResult = isValidBmiResult;
+
 app.post('/api/calculations', requireAuth, async (req, res) => {
   try {
     const body = req.body || {};
     const { weightKg, heightCm, age } = body;
+
+    const inputError = validateBmiInputs(body);
+    if (inputError) return res.status(400).json({ message: inputError });
+
     const profile = body.profile == null ? null : readNutritionProfile(body.profile);
     if (body.profile != null && !profile) {
       return res.status(400).json({ message: 'Invalid personal profile' });
     }
-    if (!isPositive(weightKg) || !isPositive(heightCm) || !isPositive(age)) {
-      return res.status(400).json({ message: 'Weight, height, and age must be positive numbers' });
-    }
-    if (profile && (profile.weightKg !== Number(weightKg) || profile.heightCm !== Number(heightCm) || profile.age !== Number(age))) {
+    if (profile && (profile.weightKg !== weightKg || profile.heightCm !== heightCm || profile.age !== age)) {
       return res.status(400).json({ message: 'Personal profile measurements must match the calculation inputs' });
     }
 
@@ -1222,6 +1248,9 @@ app.post('/api/calculations', requireAuth, async (req, res) => {
     const dailyCalories = profile
       ? Math.round(nutritionTargets({ profile }, [], profile).energy)
       : Math.round(bmr * 1.2);
+    if (!isValidBmiResult({ bmi, bmr, dailyCalories })) {
+      return res.status(400).json({ message: 'Invalid calculation result' });
+    }
     const calorieMethod = profile ? 'personalized_profile' : 'legacy_average_sedentary';
 
     const calculation = await HealthCalculation.create({
@@ -1233,7 +1262,6 @@ app.post('/api/calculations', requireAuth, async (req, res) => {
     res.status(500).json({ message: 'Server error' });
   }
 });
-
 app.get('/api/calculations', requireAuth, async (req, res) => {
   try {
     const history = await HealthCalculation.find({ userId: req.user._id }).sort({ createdAt: -1 }).limit(10);

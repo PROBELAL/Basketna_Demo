@@ -29,6 +29,15 @@ export default function BmiCalculator({ lang, nutrition }) {
   async function calculate(e) {
     e.preventDefault();
     if (!profile) { setError(tr('bmi_profile_missing')); return; }
+    if (!Number.isInteger(profile.age) || !Number.isFinite(profile.age) || profile.age < 18 || profile.age > 100) {
+      setError(tr('bmi_invalid_age')); return;
+    }
+    if (typeof profile.weightKg !== 'number' || !Number.isFinite(profile.weightKg) || profile.weightKg < 30 || profile.weightKg > 250) {
+      setError(tr('bmi_invalid_weight')); return;
+    }
+    if (typeof profile.heightCm !== 'number' || !Number.isFinite(profile.heightCm) || profile.heightCm < 120 || profile.heightCm > 230) {
+      setError(tr('bmi_invalid_height')); return;
+    }
     setLoading(true);
     setError('');
     try {
