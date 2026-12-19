@@ -216,7 +216,7 @@ const texts = {
   n_saved: ['{n} saved', 'المحفوظ: {n}'],
   no_meals: ['No meals yet. Add some above.', 'مفيش وجبات لسه. ضيف من فوق.'],
   no_match: ['No meals match these filters.', 'مفيش وجبات بالاختيارات دي.'],
-  no_prices: ['No shop prices yet. Run "npm run seed" in the backend folder.', 'مفيش أسعار لسه. شغّل npm run seed في فولدر backend.'],
+  no_prices: ['Prices are currently unavailable. Please try again later.', 'الأسعار غير متاحة حاليًا. حاول مرة أخرى لاحقًا.'],
   missing_price: ['No price', 'لا يوجد سعر'],
   no_history: ['No prices have been recorded for this product yet.', 'لم تُسجل أسعار لهذا المنتج بعد.'],
   name: ['Name', 'الاسم'],
