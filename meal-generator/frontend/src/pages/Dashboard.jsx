@@ -74,6 +74,10 @@ function AccountDashboard({ user, setUser, currentPlan, setCurrentPlan, week, se
   const weekDietRequestId = useRef(0);
   const tr = (key, vars) => text(key, lang, vars);
 
+  useEffect(() => () => {
+    weekDietRequestId.current += 1;
+  }, []);
+
   useEffect(() => {
     localStorage.setItem('lang', lang);
     document.documentElement.lang = lang;

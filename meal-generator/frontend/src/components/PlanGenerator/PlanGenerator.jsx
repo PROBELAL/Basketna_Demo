@@ -27,7 +27,7 @@ export default function PlanGenerator({ plan, setPlan, lang, week, setWeek, nutr
     setLoading(false);
     setError(null);
     setPlan((current) => sanitizeDailyPlan(current, allergens, diet));
-  }, [diet, allergensKey]);
+  }, [diet, allergensKey, view]);
 
   useEffect(() => () => {
     dailyRequestId.current += 1;
