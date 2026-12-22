@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { currentWeekEstimate, replaceWeekPlan, sanitizeWeekPlan, updateWeekAllergens } from './week-plan-state.js';
+import { currentWeekEstimate, replaceWeekPlan, updateWeekAllergens } from './week-plan-state.js';
 
 test('today’s estimate follows household analysis and ignores incomplete shop rows', () => {
   assert.equal(currentWeekEstimate(null, 920), 920);
