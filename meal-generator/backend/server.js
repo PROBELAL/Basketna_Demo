@@ -1290,7 +1290,7 @@ function isValidBmiResult({ bmi, bmr, dailyCalories }) {
 }
 app.locals.isValidBmiResult = isValidBmiResult;
 
-app.post('/api/calculations', requireAuth, async (req, res) => {
+app.post('/api/calculations', optionalAuth, async (req, res) => {
   try {
     const body = req.body || {};
     const { weightKg, heightCm, age } = body;
@@ -1324,11 +1324,14 @@ app.post('/api/calculations', requireAuth, async (req, res) => {
     }
     const calorieMethod = profile ? 'personalized_profile' : 'legacy_average_sedentary';
 
+    const result = { weightKg, heightCm, age, bmi, bmiCategory, dailyCalories, calorieMethod };
+    if (!req.user) return res.status(200).json({ ...result, saved: false });
+
     const calculation = await HealthCalculation.create({
       userId: req.user._id,
-      weightKg, heightCm, age, bmi, bmiCategory, dailyCalories, calorieMethod,
+      ...result,
     });
-    res.status(201).json(calculation);
+    res.status(201).json({ ...calculation.toObject(), saved: true });
   } catch (error) {
     res.status(500).json({ message: 'Server error' });
   }
