@@ -130,7 +130,7 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition, user }) {
   }
 
   if (!meta) return <p className={error ? 'flash warn' : 'muted'}>{errorText || tr('loading')}</p>;
-  if (Object.keys(meta.meals).length === 0) return <p className="card muted">{tr('no_prices')}</p>;
+  if (Object.keys(meta.meals).length === 0 && ownMeals.length === 0) return <p className="card muted">{tr('no_prices')}</p>;
 
   const fitsDiet = (meal) => meal?.own ? diet === 'balanced' : meal?.diets?.includes(diet);
   const shopName = (key) => nameOf(meta.shops.find((shop) => shop.key === key), lang) || key;

@@ -142,7 +142,8 @@ export default function MealsCatalog({ lang, user, openLogin }) {
             <label>{tr('allergens')}<input placeholder={tr('allergen_placeholder')} value={form.allergens} onChange={update('allergens')} /></label>
             <button type="submit">{tr('add_meal')}</button>
           </form> : <p className="card muted">{tr('auth_custom_meal_notice')}{' '}
-            <button className="secondary" onClick={openLogin}>{tr('login')}</button></p>          {user && <p className="muted small">{tr('own_meal_hint')}</p>}}
+            <button className="secondary" onClick={openLogin}>{tr('login')}</button></p>}
+          {user && <p className="muted small">{tr('own_meal_hint')}</p>}
 
           {meta && (
             <div className="pills">
