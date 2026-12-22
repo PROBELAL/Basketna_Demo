@@ -1219,7 +1219,8 @@ app.delete('/api/admin/products/:key', adminOnly, async (req, res) => {
 
 // ----- Weekly plans: meal keys are resolved at today's prices. -----
 function savedWeekView(doc, data, own = {}) {
-  const plan = readPlan(doc.plan, data.meals, null, { own });
+  const wanted = readAllergens({ allergens: doc.allergens || [] }) || [];
+  const plan = readPlan(doc.plan, data.meals, null, { own, wanted });
   const week = analyzeWeek(data, plan, doc.people, data.targets, own);
   const cheapest = Object.keys(plan).length ? week.totals.find((x) => x.missing.length === 0) : null;
   return {
