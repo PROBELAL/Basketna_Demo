@@ -33,6 +33,12 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition, user }) {
     && JSON.stringify(result.allergens || []) === allergensKey ? result.data : null;
   const errorText = error?.key ? tr(error.key, error.vars) : messageText(error?.message, lang);
 
+  function invalidateSuggestion() {
+    suggestionRequestId.current += 1;
+    setLoading('');
+    setSuggestion(null);
+  }
+
   useEffect(() => {
     let active = true;
     async function loadMeta() {
@@ -75,7 +81,7 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition, user }) {
 
   useEffect(() => {
     if (!meta || !ownMealsLoaded) return;
-    setSuggestion(null);
+    invalidateSuggestion();
     setWeek((current) => updateWeekPreferences(current, diet, meta.meals, ownMeals));
   }, [diet, allergensKey, meta, ownMeals, ownMealsLoaded]);
 
@@ -167,7 +173,7 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition, user }) {
     }));
     if (key) plan[cell] = key;
     else delete plan[cell];
-    setSuggestion(null);
+    invalidateSuggestion();
     setWeek((current) => replaceWeekPlan(current, plan));
   }
 
@@ -200,8 +206,7 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition, user }) {
       <h2 className={styles.title}>{tr('plan_my_week')}</h2>
       <p className="muted small">{tr(`diet_${diet}`)}</p>
       <div className="card"><AllergenPicker value={allergens} onChange={(next) => {
-        suggestionRequestId.current += 1;
-        setSuggestion(null);
+        invalidateSuggestion();
         setWeek((current) => updateWeekAllergens(current, next, meta.meals, ownMeals, diet));
       }} lang={lang} /></div>
       <div className="card">
@@ -210,6 +215,7 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition, user }) {
             <input type="number" min="1" max="20" value={people ?? ''}
               onChange={(event) => {
                 const people = event.target.value;
+                invalidateSuggestion();
                 setError(null);
                 setWeek((current) => ({
                   ...current, people, todayTotal: current.todayTotal === undefined ? undefined : null,
@@ -225,7 +231,7 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition, user }) {
           <div className="form-row">
             <label>💰 {tr('budget_label')}
               <input type="number" min="1" max="1000000" step="any" value={budget}
-                onChange={(event) => { setError(null); setWeek({ ...week, budget: event.target.value }); }} required />
+                onChange={(event) => { invalidateSuggestion(); setError(null); setWeek({ ...week, budget: event.target.value }); }} required />
             </label>
             <button type="submit" className="mint" disabled={loading !== ''}>
               {loading === 'budget' ? tr('generating') : tr('budget_button')}
