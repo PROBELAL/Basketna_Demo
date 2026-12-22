@@ -375,7 +375,7 @@ const texts = {
   my_dishes: ['My dishes', 'أطباقي'],
   catalog: ['Catalog', 'الكتالوج'],
   own_meal_hint: ['Your dishes stay private and can be used in your daily and weekly plans.', 'أطباقك تظل خاصة بك ويمكن استخدامها في خططك اليومية والأسبوعية.'],
-  own_dishes_week_hint: ['Your dishes can be selected manually. Automatic weekly suggestions use catalog meals only.', 'يمكنك اختيار أطباقك يدويًا. الاقتراحات الأسبوعية التلقائية تستخدم أطباق الكتالوج فقط.'],
+  own_dishes_week_hint: ['In the balanced diet, you can select your dishes manually. Automatic weekly suggestions use catalog meals only.', 'في النظام المتوازن يمكنك اختيار أطباقك يدويًا. الاقتراحات الأسبوعية التلقائية تستخدم أطباق الكتالوج فقط.'],
   own_dishes_note: ['Only the calories you entered are included in nutrition totals. Estimated dish cost is separate from catalog shopping.', 'تُحتسب السعرات التي أدخلتها فقط ضمن التغذية. تكلفة الطبق منفصلة عن مشتريات الكتالوج.'],
   own_dishes_list_note: ['These personal dishes are shown separately and are not included in the catalog shopping cost.', 'تظهر أطباقك الشخصية بشكل منفصل ولا تدخل في تكلفة مشتريات الكتالوج.'],
   servings: ['{n}× this week', '{n} مرة في الأسبوع'],
