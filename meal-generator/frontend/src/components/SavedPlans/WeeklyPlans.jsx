@@ -59,7 +59,7 @@ export default function WeeklyPlans({ lang, week, diet, openWeek }) {
       const saved = await response.json();
       if (!response.ok) return setError({ message: saved.message });
       openWeek({
-        plan: saved.plan, people: saved.people, budget: saved.budget ?? '', allergens: (saved.allergens || []).map((value) => ({ eggs: 'Eggs', fish: 'Fish', gluten: 'Gluten', milk: 'Milk', sesame: 'Sesame' }[value] || value)),
+        plan: saved.plan, people: saved.people, budget: saved.budget ?? '', diet: saved.diet || 'balanced', allergens: (saved.allergens || []).map((value) => ({ eggs: 'Eggs', fish: 'Fish', gluten: 'Gluten', milk: 'Milk', sesame: 'Sesame' }[value] || value)),
         savedTotal: saved.savedTotal, savedShop: saved.savedShop, todayTotal: saved.total,
       });
     } catch { setError({ key: 'no_server' }); }

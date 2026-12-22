@@ -97,6 +97,7 @@ function AccountDashboard({ user, setUser, currentPlan, setCurrentPlan, week, se
 
   function openWeek(saved) {
     setWeek(saved);
+    if (saved.diet) setNutrition((current) => ({ ...current, diet: saved.diet }));
     showWeeklyPlanner();
   }
 
