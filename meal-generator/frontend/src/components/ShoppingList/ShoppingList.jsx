@@ -4,8 +4,8 @@ import { fixed, text } from '../../text.js';
 import WeekList from './WeekList.jsx';
 import styles from './ShoppingList.module.css';
 
-export default function ShoppingList({ lang, week, openPlanner, userId }) {
-  const [view, setView] = useState(Object.keys(week.plan).length > 0 ? 'week_list' : 'my_list');
+export default function ShoppingList({ lang, week, openPlanner, userId, openLogin }) {
+  const [view, setView] = useState(!userId || Object.keys(week.plan).length > 0 ? 'week_list' : 'my_list');
   const [list, setList] = useState({ _id: null, items: [] });
   const [plans, setPlans] = useState([]);
   const [selectedPlanId, setSelectedPlanId] = useState('');
@@ -33,7 +33,7 @@ export default function ShoppingList({ lang, week, openPlanner, userId }) {
     setLoading(false);
   }
 
-  useEffect(() => { loadData(); }, []);
+  useEffect(() => { if (userId) loadData(); }, [userId]);
 
   async function addItems(items) {
     setError('');
@@ -111,7 +111,12 @@ export default function ShoppingList({ lang, week, openPlanner, userId }) {
 
       {view === 'week_list' && <WeekList lang={lang} week={week} openPlanner={openPlanner} userId={userId} />}
 
-      {view === 'my_list' && (
+      {view === 'my_list' && (!userId ? (
+        <div className="card">
+          <p className="muted">{tr('guest_my_list')}</p>
+          <button type="button" className="link" onClick={openLogin}>{tr('login')}</button>
+        </div>
+      ) : (
         <>
           <div className="stats">
             <div className="stat"><strong>{fixed(total)} {tr('egp')}</strong><span>{tr('total_cost')}</span></div>
@@ -163,7 +168,7 @@ export default function ShoppingList({ lang, week, openPlanner, userId }) {
             </ul>
           </div>
         </>
-      )}
+      ))}
     </section>
   );
 }
