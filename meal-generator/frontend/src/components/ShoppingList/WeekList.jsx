@@ -4,7 +4,7 @@ import { fixed, money, nameOf, text } from '../../text.js';
 import { buildWeekListMessage, readWeekTicks, writeWeekTicks } from './week-list-utils.js';
 import styles from './ShoppingList.module.css';
 
-export default function WeekList({ lang, week, openPlanner, userId }) {
+export default function WeekList({ lang, week, diet, openPlanner, userId }) {
   const [meta, setMeta] = useState(null);
   const [list, setList] = useState(null);
   const [shop, setShop] = useState('');
@@ -27,7 +27,7 @@ export default function WeekList({ lang, week, openPlanner, userId }) {
           apiFetch('/api/shopping-lists/week', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ plan, people, shop, allergens: week.allergens || [] }),
+            body: JSON.stringify({ plan, people, shop, diet, allergens: week.allergens || [] }),
           }),
         ]);
         const metaData = await metaResponse.json();

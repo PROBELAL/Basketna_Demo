@@ -169,7 +169,7 @@ function AccountDashboard({ user, setUser, currentPlan, setCurrentPlan, week, se
           <MyNutrition lang={lang} nutrition={nutrition} setNutrition={setNutrition} openPlanner={showWeeklyPlanner}
             user={user} openLogin={() => setActiveTab('Login')} />
         </>}
-        {activeTab === 'Shopping List' && <ShoppingList lang={lang} week={week} openPlanner={showWeeklyPlanner}
+        {activeTab === 'Shopping List' && <ShoppingList lang={lang} week={week} diet={nutrition.diet} openPlanner={showWeeklyPlanner}
           userId={user?._id} openLogin={() => setActiveTab('Login')} />}
         {user?.role === 'admin' && activeTab === 'Admin' && <Admin lang={lang} user={user} setUser={setUser} />}
       </main>
