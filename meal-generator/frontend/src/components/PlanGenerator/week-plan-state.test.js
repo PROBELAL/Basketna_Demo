@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { currentWeekEstimate, replaceWeekPlan } from './week-plan-state.js';
+import { currentWeekEstimate, replaceWeekPlan, sanitizeWeekPlan } from './week-plan-state.js';
 
 test('today’s estimate follows household analysis and ignores incomplete shop rows', () => {
   assert.equal(currentWeekEstimate(null, 920), 920);
@@ -24,4 +24,29 @@ test('replacing a meal or applying a suggestion clears saved estimates and keeps
     });
   }
   assert.equal(week.savedTotal, 920);
+});
+
+test('changing weekly allergens and diet sanitizes the existing plan before analysis or saving', () => {
+  const meals = {
+    safe_keto: { key: 'safe_keto', diets: ['keto', 'balanced'], allergens: [] },
+    gluten: { key: 'gluten', diets: ['keto', 'balanced'], allergens: ['Gluten'] },
+    non_keto: { key: 'non_keto', diets: ['balanced'], allergens: [] },
+  };
+  const ownMeals = [{
+    key: 'own:1', own: true, allergens: [],
+  }];
+  const plan = {
+    d0_breakfast: 'safe_keto',
+    d0_lunch: 'gluten',
+    d0_dinner: 'non_keto',
+    d1_breakfast: 'own:1',
+  };
+
+  const sanitized = sanitizeWeekPlan(plan, meals, ownMeals, 'keto', ['Gluten']);
+
+  assert.deepEqual(sanitized, { d0_breakfast: 'safe_keto' });
+  const savedRequest = { plan: sanitized, diet: 'keto', allergens: ['Gluten'] };
+  assert.deepEqual(savedRequest.plan, sanitized);
+  assert.equal(Object.values(savedRequest.plan).includes('gluten'), false);
+  assert.equal(Object.values(savedRequest.plan).includes('own:1'), false);
 });
