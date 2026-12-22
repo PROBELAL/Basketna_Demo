@@ -2,6 +2,7 @@ import { apiFetch } from '../../api.js';
 import { useEffect, useState } from 'react';
 import { dayNames, mealEmoji, messageText, money, nameOf, savedWeekInfo, text, weeklyAmount } from '../../text.js';
 import WeekResults from './WeekResults.jsx';
+import { currentWeekEstimate, replaceWeekPlan } from './week-plan-state.js';
 import styles from './PlanGenerator.module.css';
 
 const slots = ['breakfast', 'lunch', 'dinner'];
@@ -90,9 +91,7 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition }) {
         }
       } else {
         setSuggestion({ ...data, kind, count });
-        setWeek((current) => ({
-          ...current, plan: data.plan, savedTotal: null, savedShop: null, todayTotal: undefined,
-        }));
+        setWeek((current) => replaceWeekPlan(current, data.plan));
       }
     } catch {
       setError({ key: 'no_server' });
@@ -106,7 +105,7 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition }) {
     if (key) plan[cell] = key;
     else delete plan[cell];
     setSuggestion(null);
-    setWeek({ ...week, plan, savedTotal: null, savedShop: null, todayTotal: undefined });
+    setWeek((current) => replaceWeekPlan(current, plan));
   }
 
   if (!meta) return <p className={error ? 'flash warn' : 'muted'}>{errorText || tr('loading')}</p>;
@@ -141,7 +140,13 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition }) {
         <form className="form-row" noValidate onSubmit={(event) => { event.preventDefault(); suggest('cheapest'); }}>
           <label>{tr('people')}
             <input type="number" min="1" max="20" value={people ?? ''}
-              onChange={(event) => { setError(null); setWeek({ ...week, people: event.target.value }); }} />
+              onChange={(event) => {
+                const people = event.target.value;
+                setError(null);
+                setWeek((current) => ({
+                  ...current, people, todayTotal: current.todayTotal === undefined ? undefined : null,
+                }));
+              }} />
           </label>
           <button type="submit" disabled={loading !== ''}>
             {loading === 'cheapest' ? tr('generating') : `✨ ${tr('optimize')}`}
@@ -164,7 +169,7 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition }) {
 
       {errorText && <p className="flash warn" role="alert">{errorText}</p>}
       {todayTotal !== undefined && <p className="flash">
-        {savedWeekInfo({ budget, savedTotal, total: todayTotal }, lang)}
+        {savedWeekInfo({ budget, savedTotal, total: currentWeekEstimate(analysis, todayTotal) }, lang)}
       </p>}
       {suggestion?.kind === 'cheapest' && (
         <p className="flash">{tr('optimized_at', { shop: shopName(suggestion.shop), cost: money(suggestion.costPerPerson) })}</p>
