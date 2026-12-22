@@ -129,7 +129,7 @@ test('Part 4 saved weekly plans preserve diet and allergen preferences when reop
     meal.diets.includes('keto') && !meal.allergens.includes('Gluten'));
   assert.ok(ketoBreakfast, 'seed data should include a gluten-free keto breakfast');
 
-  const saved = await owner.post('/api/weekly-plans').send({
+  const { body: saved } = await owner.post('/api/weekly-plans').send({
     title: 'Part 4 preferences', plan: { d0_breakfast: ketoBreakfast.key },
     people: 1, diet: 'keto', allergens: ['Gluten'],
   }).expect(201);
@@ -145,7 +145,7 @@ test('Part 4 deleted personal dishes are omitted safely when a saved week is reo
   const dish = (await owner.post('/api/meals').send({
     name: 'Dish to delete', type: 'breakfast', price: 8, calories: 200,
   }).expect(201)).body;
-  const saved = await owner.post('/api/weekly-plans').send({
+  const { body: saved } = await owner.post('/api/weekly-plans').send({
     plan: { d0_breakfast: `own:${dish._id}` }, people: 2,
   }).expect(201);
 
