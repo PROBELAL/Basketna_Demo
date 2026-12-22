@@ -2,6 +2,7 @@ import { apiFetch } from '../../api.js';
 import { useState } from 'react';
 import { fixed, messageText, text } from '../../text.js';
 import { requestDailyPlan } from './daily-plan-request.js';
+import { dailyPlanHasAllergen } from './daily-plan-state.js';
 import WeekPlanner from './WeekPlanner.jsx';
 import styles from './PlanGenerator.module.css';
 
@@ -39,11 +40,16 @@ export default function PlanGenerator({ plan, setPlan, lang, week, setWeek, nutr
   }
 
   function toggleAllergen(value) {
+    const nextAllergens = allergens.includes(value)
+      ? allergens.filter((item) => item !== value)
+      : [...allergens, value];
+    if (dailyPlanHasAllergen(plan, nextAllergens)) {
+      setPlan(null);
+      setError(null);
+    }
     setWeek((current) => ({
       ...current,
-      allergens: (current.allergens || []).includes(value)
-        ? current.allergens.filter((item) => item !== value)
-        : [...(current.allergens || []), value],
+      allergens: nextAllergens,
       savedTotal: undefined,
       savedShop: undefined,
       todayTotal: undefined,
