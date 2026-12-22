@@ -608,7 +608,6 @@ app.post('/api/generate-plan', optionalAuth, async (req, res) => {
 // FR-02 - Weekly planner (F-04)
 // Day 0 is Saturday. Plans use d0_breakfast ... d6_dinner keys.
 // ---------------------------------------------------------------
-function readPlan(grid, meals, diet, { own = {}, wanted = [] } = {}) {
 const ALLERGENS = ['eggs', 'fish', 'gluten', 'milk', 'sesame'];
 const ALLERGEN_ERROR = { message: 'Unknown allergen', allowed: ['Eggs', 'Fish', 'Gluten', 'Milk', 'Sesame'] };
 function readAllergens(body) {
@@ -631,6 +630,7 @@ async function loadOwnMeals(user) {
   }));
 }
 
+function readPlan(grid, meals, diet, { own = {}, wanted = [] } = {}) {
   const plan = {};
   for (let day = 0; day < 7; day++) {
     for (const slot of SLOTS) {
