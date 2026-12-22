@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const request = require('supertest');
 const app = require('../server');
 const seed = require('../seed');
+const { WeeklyPlan } = require('../schemas');
 const { skipDb, useTestDb, signIn } = require('./helpers');
 
 useTestDb();
@@ -133,7 +134,9 @@ test('Part 4 saved weekly plans preserve diet and allergen preferences when reop
     title: 'Part 4 preferences', plan: { d0_breakfast: ketoBreakfast.key },
     people: 1, diet: 'keto', allergens: ['Gluten'],
   }).expect(201);
-  const reopened = await owner.get(`/api/weekly-plans/${saved._id}`).expect(200);
+  const stored = await WeeklyPlan.findOne({ title: 'Part 4 preferences' });
+  assert.ok(stored);
+  const reopened = await owner.get(`/api/weekly-plans/${stored._id}`).expect(200);
   assert.equal(reopened.diet, 'keto');
   assert.deepEqual(reopened.allergens, ['Gluten']);
   assert.equal(reopened.plan.d0_breakfast, ketoBreakfast.key);
@@ -150,7 +153,9 @@ test('Part 4 deleted personal dishes are omitted safely when a saved week is reo
   }).expect(201);
 
   await owner.delete(`/api/meals/${dish._id}`).expect(200);
-  const reopened = await owner.get(`/api/weekly-plans/${saved._id}`).expect(200);
+  const stored = await WeeklyPlan.findOne({ title: 'Dish to delete' });
+  assert.ok(stored);
+  const reopened = await owner.get(`/api/weekly-plans/${stored._id}`).expect(200);
   assert.deepEqual(reopened.plan, {});
   assert.equal(reopened.mealCount, 0);
   assert.deepEqual(reopened.ownItems, []);
