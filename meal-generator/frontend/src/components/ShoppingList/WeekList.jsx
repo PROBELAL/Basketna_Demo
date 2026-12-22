@@ -87,6 +87,7 @@ export default function WeekList({ lang, week, diet, openPlanner, userId }) {
     stapleName,
     formatPacks,
     tr,
+    lang,
   });
 
   async function copy() {

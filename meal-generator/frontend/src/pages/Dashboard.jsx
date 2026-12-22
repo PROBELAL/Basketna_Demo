@@ -69,6 +69,9 @@ function AccountDashboard({ user, setUser, currentPlan, setCurrentPlan, week, se
   const [nutrition, setNutrition] = useState(() => readNutrition(window.localStorage, user?._id));
   const [loggingOut, setLoggingOut] = useState(false);
   const [authError, setAuthError] = useState('');
+  const weekRef = useRef(week);
+  weekRef.current = week;
+  const weekDietRequestId = useRef(0);
   const tr = (key, vars) => text(key, lang, vars);
 
   useEffect(() => {
@@ -97,6 +100,7 @@ function AccountDashboard({ user, setUser, currentPlan, setCurrentPlan, week, se
   }
 
   function openWeek(saved) {
+    weekDietRequestId.current += 1;
     const restoredDiet = saved.diet || 'balanced';
     setWeek({ ...saved, diet: restoredDiet, allergens: saved.allergens || [] });
     setNutrition((current) => ({ ...current, diet: restoredDiet }));
@@ -104,9 +108,17 @@ function AccountDashboard({ user, setUser, currentPlan, setCurrentPlan, week, se
     showWeeklyPlanner();
   }
 
-  function changeDiet(nextDiet) {
+  async function changeDiet(nextDiet) {
+    const requestId = ++weekDietRequestId.current;
+    const currentWeek = weekRef.current;
+    const snapshot = JSON.stringify({
+      plan: currentWeek.plan || {},
+      people: currentWeek.people,
+      allergens: currentWeek.allergens || [],
+    });
+
     setNutrition((current) => ({ ...current, diet: nextDiet }));
-    setCurrentPlan((current) => sanitizeDailyPlan(current, week.allergens || [], nextDiet));
+    setCurrentPlan((current) => sanitizeDailyPlan(current, currentWeek.allergens || [], nextDiet));
     setWeek((current) => ({
       ...current,
       diet: nextDiet,
@@ -114,6 +126,38 @@ function AccountDashboard({ user, setUser, currentPlan, setCurrentPlan, week, se
       savedShop: null,
       todayTotal: undefined,
     }));
+
+    if (!Object.keys(currentWeek.plan || {}).length) return;
+    try {
+      const response = await apiFetch('/api/week/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          plan: currentWeek.plan,
+          people: currentWeek.people,
+          diet: nextDiet,
+          allergens: currentWeek.allergens || [],
+        }),
+      });
+      const data = await response.json();
+      const latest = weekRef.current;
+      const stillSameWeek = snapshot === JSON.stringify({
+        plan: latest.plan || {},
+        people: latest.people,
+        allergens: latest.allergens || [],
+      });
+      if (!response.ok || requestId !== weekDietRequestId.current || !stillSameWeek) return;
+      setWeek((current) => ({
+        ...current,
+        plan: data.plan,
+        diet: nextDiet,
+        savedTotal: null,
+        savedShop: null,
+        todayTotal: undefined,
+      }));
+    } catch {
+      // The weekly planner revalidates the plan when it is opened again.
+    }
   }
 
   function showWeeklyPlanner() {

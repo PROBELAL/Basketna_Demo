@@ -196,3 +196,21 @@ test('Part 4 daily plans apply selected allergens and expose only the signed-in 
     assert.notEqual(meal.name, 'Foreign private breakfast secret');
   }
 });
+
+test('Part 4 manual weekly analysis removes meals that do not fit the selected diet', { skip: skipDb }, async () => {
+  await seed();
+  const { body: meta } = await request(app).get('/api/meta').expect(200);
+  const incompatible = Object.values(meta.meals).find((meal) =>
+    meal.key && meal.slot === 'breakfast' && !meal.diets.includes('keto'));
+  assert.ok(incompatible, 'seed data should include a breakfast that does not fit keto');
+
+  const { body } = await request(app).post('/api/week/analyze')
+    .send({ plan: { d0_breakfast: incompatible.key }, people: 1, diet: 'keto' })
+    .expect(200);
+  assert.equal(body.plan.d0_breakfast, undefined);
+
+  const owner = await signIn({ email: 'part4-diet-save@test.local' });
+  await owner.post('/api/weekly-plans')
+    .send({ plan: { d0_breakfast: incompatible.key }, people: 1, diet: 'keto' })
+    .expect(400);
+});
