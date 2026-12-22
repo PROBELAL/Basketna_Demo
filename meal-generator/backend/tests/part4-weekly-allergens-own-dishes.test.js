@@ -1,4 +1,10 @@
 // Part 4 regression coverage: weekly allergens and private user-owned dishes.
+// Give this file its own Mongo database so parallel test files cannot drop its fixtures.
+if (process.env.MONGO_URI_TEST) {
+  const isolatedTestUri = new URL(process.env.MONGO_URI_TEST);
+  isolatedTestUri.pathname = '/meal-generator-part4-test';
+  process.env.MONGO_URI_TEST = isolatedTestUri.toString();
+}
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
