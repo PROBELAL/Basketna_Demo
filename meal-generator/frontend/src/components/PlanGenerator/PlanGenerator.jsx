@@ -1,47 +1,75 @@
 import { apiFetch } from '../../api.js';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { fixed, messageText, text } from '../../text.js';
 import { requestDailyPlan } from './daily-plan-request.js';
+import { sanitizeDailyPlan } from './daily-plan-state.js';
 import WeekPlanner from './WeekPlanner.jsx';
 import styles from './PlanGenerator.module.css';
 
 const emoji = { breakfast: '🍳', lunch: '🍲', dinner: '🍽️' };
 
-export default function PlanGenerator({ plan, setPlan, lang, week, setWeek, nutrition, initialView }) {
+export default function PlanGenerator({ plan, setPlan, lang, week, setWeek, nutrition, user, initialView }) {
   const [view, setView] = useState(initialView ?? (Object.keys(week.plan).length > 0 ? 'week' : 'day'));
   const [budget, setBudget] = useState('');
-  const [allergens, setAllergens] = useState([]);
+  const allergens = week.allergens || [];
+  const allergensKey = JSON.stringify(allergens);
+  const diet = nutrition?.diet || 'balanced';
+  const dailyRequestId = useRef(0);
+  const dailyPreferencesRef = useRef(null);
+  dailyPreferencesRef.current = { budget, diet, allergens };
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const tr = (key, vars) => text(key, lang, vars);
   const mealName = (meal) => (lang === 'ar' && meal.nameAr) || meal.name;
 
+  useEffect(() => {
+    dailyRequestId.current += 1;
+    setLoading(false);
+    setError(null);
+    setPlan((current) => sanitizeDailyPlan(current, allergens, diet));
+  }, [diet, allergensKey, view]);
+
+  useEffect(() => () => {
+    dailyRequestId.current += 1;
+  }, []);
+
   async function generate(excludeMealIds = []) {
+    const requestId = ++dailyRequestId.current;
+    const snapshot = JSON.stringify({ budget: Number(budget), allergens, diet, excludeMealIds });
     setLoading(true);
-    try {
-      await requestDailyPlan({
-        request: () => apiFetch('/api/generate-plan', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            budget: Number(budget),
-            allergens,
-            diet: nutrition?.diet || 'balanced',
-            excludeMealIds,
-          }),
-        }),
-        setPlan,
-        setError,
-      });
-    } finally {
-      setLoading(false);
-    }
+    await requestDailyPlan({
+      request: () => apiFetch('/api/generate-plan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ budget: Number(budget), allergens, diet, excludeMealIds }),
+      }),
+      setPlan,
+      setError,
+      isCurrent: () => requestId === dailyRequestId.current && snapshot === JSON.stringify({
+        budget: Number(dailyPreferencesRef.current.budget),
+        allergens: dailyPreferencesRef.current.allergens,
+        diet: dailyPreferencesRef.current.diet,
+        excludeMealIds,
+      }),
+    });
+    if (requestId === dailyRequestId.current) setLoading(false);
   }
 
   function toggleAllergen(value) {
-    setAllergens((current) => current.includes(value)
-      ? current.filter((item) => item !== value)
-      : [...current, value]);
+    const nextAllergens = allergens.includes(value)
+      ? allergens.filter((item) => item !== value)
+      : [...allergens, value];
+    dailyRequestId.current += 1;
+    setLoading(false);
+    setPlan((current) => sanitizeDailyPlan(current, nextAllergens, diet));
+    setError(null);
+    setWeek((current) => ({
+      ...current,
+      allergens: nextAllergens,
+      savedTotal: undefined,
+      savedShop: undefined,
+      todayTotal: undefined,
+    }));
   }
 
   function handleSubmit(event) {
@@ -64,7 +92,7 @@ export default function PlanGenerator({ plan, setPlan, lang, week, setWeek, nutr
         ))}
       </div>
 
-      {view === 'week' && <WeekPlanner lang={lang} week={week} setWeek={setWeek} nutrition={nutrition} />}
+      {view === 'week' && <WeekPlanner lang={lang} week={week} setWeek={setWeek} nutrition={nutrition} user={user} />}
 
       {view === 'day' && <>
         <h2 className={styles.title}>{tr('plan_my_day')}</h2>
@@ -110,6 +138,7 @@ export default function PlanGenerator({ plan, setPlan, lang, week, setWeek, nutr
                 <div className="body">
                   <span><span className={`chip ${type}`}>{tr(type)}</span></span>
                   <h3>{mealName(meal)}</h3>
+                  {meal.mine === true && <span className="badge">⭐ {tr('my_dish')}</span>}
                   <div className="cost">{fixed(meal.price)} <small>{tr('egp')}</small></div>
                   <div className="facts"><span>🔥 {meal.calories} {tr('kcal_short')}</span></div>
                   {meal.allergens.length > 0 && <p className="fits">

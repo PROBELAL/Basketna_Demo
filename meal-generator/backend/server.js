@@ -370,7 +370,7 @@ async function loadData(date = today()) {
     });
 
     meals[m.key] = {
-      key: m.key, nameAr: m.nameAr, nameEn: m.name, slot: m.type, nutrition, unknown, costs, diets,
+      key: m.key, nameAr: m.nameAr, nameEn: m.name, slot: m.type, nutrition, unknown, costs, diets, allergens: m.allergens || [],
       ingredients: Object.fromEntries(ingredients.map((i) => [i.staple, i.qty])),
     };
   }
@@ -542,23 +542,12 @@ app.post('/api/generate-plan', optionalAuth, async (req, res) => {
       return res.status(400).json({ message: 'Invalid diet' });
     }
 
-    const allowedAllergens = ['eggs', 'fish', 'gluten', 'milk', 'sesame'];
-    const requestedAllergens = [
-      ...(allergens || []),
-      ...(allergen.trim() ? allergen.split(',') : []),
-    ];
-    if (requestedAllergens.some((value) => !value.trim())) {
-      return res.status(400).json({ message: 'Invalid allergen input' });
-    }
-    const normalizedAllergens = requestedAllergens.map((value) => value.trim().toLowerCase());
-    const unknownAllergens = normalizedAllergens.filter((value) => !allowedAllergens.includes(value));
-    if (unknownAllergens.length > 0) {
-      return res.status(400).json({
-        message: 'Unknown allergen. Allowed allergens: Eggs, Fish, Gluten, Milk, Sesame',
-      });
-    }
+    const normalizedAllergens = readAllergens({ allergens: [
+      ...(allergens || []), ...(allergen.trim() ? allergen.split(',') : []),
+    ] });
+    if (normalizedAllergens === null) return res.status(400).json(ALLERGEN_ERROR);
     const selectedAllergens = new Set(normalizedAllergens);
-    const dietData = diet === 'balanced' ? null : await loadData();
+    const dietData = await loadData();
 
     const safeMeals = (await Meal.find(visibleMeals(req.user))).filter((meal) => {
       const mealAllergens = Array.isArray(meal.allergens) ? meal.allergens : [];
@@ -602,9 +591,16 @@ app.post('/api/generate-plan', optionalAuth, async (req, res) => {
       }
     }
 
-    const pick = combos[Math.floor(Math.random() * combos.length)];
+    const ownCombos = combos.filter((combo) => !combo.b.key || !combo.l.key || !combo.d.key);
+    const pick = (ownCombos.length ? ownCombos : combos)[Math.floor(Math.random() * (ownCombos.length ? ownCombos : combos).length)];
+    const dailyMeal = (meal) => ({
+      ...meal.toObject(),
+      allergens: meal.allergens || [],
+      diets: meal.key ? (dietData.meals[meal.key]?.diets || ['balanced']) : ['balanced'],
+      mine: !meal.key,
+    });
     res.json({
-      meals: { breakfast: pick.b, lunch: pick.l, dinner: pick.d },
+      meals: { breakfast: dailyMeal(pick.b), lunch: dailyMeal(pick.l), dinner: dailyMeal(pick.d) },
       totalPrice: pick.totalPrice,
       totalCalories: pick.b.calories + pick.l.calories + pick.d.calories,
     });
@@ -618,13 +614,36 @@ app.post('/api/generate-plan', optionalAuth, async (req, res) => {
 // FR-02 - Weekly planner (F-04)
 // Day 0 is Saturday. Plans use d0_breakfast ... d6_dinner keys.
 // ---------------------------------------------------------------
-function readPlan(grid, meals, diet) {
+const ALLERGENS = ['eggs', 'fish', 'gluten', 'milk', 'sesame'];
+const ALLERGEN_ERROR = { message: 'Unknown allergen. Allowed allergens: Eggs, Fish, Gluten, Milk, Sesame', allowed: ['Eggs', 'Fish', 'Gluten', 'Milk', 'Sesame'] };
+function readAllergens(body) {
+  if (body?.allergens === undefined) return [];
+  if (!Array.isArray(body.allergens) || !body.allergens.every((value) => typeof value === 'string')) return null;
+  const values = body.allergens.map((value) => value.trim().toLowerCase());
+  if (values.some((value) => !ALLERGENS.includes(value))) return null;
+  return [...new Set(values)];
+}
+function hasAllergen(meal, wanted = []) {
+  return (meal?.allergens || []).some((value) => wanted.includes(String(value).trim().toLowerCase()));
+}
+async function loadOwnMeals(user) {
+  if (!user?._id) return {};
+  const rows = await Meal.find({ userId: user._id, key: { $exists: false } }).select('_id name nameAr type price calories allergens userId').lean();
+  return Object.fromEntries(rows.map((meal) => {
+    const key = `own:${meal._id}`;
+    return [key, { key, own: true, nameEn: meal.name, nameAr: meal.nameAr || meal.name, slot: meal.type,
+      price: meal.price, calories: meal.calories, allergens: meal.allergens || [], id: String(meal._id) }];
+  }));
+}
+
+function readPlan(grid, meals, diet, { own = {}, wanted = [] } = {}) {
   const plan = {};
   for (let day = 0; day < 7; day++) {
     for (const slot of SLOTS) {
       const key = grid?.[`d${day}_${slot}`];
-      if (typeof key === 'string' && Object.hasOwn(meals, key) && meals[key].slot === slot
-          && (!diet || meals[key].diets.includes(diet))) {
+      const meal = typeof key === 'string' ? (meals[key] || own[key]) : null;
+      if (meal && meal.slot === slot && !hasAllergen(meal, wanted)
+          && (meal.own ? (!diet || diet === 'balanced') : (!diet || meal.diets.includes(diet)))) {
         plan[`d${day}_${slot}`] = key;
       }
     }
@@ -764,16 +783,27 @@ function packsToBuy(qty, shop, prices) {
   return { lines, missing, total: lines.reduce((sum, line) => sum + line.cost, 0) };
 }
 
-function analyzeWeek(data, plan, people, targets) {
+function analyzeWeek(data, plan, people, targets, own = {}) {
   const { staples, prices, meals, settings } = data;
   const allQty = {};
   const daily = { kcal: 0, protein_g: 0, fat_g: 0, carbs_g: 0, fiber_g: 0, iron_mg: 0, veg_fruit_g: 0, net_carbs_g: 0 };
   const unknown = new Set();
+  const ownCounts = {};
   for (const key of Object.values(plan)) {
+    if (own[key]) {
+      ownCounts[key] = (ownCounts[key] || 0) + 1;
+      daily.kcal += own[key].calories || 0;
+      continue;
+    }
     for (const [staple, qty] of Object.entries(meals[key].ingredients)) allQty[staple] = (allQty[staple] || 0) + qty * people;
     for (const nutrient of Object.keys(daily)) daily[nutrient] += meals[key].nutrition[nutrient] || 0;
     meals[key].unknown.forEach((staple) => unknown.add(staple));
   }
+  const ownItems = Object.entries(ownCounts).map(([key, servings]) => ({
+    key, nameEn: own[key].nameEn, nameAr: own[key].nameAr, servings,
+    cost: own[key].price * servings * people,
+  }));
+  const ownTotal = ownItems.reduce((sum, item) => sum + item.cost, 0);
   for (const nutrient of Object.keys(daily)) daily[nutrient] /= 7;
   const qty = Object.fromEntries(Object.entries(allQty).filter(([staple]) => staples[staple].compare));
   const totals = [];
@@ -830,7 +860,7 @@ function analyzeWeek(data, plan, people, targets) {
     const value = daily[target.key] ?? 0;
     return { target, value, ok: (target.min == null || value >= target.min) && (target.max == null || value <= target.max) };
   });
-  return { plan, people, qty, totals, recommendation, daily, checks, unknownNutrition: [...unknown].sort(), outside, outsideTotal, outsideComplete, checkout, pricedOn: data.date };
+  return { plan, people, qty, totals, recommendation, daily, checks, unknownNutrition: [...unknown].sort(), outside, outsideTotal, outsideComplete, checkout, pricedOn: data.date, ownItems, ownTotal };
 }
 
 async function solve(objective, rows, upper, integer) {
@@ -915,13 +945,16 @@ function repeatLimit(meals, settings) {
   return smallest > 0 ? Math.max(Number(settings.max_repeat), Math.ceil(7 / smallest)) : Number(settings.max_repeat);
 }
 
-app.post('/api/week/analyze', async (req, res) => {
+app.post('/api/week/analyze', optionalAuth, async (req, res) => {
   try {
     if (!validWeekInput(req.body, true)) return res.status(400).json({ message: 'Invalid weekly plan data' });
+    const wanted = readAllergens(req.body);
+    if (wanted === null) return res.status(400).json(ALLERGEN_ERROR);
     const data = await loadData();
+    const own = await loadOwnMeals(req.user);
     const { targets } = nutritionTargets(req.body, data.targets);
-    const plan = readPlan(req.body.plan, data.meals, req.body.diet);
-    res.json(analyzeWeek(data, plan, readPeople(req.body.people, data.settings), targets));
+    const plan = readPlan(req.body.plan, data.meals, req.body.diet, { own, wanted });
+    res.json(analyzeWeek(data, plan, readPeople(req.body.people, data.settings), targets, own));
   } catch (error) {
     res.status(500).json({ message: 'Server error' });
   }
@@ -929,11 +962,13 @@ app.post('/api/week/analyze', async (req, res) => {
 
 app.post('/api/week/cheapest', async (req, res) => {
   try {
+    const wanted = readAllergens(req.body);
+    if (wanted === null) return res.status(400).json(ALLERGEN_ERROR);
     if (!validPeople(req.body?.people)) return res.status(400).json(invalidPeople);
     if (!validWeekInput(req.body)) return res.status(400).json({ message: 'Invalid weekly planning data' });
     const data = await loadData();
     const { diet, targets } = nutritionTargets(req.body, data.targets);
-    const meals = Object.values(data.meals).filter((meal) => meal.diets.includes(diet));
+    const meals = Object.values(data.meals).filter((meal) => meal.diets.includes(diet) && !hasAllergen(meal, wanted));
     const maxRepeat = repeatLimit(meals, data.settings);
     let best = null;
     for (const shop of data.comparisonShops) {
@@ -957,6 +992,8 @@ app.post('/api/week/cheapest', async (req, res) => {
 
 app.post('/api/week/budget', async (req, res) => {
   try {
+    const wanted = readAllergens(req.body);
+    if (wanted === null) return res.status(400).json(ALLERGEN_ERROR);
     const { budget, people: size } = req.body || {};
     if (!validPeople(size)) return res.status(400).json(invalidPeople);
     if (!validWeekInput(req.body)) return res.status(400).json({ message: 'Invalid weekly planning data' });
@@ -964,7 +1001,7 @@ app.post('/api/week/budget', async (req, res) => {
     const data = await loadData();
     const people = readPeople(req.body.people, data.settings);
     const { diet, targets } = nutritionTargets(req.body, data.targets);
-    const dietMeals = Object.values(data.meals).filter((meal) => meal.diets.includes(diet));
+    const dietMeals = Object.values(data.meals).filter((meal) => meal.diets.includes(diet) && !hasAllergen(meal, wanted));
     const maxRepeat = repeatLimit(dietMeals, data.settings);
     const perPerson = budget / people;
     const mins = targets.filter((target) => target.min);
@@ -1187,21 +1224,28 @@ app.delete('/api/admin/products/:key', adminOnly, async (req, res) => {
 });
 
 // ----- Weekly plans: meal keys are resolved at today's prices. -----
-function savedWeekView(doc, data) {
-  const plan = readPlan(doc.plan, data.meals);
-  const week = analyzeWeek(data, plan, doc.people, data.targets);
+function savedWeekView(doc, data, own = {}) {
+  const wanted = readAllergens({ allergens: doc.allergens || [] }) || [];
+  const plan = readPlan(doc.plan, data.meals, doc.diet || 'balanced', { own, wanted });
+  const planWasFullyRestored = Object.keys(plan).length === Object.keys(doc.plan || {}).length;
+  const week = analyzeWeek(data, plan, doc.people, data.targets, own);
   const cheapest = Object.keys(plan).length ? week.totals.find((x) => x.missing.length === 0) : null;
   return {
     _id: doc._id, title: doc.title, people: doc.people, createdAt: doc.createdAt, plan,
+    allergens: wanted.map((value) => value.charAt(0).toUpperCase() + value.slice(1)),
+    diet: doc.diet || 'balanced',
     mealCount: Object.keys(plan).length, dailyCalories: week.daily.kcal,
-    budget: doc.budget ?? null, savedTotal: doc.savedTotal ?? null, savedShop: doc.savedShop ?? null,
+    ownItems: week.ownItems, ownTotal: week.ownTotal,
+    budget: doc.budget ?? null,
+    savedTotal: planWasFullyRestored ? (doc.savedTotal ?? null) : null,
+    savedShop: planWasFullyRestored ? (doc.savedShop ?? null) : null,
     total: cheapest?.total ?? null, shop: cheapest?.shop ?? null,
   };
 }
 app.get('/api/weekly-plans', requireAuth, async (req, res) => {
   try {
-    const [plans, data] = await Promise.all([WeeklyPlan.find({ userId: req.user._id }).sort({ createdAt: -1, _id: -1 }).lean(), loadData()]);
-    res.json(plans.map((doc) => savedWeekView(doc, data)));
+    const [plans, data, own] = await Promise.all([WeeklyPlan.find({ userId: req.user._id }).sort({ createdAt: -1, _id: -1 }).lean(), loadData(), loadOwnMeals(req.user)]);
+    res.json(plans.map((doc) => savedWeekView(doc, data, own)));
   } catch {
     res.status(500).json({ message: 'Server error' });
   }
@@ -1211,7 +1255,8 @@ app.get('/api/weekly-plans/:id', requireAuth, async (req, res) => {
     if (!isValidId(req.params.id)) return res.status(400).json({ message: 'Invalid plan ID' });
     const doc = await WeeklyPlan.findOne({ _id: req.params.id, userId: req.user._id }).lean();
     if (!doc) return res.status(404).json({ message: 'Plan not found' });
-    res.json(savedWeekView(doc, await loadData()));
+    const [data, own] = await Promise.all([loadData(), loadOwnMeals(req.user)]);
+    res.json(savedWeekView(doc, data, own));
   } catch {
     res.status(500).json({ message: 'Server error' });
   }
@@ -1220,6 +1265,8 @@ app.get('/api/weekly-plans/:id', requireAuth, async (req, res) => {
 app.post('/api/weekly-plans', requireAuth, async (req, res) => {
   try {
     const { title = '', people, budget } = req.body || {};
+    const wanted = readAllergens(req.body);
+    if (wanted === null) return res.status(400).json(ALLERGEN_ERROR);
     if (budget !== undefined && !validBudget(budget)) return res.status(400).json(invalidBudget);
     if (!validWeekInput(req.body, true) || Object.keys(req.body.plan).length === 0 ||
         Object.entries(req.body.plan).some(([slot, key]) => !/^d[0-6]_(breakfast|lunch|dinner)$/.test(slot) || typeof key !== 'string')) {
@@ -1228,17 +1275,17 @@ app.post('/api/weekly-plans', requireAuth, async (req, res) => {
     if (typeof title !== 'string' || title.length > 120) {
       return res.status(400).json({ message: 'Title must be at most 120 characters' });
     }
-    const data = await loadData();
-    const plan = readPlan(req.body.plan, data.meals);
+    const [data, own] = await Promise.all([loadData(), loadOwnMeals(req.user)]);
+    const plan = readPlan(req.body.plan, data.meals, req.body.diet || 'balanced', { own, wanted });
     if (Object.keys(plan).length !== Object.keys(req.body.plan).length) {
       return res.status(400).json({ message: 'Each slot must contain an existing meal of the matching type' });
     }
     const count = readPeople(people, data.settings);
     if (!Number.isInteger(count) || count < 1 || count > 20) return res.status(400).json({ message: 'Invalid household size' });
-    const week = analyzeWeek(data, plan, count, data.targets);
+    const week = analyzeWeek(data, plan, count, data.targets, own);
     const cheapest = week.totals.find((row) => row.missing.length === 0);
     const doc = await WeeklyPlan.create({
-      userId: req.user._id, title: title.trim() || data.date, people: count, plan, budget,
+      userId: req.user._id, title: title.trim() || data.date, people: count, plan, budget, allergens: wanted, diet: req.body.diet || 'balanced',
       savedTotal: cheapest?.total, savedShop: cheapest?.shop,
     });
     res.status(201).json(doc);
@@ -1424,7 +1471,7 @@ app.get('/api/calculations', requireAuth, async (req, res) => {
 
 // ---------------------------------------------------------------
 // ----- Weekly shopping list: whole packs at one shop, grouped by aisle -----
-app.post('/api/shopping-lists/week', async (req, res) => {
+app.post('/api/shopping-lists/week', optionalAuth, async (req, res) => {
   if (!validWeekInput(req.body, true)) {
     return res.status(400).json({ message: 'A valid weekly plan and household size are required' });
   }
@@ -1440,8 +1487,10 @@ app.post('/api/shopping-lists/week', async (req, res) => {
   }
 
   try {
-    const data = await loadData();
-    const plan = readPlan(req.body.plan, data.meals);
+    const wanted = readAllergens(req.body);
+    if (wanted === null) return res.status(400).json(ALLERGEN_ERROR);
+    const [data, own] = await Promise.all([loadData(), loadOwnMeals(req.user)]);
+    const plan = readPlan(req.body.plan, data.meals, req.body.diet || 'balanced', { own, wanted });
     if (Object.keys(plan).length !== expectedSlots.length) {
       return res.status(400).json({ message: 'The weekly plan contains an unknown meal or a meal in the wrong slot' });
     }
@@ -1455,7 +1504,7 @@ app.post('/api/shopping-lists/week', async (req, res) => {
       return res.status(400).json({ message: 'Choose one of the available comparison shops' });
     }
 
-    const week = analyzeWeek(data, plan, people, data.targets);
+    const week = analyzeWeek(data, plan, people, data.targets, own);
     const options = week.totals
       .map((row) => ({ shop: row.shop, total: week.checkout[row.shop], missing: row.missing.length }))
       .sort((a, b) => a.missing - b.missing || (a.total ?? Number.POSITIVE_INFINITY) - (b.total ?? Number.POSITIVE_INFINITY));
@@ -1489,6 +1538,7 @@ app.post('/api/shopping-lists/week', async (req, res) => {
       people,
       outside: week.outside,
       empty: false,
+      ownItems: week.ownItems, ownTotal: week.ownTotal,
       usedTotal: lines.reduce((sum, line) => sum + line.qty * line.price.unitPrice, 0),
       pantryTotal: (aisles.find((aisle) => aisle.aisle === 'pantry')?.lines || [])
         .reduce((sum, line) => sum + line.cost, 0),

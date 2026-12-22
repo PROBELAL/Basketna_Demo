@@ -19,7 +19,7 @@ export function writeWeekTicks(storage, value, userId) {
   }
 }
 
-export function buildWeekListMessage({ list, shopName, stapleName, formatPacks, tr }) {
+export function buildWeekListMessage({ list, shopName, stapleName, formatPacks, tr, lang = 'en' }) {
   const bread = list.outside.find((item) => item.staple === 'bread_baladi');
   return [
     `🛒 Budget Meals · ${shopName(list.shop)}`,
@@ -29,6 +29,12 @@ export function buildWeekListMessage({ list, shopName, stapleName, formatPacks, 
       ...aisle.lines.map((line) => `☐ ${stapleName(line.staple)}: ${formatPacks(line)}`),
     ]),
     ...(bread ? ['', tr('bakery'), `☐ ${tr('loaves', { n: Math.ceil(bread.qty) })}`] : []),
+    ...(list.ownItems?.length ? [
+      '',
+      tr('my_dishes'),
+      ...list.ownItems.map((item) =>
+        `☐ ${lang === 'ar' ? item.nameAr || item.nameEn : item.nameEn}: ${tr('servings', { n: item.servings })} · ≈ ${Number(item.cost).toFixed(2)} ${tr('egp')}`),
+    ] : []),
     ...(list.missing.length ? ['', tr('missing_at_shop', { items: list.missing.map(stapleName).join(' · ') })] : []),
     '',
     `${tr(list.missing.length ? 'known_subtotal' : 'checkout_total')}: ${list.total} ${tr('egp')}`,

@@ -18,6 +18,12 @@ export default function WeekResults({ analysis, meta, lang }) {
     `🧺 Budget Meals · ${meta.settings.neighborhood_en || meta.settings.city_en}`,
     `${tr('people')}: ${analysis.people}`,
     ...complete.map((row) => `• ${shopName(row.shop)}: ${weeklyAmount(row.total)} ${tr('egp')}`),
+    ...(analysis.ownItems?.length ? [
+      '',
+      tr('my_dishes'),
+      ...analysis.ownItems.map((item) =>
+        `• ${lang === 'ar' ? item.nameAr || item.nameEn : item.nameEn}: ${tr('servings', { n: item.servings })} · ≈ ${money(item.cost)} ${tr('egp')}`),
+    ] : []),
     advice,
     ...(complete.length ? [`${tr('oldest')}: ${dateText(complete.map((row) => row.oldest).sort()[0], lang)}`] : []),
     ...(old ? [`⚠️ ${tr('stale_warning', { n: old })}`] : []),
@@ -30,6 +36,11 @@ export default function WeekResults({ analysis, meta, lang }) {
 
   return (
     <>
+      {analysis.ownItems?.length > 0 && <div className="card">
+        <h3>⭐ {tr('my_dishes')}</h3>
+        {analysis.ownItems.map((item) => <p key={item.key}>{lang === 'ar' ? item.nameAr || item.nameEn : item.nameEn} · {tr('servings', { n: item.servings })} · ≈ {weeklyAmount(item.cost)} {tr('egp')}</p>)}
+        <p className="muted small">{tr('own_dishes_note')}</p>
+      </div>}
       <div className={`card ${styles.advice} ${rec.kind === 'single' ? styles.clear : ''}`}>
         <strong>{advice}</strong>
         {rec.split && <>

@@ -4,7 +4,7 @@ import { fixed, money, nameOf, text } from '../../text.js';
 import { buildWeekListMessage, readWeekTicks, writeWeekTicks } from './week-list-utils.js';
 import styles from './ShoppingList.module.css';
 
-export default function WeekList({ lang, week, openPlanner, userId }) {
+export default function WeekList({ lang, week, diet, openPlanner, userId }) {
   const [meta, setMeta] = useState(null);
   const [list, setList] = useState(null);
   const [shop, setShop] = useState('');
@@ -13,6 +13,7 @@ export default function WeekList({ lang, week, openPlanner, userId }) {
   const [ticks, setTicks] = useState(() => readWeekTicks(window.localStorage, userId));
   const tr = (key, vars) => text(key, lang, vars);
   const { plan, people } = week;
+  const allergensKey = JSON.stringify(week.allergens || []);
   const hasWeek = Object.keys(plan || {}).length === 21;
 
   useEffect(() => {
@@ -27,7 +28,7 @@ export default function WeekList({ lang, week, openPlanner, userId }) {
           apiFetch('/api/shopping-lists/week', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ plan, people, shop }),
+            body: JSON.stringify({ plan, people, shop, diet, allergens: JSON.parse(allergensKey) }),
           }),
         ]);
         const metaData = await metaResponse.json();
@@ -45,7 +46,7 @@ export default function WeekList({ lang, week, openPlanner, userId }) {
     }
     loadList();
     return () => { outdated = true; };
-  }, [hasWeek, plan, people, shop]);
+  }, [hasWeek, plan, people, shop, diet, allergensKey]);
 
   if (!hasWeek) {
     return (
@@ -67,7 +68,7 @@ export default function WeekList({ lang, week, openPlanner, userId }) {
     size: Number(line.packSize.toFixed(3)),
     unit: unit(line.staple),
   });
-  const weekKey = JSON.stringify([{ plan, people: people ?? '' }, list.shop]);
+  const weekKey = JSON.stringify([{ plan, people: people ?? '', diet, allergens: JSON.parse(allergensKey) }, list.shop]);
   const isTicked = (staple) => ticks.week === weekKey && ticks.items.includes(staple);
 
   function tick(staple) {
@@ -86,6 +87,7 @@ export default function WeekList({ lang, week, openPlanner, userId }) {
     stapleName,
     formatPacks,
     tr,
+    lang,
   });
 
   async function copy() {
@@ -130,6 +132,16 @@ export default function WeekList({ lang, week, openPlanner, userId }) {
         <p className="muted small">{tr('tick_hint')}</p>
       </div>
 
+      {list.ownItems?.length > 0 && <div className="card">
+        <h3>⭐ {tr('my_dishes')}</h3>
+        <ul className={styles.list}>{list.ownItems.map((item) => (
+          <li key={item.key}><label><input type="checkbox" checked={isTicked(item.key)} onChange={() => tick(item.key)} />
+            <span className={styles.name}>{lang === 'ar' ? item.nameAr || item.nameEn : item.nameEn}
+              <small className={styles.detail}>{tr('servings', { n: item.servings })}</small></span>
+            <span className={styles.cost}>≈ {money(item.cost)} {tr('egp')}</span>
+          </label></li>
+        ))}</ul><p className="muted small">{tr('own_dishes_list_note')}</p>
+      </div>}
       {list.aisles.map((aisle) => (
         <div key={aisle.aisle} className="card">
           <h3>{tr(`aisle_${aisle.aisle}`)}</h3>
@@ -160,7 +172,6 @@ export default function WeekList({ lang, week, openPlanner, userId }) {
           </ul>
         </div>
       ))}
-
       {list.outside.some((item) => item.staple === 'bread_baladi') && (
         <div className="card">
           <h3>{tr('bakery')}</h3>
