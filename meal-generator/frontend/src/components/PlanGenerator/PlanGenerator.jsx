@@ -1,6 +1,7 @@
 import { apiFetch } from '../../api.js';
 import { useState } from 'react';
 import { fixed, messageText, text } from '../../text.js';
+import { requestDailyPlan } from './daily-plan-request.js';
 import WeekPlanner from './WeekPlanner.jsx';
 import styles from './PlanGenerator.module.css';
 
@@ -9,7 +10,7 @@ const emoji = { breakfast: '🍳', lunch: '🍲', dinner: '🍽️' };
 export default function PlanGenerator({ plan, setPlan, lang, week, setWeek, nutrition, initialView }) {
   const [view, setView] = useState(initialView ?? (Object.keys(week.plan).length > 0 ? 'week' : 'day'));
   const [budget, setBudget] = useState('');
-  const [allergen, setAllergen] = useState('');
+  const [allergens, setAllergens] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const tr = (key, vars) => text(key, lang, vars);
@@ -17,21 +18,30 @@ export default function PlanGenerator({ plan, setPlan, lang, week, setWeek, nutr
 
   async function generate(excludeMealIds = []) {
     setLoading(true);
-    setError(null);
     try {
-      const response = await apiFetch('/api/generate-plan', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ budget: Number(budget), allergen, excludeMealIds }),
+      await requestDailyPlan({
+        request: () => apiFetch('/api/generate-plan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            budget: Number(budget),
+            allergens,
+            diet: nutrition?.diet || 'balanced',
+            excludeMealIds,
+          }),
+        }),
+        setPlan,
+        setError,
       });
-      const data = await response.json();
-      if (!response.ok) setError({ message: data.message });
-      else setPlan(data);
-    } catch {
-      setError({ key: 'no_server' });
     } finally {
       setLoading(false);
     }
+  }
+
+  function toggleAllergen(value) {
+    setAllergens((current) => current.includes(value)
+      ? current.filter((item) => item !== value)
+      : [...current, value]);
   }
 
   function handleSubmit(event) {
@@ -63,10 +73,22 @@ export default function PlanGenerator({ plan, setPlan, lang, week, setWeek, nutr
             <input type="number" min="0" step="any" value={budget}
               onChange={(event) => setBudget(event.target.value)} required />
           </label>
-          <label>{tr('avoid_allergen')}
-            <input placeholder={tr('example_peanuts')} value={allergen}
-              onChange={(event) => setAllergen(event.target.value)} />
-          </label>
+          <div className={styles.allergenField}>
+            <span className={styles.allergenLabel}>{tr('avoid_allergen')}</span>
+            <div className={styles.allergenChoices} role="group" aria-label={tr('avoid_allergen')}>
+              {['Eggs', 'Fish', 'Gluten', 'Milk', 'Sesame'].map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={`${styles.allergenChoice} ${allergens.includes(value) ? styles.allergenSelected : ''}`}
+                  aria-pressed={allergens.includes(value)}
+                  onClick={() => toggleAllergen(value)}
+                >
+                  {tr(`allergen_${value}`)}
+                </button>
+              ))}
+            </div>
+          </div>
           <button type="submit" disabled={loading}>{loading ? tr('generating') : tr('generate_plan')}</button>
           {plan && <button type="button" className="secondary" onClick={regenerate} disabled={loading}>
             {tr('regenerate')}
