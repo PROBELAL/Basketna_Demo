@@ -2,13 +2,15 @@ import { apiFetch } from '../../api.js';
 import { useEffect, useState } from 'react';
 import { dayNames, mealEmoji, messageText, money, nameOf, savedWeekInfo, text, weeklyAmount } from '../../text.js';
 import WeekResults from './WeekResults.jsx';
+import AllergenPicker, { hasAllergen } from './AllergenPicker.jsx';
 import { currentWeekEstimate, replaceWeekPlan } from './week-plan-state.js';
 import styles from './PlanGenerator.module.css';
 
 const slots = ['breakfast', 'lunch', 'dinner'];
 
-export default function WeekPlanner({ lang, week, setWeek, nutrition }) {
+export default function WeekPlanner({ lang, week, setWeek, nutrition, user }) {
   const [meta, setMeta] = useState(null);
+  const [ownMeals, setOwnMeals] = useState([]);
   const [result, setResult] = useState(null);
   const [suggestion, setSuggestion] = useState(null);
   const [loading, setLoading] = useState('');
@@ -16,12 +18,13 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition }) {
   const tr = (key, vars) => text(key, lang, vars);
   const { diet, profile } = nutrition;
   const { plan, budget, savedTotal, todayTotal } = week;
+  const allergens = week.allergens || [];
   const budgetValid = Number(budget) >= 1 && Number(budget) <= 1000000;
   const people = week.people ?? meta?.settings.default_people;
   const count = Number(people);
   const peopleValid = /^\d+$/.test(String(people).trim()) && Number.isInteger(count) && count >= 1 && count <= 20;
   const analysis = result?.plan === plan && result.count === count && result.diet === diet && result.profile === profile
-    ? result.data : null;
+    && JSON.stringify(result.allergens || []) === JSON.stringify(allergens) ? result.data : null;
   const errorText = error?.key ? tr(error.key, error.vars) : messageText(error?.message, lang);
 
   useEffect(() => {
@@ -42,26 +45,41 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition }) {
   }, []);
 
   useEffect(() => {
-    if (!peopleValid || Object.keys(plan).length === 0) return;
+    if (!peopleValid || Object.keys(plan).length === 0) return;  useEffect(() => {
+    let active = true;
+    async function loadOwnMeals() {
+      if (!user?._id) { setOwnMeals([]); return; }
+      try {
+        const response = await apiFetch('/api/meals');
+        const data = await response.json();
+        if (active && response.ok) setOwnMeals(data.filter((meal) => !meal.key && meal.userId === user._id)
+          .map((meal) => ({ ...meal, key: `own:${meal._id}`, slot: meal.type, own: true, nameEn: meal.name })));
+      } catch { if (active) setOwnMeals([]); }
+    }
+    loadOwnMeals();
+    return () => { active = false; };
+  }, [user?._id]);
+
+
     let active = true;
     async function analyze() {
       try {
         const response = await apiFetch('/api/week/analyze', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ plan, people: count, diet, profile: profile ?? undefined }),
+          body: JSON.stringify({ plan, people: count, diet, allergens, profile: profile ?? undefined }),
         });
         const data = await response.json();
         if (!active) return;
         if (!response.ok) setError(data.message ? { message: data.message } : { key: 'no_server' });
-        else setResult({ data, plan, count, diet, profile });
+        else setResult({ data, plan, count, diet, profile, allergens });
       } catch {
         if (active) setError({ key: 'no_server' });
       }
     }
     analyze();
     return () => { active = false; };
-  }, [plan, count, peopleValid, diet, profile]);
+  }, [plan, count, peopleValid, diet, profile, JSON.stringify(allergens)]);
 
   async function suggest(kind) {
     if (!peopleValid) {
@@ -79,7 +97,7 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition }) {
       const response = await apiFetch(`/api/week/${kind}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ people: count, budget: Number(budget), diet, profile: profile ?? undefined }),
+        body: JSON.stringify({ people: count, budget: Number(budget), diet, allergens, profile: profile ?? undefined }),
       });
       const data = await response.json();
       if (!response.ok) {
@@ -101,7 +119,10 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition }) {
   }
 
   function chooseMeal(cell, key) {
-    const plan = Object.fromEntries(Object.entries(week.plan).filter(([, meal]) => fitsDiet(meta.meals[meal])));
+    const plan = Object.fromEntries(Object.entries(week.plan).filter(([, key]) => {
+      const meal = meta.meals[key] || ownMeals.find((item) => item.key === key);
+      return fitsDiet(meal) && !hasAllergen(meal, allergens);
+    }));
     if (key) plan[cell] = key;
     else delete plan[cell];
     setSuggestion(null);
@@ -111,7 +132,7 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition }) {
   if (!meta) return <p className={error ? 'flash warn' : 'muted'}>{errorText || tr('loading')}</p>;
   if (Object.keys(meta.meals).length === 0) return <p className="card muted">{tr('no_prices')}</p>;
 
-  const fitsDiet = (meal) => meal?.diets.includes(diet);
+  const fitsDiet = (meal) => meal?.own ? diet === 'balanced' : meal?.diets?.includes(diet);
   const shopName = (key) => nameOf(meta.shops.find((shop) => shop.key === key), lang) || key;
   const targetName = (key) => {
     const target = analysis?.checks.find((check) => check.target.key === key)?.target;
@@ -136,6 +157,10 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition }) {
     <>
       <h2 className={styles.title}>{tr('plan_my_week')}</h2>
       <p className="muted small">{tr(`diet_${diet}`)}</p>
+      <div className="card"><AllergenPicker value={allergens} onChange={(next) => {
+        setSuggestion(null);
+        setWeek((current) => ({ ...current, allergens: next, savedTotal: undefined, savedShop: undefined, todayTotal: undefined }));
+      }} lang={lang} /></div>
       <div className="card">
         <form className="form-row" noValidate onSubmit={(event) => { event.preventDefault(); suggest('cheapest'); }}>
           <label>{tr('people')}
@@ -215,19 +240,22 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition }) {
                 <th>{dayName}</th>
                 {slots.map((slot) => {
                   const cell = `d${day}_${slot}`;
-                  const chosen = fitsDiet(meta.meals[week.plan[cell]]) ? week.plan[cell] : '';
+                  const selected = meta.meals[week.plan[cell]] || ownMeals.find((meal) => meal.key === week.plan[cell]);
+                  const chosen = fitsDiet(selected) && !hasAllergen(selected, allergens) ? week.plan[cell] : '';
                   const choices = Object.values(meta.meals).filter((meal) =>
-                    meal.slot === slot && fitsDiet(meal));
+                    meal.slot === slot && fitsDiet(meal) && !hasAllergen(meal, allergens));
+                  const personalChoices = ownMeals.filter((meal) => meal.slot === slot && fitsDiet(meal) && !hasAllergen(meal, allergens));
                   return (
                     <td key={slot}>
                       <select aria-label={`${dayName} ${tr(slot)}`} value={chosen}
                         onChange={(event) => chooseMeal(cell, event.target.value)}>
                         <option value="">—</option>
-                        {choices.map((meal) => (
-                          <option key={meal.key} value={meal.key}>
-                            {mealEmoji(meal.key, slot)} {nameOf(meal, lang)}
-                          </option>
-                        ))}
+                        {personalChoices.length > 0 && <optgroup label={tr('my_dishes')}>
+                          {personalChoices.map((meal) => <option key={meal.key} value={meal.key}>⭐ {nameOf({ nameEn: meal.nameEn, nameAr: meal.nameAr }, lang) || meal.name}</option>)}
+                        </optgroup>}
+                        <optgroup label={tr('catalog')}>
+                          {choices.map((meal) => <option key={meal.key} value={meal.key}>{mealEmoji(meal.key, slot)} {nameOf(meal, lang)}</option>)}
+                        </optgroup>
                       </select>
                     </td>
                   );
@@ -237,6 +265,8 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition }) {
           </tbody>
         </table>
       </div>
+      {analysis ? <WeekResults analysis={analysis} meta={meta} lang={lang} />      </div>
+      {ownMeals.length > 0 && <p className="muted small">{tr('own_dishes_week_hint')}</p>}
       {analysis ? <WeekResults analysis={analysis} meta={meta} lang={lang} />
         : <p className="card muted">{tr('rec_empty')}</p>}
     </>
