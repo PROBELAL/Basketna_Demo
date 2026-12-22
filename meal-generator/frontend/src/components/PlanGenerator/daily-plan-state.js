@@ -4,3 +4,7 @@ export function dailyPlanHasAllergen(plan, allergens = []) {
     (meal?.allergens || []).some((value) =>
       allergens.some((allergen) => allergen.toLowerCase() === String(value).toLowerCase())));
 }
+
+export function sanitizeDailyPlan(plan, allergens = []) {
+  return dailyPlanHasAllergen(plan, allergens) ? null : plan;
+}
