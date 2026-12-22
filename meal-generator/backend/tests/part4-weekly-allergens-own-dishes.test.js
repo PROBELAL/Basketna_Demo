@@ -130,13 +130,13 @@ test('Part 4 saved weekly plans preserve diet and allergen preferences when reop
     meal.diets.includes('keto') && !meal.allergens.includes('Gluten'));
   assert.ok(ketoBreakfast, 'seed data should include a gluten-free keto breakfast');
 
-  const { body: saved } = await owner.post('/api/weekly-plans').send({
+  await owner.post('/api/weekly-plans').send({
     title: 'Part 4 preferences', plan: { d0_breakfast: ketoBreakfast.key },
     people: 1, diet: 'keto', allergens: ['Gluten'],
   }).expect(201);
   const stored = await WeeklyPlan.findOne({ title: 'Part 4 preferences' });
   assert.ok(stored);
-  const reopened = await owner.get(`/api/weekly-plans/${stored._id}`).expect(200);
+  const { body: reopened } = await owner.get(`/api/weekly-plans/${stored._id}`).expect(200);
   assert.equal(reopened.diet, 'keto');
   assert.deepEqual(reopened.allergens, ['Gluten']);
   assert.equal(reopened.plan.d0_breakfast, ketoBreakfast.key);
@@ -148,14 +148,14 @@ test('Part 4 deleted personal dishes are omitted safely when a saved week is reo
   const dish = (await owner.post('/api/meals').send({
     name: 'Dish to delete', type: 'breakfast', price: 8, calories: 200,
   }).expect(201)).body;
-  const { body: saved } = await owner.post('/api/weekly-plans').send({
-    plan: { d0_breakfast: `own:${dish._id}` }, people: 2,
+  await owner.post('/api/weekly-plans').send({
+    title: 'Part 4 deleted dish', plan: { d0_breakfast: `own:${dish._id}` }, people: 2,
   }).expect(201);
 
   await owner.delete(`/api/meals/${dish._id}`).expect(200);
-  const stored = await WeeklyPlan.findOne({ title: 'Dish to delete' });
+  const stored = await WeeklyPlan.findOne({ title: 'Part 4 deleted dish' });
   assert.ok(stored);
-  const reopened = await owner.get(`/api/weekly-plans/${stored._id}`).expect(200);
+  const { body: reopened } = await owner.get(`/api/weekly-plans/${stored._id}`).expect(200);
   assert.deepEqual(reopened.plan, {});
   assert.equal(reopened.mealCount, 0);
   assert.deepEqual(reopened.ownItems, []);
