@@ -166,6 +166,8 @@ test('Part 4 deleted personal dishes are omitted safely when a saved week is reo
   assert.equal(reopened.mealCount, 0);
   assert.deepEqual(reopened.ownItems, []);
   assert.equal(reopened.ownTotal, 0);
+  assert.equal(reopened.savedTotal, null);
+  assert.equal(reopened.savedShop, null);
 });
 
 test('Part 4 daily plans apply selected allergens and expose only the signed-in owner dishes', { skip: skipDb }, async () => {

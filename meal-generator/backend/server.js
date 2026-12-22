@@ -1227,6 +1227,7 @@ app.delete('/api/admin/products/:key', adminOnly, async (req, res) => {
 function savedWeekView(doc, data, own = {}) {
   const wanted = readAllergens({ allergens: doc.allergens || [] }) || [];
   const plan = readPlan(doc.plan, data.meals, doc.diet || 'balanced', { own, wanted });
+  const planWasFullyRestored = Object.keys(plan).length === Object.keys(doc.plan || {}).length;
   const week = analyzeWeek(data, plan, doc.people, data.targets, own);
   const cheapest = Object.keys(plan).length ? week.totals.find((x) => x.missing.length === 0) : null;
   return {
@@ -1235,7 +1236,9 @@ function savedWeekView(doc, data, own = {}) {
     diet: doc.diet || 'balanced',
     mealCount: Object.keys(plan).length, dailyCalories: week.daily.kcal,
     ownItems: week.ownItems, ownTotal: week.ownTotal,
-    budget: doc.budget ?? null, savedTotal: doc.savedTotal ?? null, savedShop: doc.savedShop ?? null,
+    budget: doc.budget ?? null,
+    savedTotal: planWasFullyRestored ? (doc.savedTotal ?? null) : null,
+    savedShop: planWasFullyRestored ? (doc.savedShop ?? null) : null,
     total: cheapest?.total ?? null, shop: cheapest?.shop ?? null,
   };
 }
