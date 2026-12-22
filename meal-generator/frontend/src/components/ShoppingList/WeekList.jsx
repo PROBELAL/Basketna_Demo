@@ -156,7 +156,7 @@ export default function WeekList({ lang, week, diet, openPlanner, userId }) {
                       {line.leftover > 0.0005 && ` · ${tr('leftover', {
                         amount: Number(line.leftover.toFixed(2)),
                         unit: unit(line.staple),
-                      })`}
+                      })}`}
                     </small>
                   </span>
                   <span className={styles.cost}>
