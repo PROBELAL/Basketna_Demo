@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { dayNames, mealEmoji, messageText, money, nameOf, savedWeekInfo, text, weeklyAmount } from '../../text.js';
 import WeekResults from './WeekResults.jsx';
 import AllergenPicker, { hasAllergen } from './AllergenPicker.jsx';
-import { currentWeekEstimate, replaceWeekPlan } from './week-plan-state.js';
+import { currentWeekEstimate, replaceWeekPlan, sanitizeWeekPlan } from './week-plan-state.js';
 import styles from './PlanGenerator.module.css';
 
 const slots = ['breakfast', 'lunch', 'dinner'];
