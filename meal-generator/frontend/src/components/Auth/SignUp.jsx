@@ -11,6 +11,7 @@ export default function SignUp({ lang, onLogin }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [created, setCreated] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const tr = (key) => text(key, lang);
   const update = (field) => (event) => {
     const { value } = event.target;
@@ -61,14 +62,20 @@ export default function SignUp({ lang, onLogin }) {
             value={form.email} onChange={update('email')} required />
         </label>
         <label>{tr('password')}
-          <input type="password" dir="ltr" autoComplete="new-password"
+          <input type={showPassword ? "text" : "password"} dir="ltr" autoComplete="new-password"
             value={form.password} onChange={update('password')} required />
         </label>
         <label>{tr('signup_confirm_password')}
-          <input type="password" dir="ltr" autoComplete="new-password"
+          <input type={showPassword ? "text" : "password"} dir="ltr" autoComplete="new-password"
             value={form.confirmPassword} onChange={update('confirmPassword')} required />
         </label>
-        <button type="submit" disabled={loading}>{tr(loading ? 'signup_creating' : 'signup_create')}</button>
+        <div className="actions">
+          <button type="button" className="link" aria-pressed={showPassword}
+            onClick={() => setShowPassword((shown) => !shown)}>{tr(showPassword ? 'hide_password' : 'show_password')}</button>
+        </div>
+        <div className="actions">
+          <button type="submit" disabled={loading}>{tr(loading ? 'signup_creating' : 'signup_create')}</button>
+        </div>
         <button type="button" className="secondary" onClick={onLogin}>{tr('signup_back_to_login')}</button>
       </form>}
     </section>
