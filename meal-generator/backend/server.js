@@ -1224,8 +1224,11 @@ function savedWeekView(doc, data, own = {}) {
   const week = analyzeWeek(data, plan, doc.people, data.targets, own);
   const cheapest = Object.keys(plan).length ? week.totals.find((x) => x.missing.length === 0) : null;
   return {
-    _id: doc._id, title: doc.title, people: doc.people, createdAt: doc.createdAt, plan, allergens: doc.allergens || [],
+    _id: doc._id, title: doc.title, people: doc.people, createdAt: doc.createdAt, plan,
+    allergens: wanted.map((value) => value.charAt(0).toUpperCase() + value.slice(1)),
+    diet: doc.diet || 'balanced',
     mealCount: Object.keys(plan).length, dailyCalories: week.daily.kcal,
+    ownItems: week.ownItems, ownTotal: week.ownTotal,
     budget: doc.budget ?? null, savedTotal: doc.savedTotal ?? null, savedShop: doc.savedShop ?? null,
     total: cheapest?.total ?? null, shop: cheapest?.shop ?? null,
   };
