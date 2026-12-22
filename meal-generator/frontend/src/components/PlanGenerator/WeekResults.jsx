@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { dateText, fixed, money, nameOf, recommendationText, text } from '../../text.js';
+import { dateText, money, nameOf, recommendationText, text, weeklyAmount } from '../../text.js';
 import styles from './PlanGenerator.module.css';
 
 export default function WeekResults({ analysis, meta, lang }) {
@@ -17,7 +17,7 @@ export default function WeekResults({ analysis, meta, lang }) {
   const message = [
     `🧺 Budget Meals · ${meta.settings.neighborhood_en || meta.settings.city_en}`,
     `${tr('people')}: ${analysis.people}`,
-    ...complete.map((row) => `• ${shopName(row.shop)}: ${money(row.total)} ${tr('egp')}`),
+    ...complete.map((row) => `• ${shopName(row.shop)}: ${weeklyAmount(row.total)} ${tr('egp')}`),
     advice,
     ...(complete.length ? [`${tr('oldest')}: ${dateText(complete.map((row) => row.oldest).sort()[0], lang)}`] : []),
     ...(old ? [`⚠️ ${tr('stale_warning', { n: old })}`] : []),
@@ -49,7 +49,7 @@ export default function WeekResults({ analysis, meta, lang }) {
             <span className={styles.track}><span
               className={`${styles.fill} ${isBest(row) ? styles.best : ''} ${row.missing.length ? styles.incomplete : ''}`}
               style={{ width: `${highest ? 100 * row.total / highest : 0}%` }}>
-              {money(row.total)} {tr('egp')}{row.missing.length ? ' *' : ''}
+              {weeklyAmount(row.total)} {tr('egp')}{row.missing.length ? ' *' : ''}
             </span></span>
           </li>)}
         </ul>
@@ -58,7 +58,7 @@ export default function WeekResults({ analysis, meta, lang }) {
           <thead><tr><th>{tr('shop')}</th><th>{tr('total')}</th><th>{tr('checkout')}</th>
             <th>{tr('range')}</th><th>{tr('fresh_share')}</th><th>{tr('oldest')}</th><th>{tr('missing')}</th></tr></thead>
           <tbody>{totals.map((row) => <tr key={row.shop} className={isBest(row) ? styles.bestRow : undefined}>
-            <th>{shopName(row.shop)}</th><td className="num">{money(row.total)}</td>
+            <th>{shopName(row.shop)}</th><td className="num">{weeklyAmount(row.total)}</td>
             <td className="num">{analysis.checkout[row.shop] == null ? '—' : money(analysis.checkout[row.shop])}</td>
             <td className="num">{money(row.low)}–{money(row.high)}</td>
             <td className="num">{Math.round(row.freshShare * 100)}%</td><td className="num">{dateText(row.oldest, lang)}</td>
@@ -73,8 +73,9 @@ export default function WeekResults({ analysis, meta, lang }) {
         <h3>🥖 {tr('outside_title')}</h3>
         {outside.map((item) => <p key={item.staple}>
           <strong>{stapleName(item.staple)}</strong>: {Number(item.qty.toFixed(1))} {tr(item.unit)}{' '}
-          <span className="muted small">{item.known.map((price) =>
-            `${shopName(price.shop)} ${fixed(price.unitPrice)} ${tr('egp')}`).join(' · ')}</span>
+          <span className="muted small">{item.cost == null
+            ? `* ${tr('budget_no_price')}`
+            : `≈ ${weeklyAmount(item.cost)} ${tr('egp')}`}</span>
         </p>)}
         <p className="muted small">{tr('outside_note')}</p>
       </div>}

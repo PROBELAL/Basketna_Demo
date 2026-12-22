@@ -97,7 +97,20 @@ const texts = {
   budget_hint: ['Finds the week that comes closest to every nutrition target without going over budget.', 'بيدور على الأسبوع اللي بيقرب أكتر من كل أهداف التغذية من غير ما يعدي الميزانية.'],
   budget_invalid: ['Enter the budget as a number (EGP 1 to 1,000,000).', 'اكتب الميزانية بالأرقام (من 1 لمليون جنيه).'],
   budget_too_low: ['That budget is below the cheapest possible week: you need at least EGP {minimum} for the household.', 'الميزانية أقل من أرخص أسبوع ممكن: محتاج على الأقل {minimum} ج.م للأسرة.'],
-  budget_result: ['Best week within EGP {budget}: EGP {total} at {shop}, leaving EGP {left}.', 'أحسن أسبوع في حدود {budget} ج.م: {total} ج.م من {shop}، وفاضل معاك {left} ج.م.'],
+  people_invalid: ['Household size must be a whole number from 1 to 20', 'عدد أفراد الأسرة لازم يكون عدد صحيح من 1 إلى 20'],
+  budget_result_head: ['Weekly budget: {budget}', 'ميزانية الأسبوع: {budget}'],
+  budget_compared: ['Compared shop subtotal: {cost}', 'إجمالي الأصناف اللي اتقارنت أسعارها: {cost}'],
+  budget_outside: ['Items bought elsewhere (known costs): {cost}', 'الأصناف اللي بتتشرى من برّه المقارنة (الأسعار المعروفة): {cost}'],
+  budget_complete: ['Complete estimated food cost: {cost}', 'التكلفة التقديرية الكاملة للأكل: {cost}'],
+  budget_incomplete: ['* The food cost is incomplete because some prices are unavailable.', '* تكلفة الأكل غير كاملة لأن بعض الأسعار مش متاحة.'],
+  budget_left: ['Left from the budget: {cost}', 'المتبقي من الميزانية: {cost}'],
+  budget_over: ['Over budget by {cost}', 'التكلفة زادت عن الميزانية بـ {cost}'],
+  budget_unpriced: ['{item} * (no price)', '{item} * (السعر غير متاح)'],
+  budget_no_price: ['(no price)', '(السعر غير متاح)'],
+  saved_budget: ['Budget: {cost}', 'الميزانية: {cost}'],
+  saved_estimate: ['Saved estimate: {cost}', 'التكلفة التقديرية وقت الحفظ: {cost}'],
+  today_estimate: ["At today's prices: {cost}", 'التكلفة بأسعار النهارده: {cost}'],
+  saved_week_info: ['{budget}{saved} · {today}', '{budget}{saved} · {today}'],
   coverage_title: ['How close the plan gets to each nutrition target:', 'الخطة بتحقق أهداف التغذية بنسبة:'],
   all: ['All', 'الكل'],
   sort_label: ['Sort by', 'رتب حسب'],
@@ -145,7 +158,7 @@ const texts = {
   stale_warning: ['{n} prices are older than their freshness limit and may have changed.', '{n} من الأسعار أقدم من المدة المسموحة وممكن تكون اتغيرت.'],
   cost_note: ['Costs are for the quantities used this week, not whole packs.', 'التكلفة محسوبة على الكميات اللي هتستخدمها في الأسبوع، مش على العبوات الكاملة.'],
   outside_title: ['Bought outside the comparison', 'بيتشترى من برة المقارنة'],
-  outside_note: ['Baladi bread is bought at the bakery, so it is not in the shop totals. The prices next to it are for reference.', 'العيش البلدي بيتشترى من الفرن، فمش داخل في إجمالي المحلات. الأسعار اللي جنبه للمعلومة.'],
+  outside_note: ['Known costs for these items are added to the complete food cost. Items without a price make the estimate incomplete.', 'الأسعار المعروفة للأصناف دي بتضاف لتكلفة الأكل الكاملة. لو في صنف سعره مش متاح، يبقى التقدير غير كامل.'],
   nutrition: ['Nutrition (daily average per adult)', 'التغذية (متوسط اليوم للفرد البالغ)'],
   target: ['Target', 'الهدف'],
   value: ['Plan', 'الخطة'],
@@ -381,6 +394,8 @@ const apiMessageKeys = {
   'Invalid meal ID': 'api_meal_id_invalid',
   'Meal not found': 'api_meal_missing',
   'Budget must be a number greater than zero': 'api_budget_invalid',
+  'Budget must be a number from 1 to 1,000,000': 'budget_invalid',
+  'Household size must be a whole number from 1 to 20': 'people_invalid',
   'Invalid allergen or excludeMealIds': 'api_plan_options_invalid',
   'Invalid allergen input': 'api_plan_allergens_invalid',
   'Unknown allergen. Allowed allergens: Eggs, Fish, Gluten, Milk, Sesame': 'api_plan_allergen_unknown',
@@ -422,6 +437,16 @@ export function messageText(message, lang) {
 export const nameOf = (thing, lang) => (lang === 'ar' ? thing?.nameAr : thing?.nameEn) || '';
 export const money = (n) => Math.round(n).toLocaleString('en-US');
 export const fixed = (n) => String(Number(Number(n).toFixed(2)));
+export const weeklyAmount = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
+
+export function savedWeekInfo({ budget, savedTotal, total }, lang) {
+  const amount = (value) => value == null ? '—' : `${weeklyAmount(value)} ${text('egp', lang)}`;
+  return text('saved_week_info', lang, {
+    budget: budget != null && budget !== '' ? `${text('saved_budget', lang, { cost: amount(budget) })} · ` : '',
+    saved: text('saved_estimate', lang, { cost: amount(savedTotal) }),
+    today: text('today_estimate', lang, { cost: amount(total) }),
+  });
+}
 
 const months = {
   en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],

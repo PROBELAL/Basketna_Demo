@@ -187,8 +187,15 @@ app.locals.today = '2026-11-01';
 test('F-04 rejects invalid weekly request data', async () => {
   assert.equal((await request(app).post('/api/week/analyze').send({ plan: [] })).status, 400);
   assert.equal((await request(app).post('/api/week/analyze').send({ plan: {}, people: 21 })).status, 400);
-  assert.equal((await request(app).post('/api/week/cheapest').send({ diet: '__proto__' })).status, 400);
-  assert.equal((await request(app).post('/api/week/budget').send({ budget: '500' })).status, 400);
+  assert.equal((await request(app).post('/api/week/cheapest').send({ people: 1, diet: '__proto__' })).status, 400);
+  assert.equal((await request(app).post('/api/week/budget').send({ people: 1, budget: '500' })).body.notice, 'budget_invalid');
+  for (const path of ['/api/week/cheapest', '/api/week/budget']) {
+    for (const people of [undefined, '', 0, -1, 1.5, 21, 'abc']) {
+      const { body } = await request(app).post(path).send({ people, budget: '500' }).expect(400);
+      assert.equal(body.notice, 'people_invalid');
+      assert.equal(body.message, 'Household size must be a whole number from 1 to 20');
+    }
+  }
 });
 
 test('F-04 manual meal selection is retained in the Saturday slot', { skip: skipDb }, async () => {

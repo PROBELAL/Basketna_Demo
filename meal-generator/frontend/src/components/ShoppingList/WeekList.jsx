@@ -12,7 +12,8 @@ export default function WeekList({ lang, week, openPlanner, userId }) {
   const [error, setError] = useState('');
   const [ticks, setTicks] = useState(() => readWeekTicks(window.localStorage, userId));
   const tr = (key, vars) => text(key, lang, vars);
-  const hasWeek = Object.keys(week.plan || {}).length === 21;
+  const { plan, people } = week;
+  const hasWeek = Object.keys(plan || {}).length === 21;
 
   useEffect(() => {
     if (!hasWeek) { setList(null); return undefined; }
@@ -26,7 +27,7 @@ export default function WeekList({ lang, week, openPlanner, userId }) {
           apiFetch('/api/shopping-lists/week', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ...week, shop }),
+            body: JSON.stringify({ plan, people, shop }),
           }),
         ]);
         const metaData = await metaResponse.json();
@@ -44,7 +45,7 @@ export default function WeekList({ lang, week, openPlanner, userId }) {
     }
     loadList();
     return () => { outdated = true; };
-  }, [week, shop]);
+  }, [hasWeek, plan, people, shop]);
 
   if (!hasWeek) {
     return (
@@ -66,7 +67,7 @@ export default function WeekList({ lang, week, openPlanner, userId }) {
     size: Number(line.packSize.toFixed(3)),
     unit: unit(line.staple),
   });
-  const weekKey = JSON.stringify([week, list.shop]);
+  const weekKey = JSON.stringify([{ plan, people: people ?? '' }, list.shop]);
   const isTicked = (staple) => ticks.week === weekKey && ticks.items.includes(staple);
 
   function tick(staple) {
