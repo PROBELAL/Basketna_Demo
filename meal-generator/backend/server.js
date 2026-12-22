@@ -521,19 +521,55 @@ app.get('/api/prices/:staple', async (req, res) => {
 // ---------------------------------------------------------------
 app.post('/api/generate-plan', optionalAuth, async (req, res) => {
   try {
-    const { budget, allergen = '', excludeMealIds = [] } = req.body;
+    const body = req.body;
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return res.status(400).json({ message: 'Invalid plan request' });
+    }
+
+    const { budget, allergen = '', allergens, diet = 'balanced', excludeMealIds = [] } = body;
     if (!isPositive(budget)) {
       return res.status(400).json({ message: 'Budget must be a number greater than zero' });
     }
-    if (typeof allergen !== 'string' || !Array.isArray(excludeMealIds)) {
-      return res.status(400).json({ message: 'Invalid allergen or excludeMealIds' });
+    if (typeof allergen !== 'string' ||
+        (allergens !== undefined && (!Array.isArray(allergens) || !allergens.every((value) => typeof value === 'string')))) {
+      return res.status(400).json({ message: 'Invalid allergen input' });
+    }
+    if (!Array.isArray(excludeMealIds) ||
+        !excludeMealIds.every((id) => typeof id === 'string' && /^[a-f0-9]{24}$/i.test(id))) {
+      return res.status(400).json({ message: 'Invalid excludeMealIds' });
+    }
+    if (typeof diet !== 'string' || !Object.hasOwn(DIETS, diet)) {
+      return res.status(400).json({ message: 'Invalid diet' });
     }
 
-    // Hard allergen filter (case-insensitive)
-    const wanted = allergen.trim().toLowerCase();
-    const safeMeals = (await Meal.find(visibleMeals(req.user))).filter(
-      (m) => !wanted || !m.allergens.some((a) => a.toLowerCase() === wanted)
-    );
+    const allowedAllergens = ['eggs', 'fish', 'gluten', 'milk', 'sesame'];
+    const requestedAllergens = [
+      ...(allergens || []),
+      ...(allergen.trim() ? allergen.split(',') : []),
+    ];
+    if (requestedAllergens.some((value) => !value.trim())) {
+      return res.status(400).json({ message: 'Invalid allergen input' });
+    }
+    const normalizedAllergens = requestedAllergens.map((value) => value.trim().toLowerCase());
+    const unknownAllergens = normalizedAllergens.filter((value) => !allowedAllergens.includes(value));
+    if (unknownAllergens.length > 0) {
+      return res.status(400).json({
+        message: 'Unknown allergen. Allowed allergens: Eggs, Fish, Gluten, Milk, Sesame',
+      });
+    }
+    const selectedAllergens = new Set(normalizedAllergens);
+    const dietData = diet === 'balanced' ? null : await loadData();
+
+    const safeMeals = (await Meal.find(visibleMeals(req.user))).filter((meal) => {
+      const mealAllergens = Array.isArray(meal.allergens) ? meal.allergens : [];
+      if (mealAllergens.some((value) => typeof value === 'string' &&
+          selectedAllergens.has(value.trim().toLowerCase()))) return false;
+      if (diet === 'balanced') return true;
+
+      // Only catalog meals with calculated diet compatibility can be verified.
+      // User-created meals and dishes without reliable ingredient data are balanced-only.
+      return typeof meal.key === 'string' && Boolean(dietData.meals[meal.key]?.diets.includes(diet));
+    });
 
     // Build every breakfast + lunch + dinner combination within budget
     const byType = (t) => safeMeals.filter((m) => m.type === t);
@@ -548,17 +584,21 @@ app.post('/api/generate-plan', optionalAuth, async (req, res) => {
     }
 
     if (combos.length === 0) {
-      return res.status(404).json({ message: 'Budget is too low: no safe 3-meal plan fits this budget' });
+      return res.status(404).json({
+        message: 'No suitable meals match the selected allergens and diet within this budget',
+      });
     }
 
     // Regenerate: drop combos that reuse any of the current meals
     if (excludeMealIds.length > 0) {
-      const excluded = excludeMealIds.map(String);
+      const excluded = new Set(excludeMealIds);
       combos = combos.filter(
-        (c) => ![c.b, c.l, c.d].some((m) => excluded.includes(String(m._id)))
+        (c) => ![c.b, c.l, c.d].some((m) => excluded.has(String(m._id)))
       );
       if (combos.length === 0) {
-        return res.status(404).json({ message: 'No different plan is available for this budget and allergen' });
+        return res.status(404).json({
+          message: 'No different plan is available for this budget, allergens and diet',
+        });
       }
     }
 

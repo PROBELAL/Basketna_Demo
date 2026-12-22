@@ -3,7 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
 const app = require('../server');
-const { skipDb, useTestDb } = require('./helpers');
+const { skipDb, useTestDb, signIn } = require('./helpers');
 
 useTestDb();
 
@@ -45,6 +45,138 @@ test('FR-02 regenerate avoids the current meals', { skip: skipDb }, async () => 
   const res = await request(app).post('/api/generate-plan').send({ budget: 500, excludeMealIds: ids });
   assert.equal(res.status, 200);
   for (const meal of Object.values(res.body.meals)) assert.ok(!ids.includes(meal._id));
+});
+
+test('FR-02 accepts multiple allergens in an array and excludes every selected allergen', { skip: skipDb }, async () => {
+  for (let i = 0; i < 10; i++) {
+    const res = await request(app).post('/api/generate-plan')
+      .send({ budget: 500, allergens: ['Milk', 'Gluten'] });
+    assert.equal(res.status, 200);
+    for (const meal of Object.values(res.body.meals)) {
+      const values = meal.allergens.map((value) => value.trim().toLowerCase());
+      assert.ok(!values.includes('milk'));
+      assert.ok(!values.includes('gluten'));
+    }
+  }
+});
+
+test('FR-02 accepts comma-separated legacy allergens', { skip: skipDb }, async () => {
+  for (let i = 0; i < 10; i++) {
+    const res = await request(app).post('/api/generate-plan')
+      .send({ budget: 500, allergen: 'Milk, Gluten' });
+    assert.equal(res.status, 200);
+    for (const meal of Object.values(res.body.meals)) {
+      const values = meal.allergens.map((value) => value.trim().toLowerCase());
+      assert.ok(!values.includes('milk'));
+      assert.ok(!values.includes('gluten'));
+    }
+  }
+});
+
+test('FR-02 normalizes whitespace, case and duplicates across both allergen fields', { skip: skipDb }, async () => {
+  for (let i = 0; i < 10; i++) {
+    const res = await request(app).post('/api/generate-plan').send({
+      budget: 500,
+      allergens: [' Milk ', 'GLUTEN', 'milk'],
+      allergen: 'Milk, Eggs, gluten',
+    });
+    assert.equal(res.status, 200);
+    for (const meal of Object.values(res.body.meals)) {
+      const values = meal.allergens.map((value) => value.trim().toLowerCase());
+      for (const selected of ['milk', 'gluten', 'eggs']) assert.ok(!values.includes(selected));
+    }
+  }
+});
+
+test('FR-02 rejects malformed and unknown allergen input', { skip: skipDb }, async () => {
+  const malformed = await request(app).post('/api/generate-plan')
+    .send({ budget: 500, allergens: 'Milk' });
+  assert.equal(malformed.status, 400);
+  const unknown = await request(app).post('/api/generate-plan')
+    .send({ budget: 500, allergens: ['Peanuts'] });
+  assert.equal(unknown.status, 400);
+  assert.match(unknown.body.message, /Eggs, Fish, Gluten, Milk, Sesame/);
+  const malformedLegacy = await request(app).post('/api/generate-plan')
+    .send({ budget: 500, allergen: 'Milk,,Gluten' });
+  assert.equal(malformedLegacy.status, 400);
+});
+
+test('FR-02 rejects invalid excludeMealIds', { skip: skipDb }, async () => {
+  const notArray = await request(app).post('/api/generate-plan')
+    .send({ budget: 500, excludeMealIds: 'not-an-array' });
+  assert.equal(notArray.status, 400);
+  const invalidId = await request(app).post('/api/generate-plan')
+    .send({ budget: 500, excludeMealIds: ['not-an-object-id'] });
+  assert.equal(invalidId.status, 400);
+});
+
+test('FR-02 excludes Milk and Gluten meals independently', { skip: skipDb }, async () => {
+  for (const allergen of ['Milk', 'Gluten']) {
+    for (let i = 0; i < 10; i++) {
+      const res = await request(app).post('/api/generate-plan')
+        .send({ budget: 500, allergens: [allergen] });
+      assert.equal(res.status, 200);
+      for (const meal of Object.values(res.body.meals)) {
+        assert.ok(!meal.allergens.some((value) => value.trim().toLowerCase() === allergen.toLowerCase()));
+      }
+    }
+  }
+});
+
+test('FR-02 accepts Balanced and Keto diets using the DIETS configuration', { skip: skipDb }, async () => {
+  await seed();
+  const balanced = await request(app).post('/api/generate-plan')
+    .send({ budget: 100000, diet: 'balanced' });
+  assert.equal(balanced.status, 200);
+
+  const { body: meta } = await request(app).get('/api/meta');
+  for (let i = 0; i < 10; i++) {
+    const keto = await request(app).post('/api/generate-plan')
+      .send({ budget: 100000, diet: 'keto' });
+    assert.equal(keto.status, 200);
+    for (const meal of Object.values(keto.body.meals)) {
+      assert.ok(meta.meals[meal.key]?.diets.includes('keto'));
+    }
+  }
+});
+
+test('FR-02 rejects unknown and prototype-related diets', { skip: skipDb }, async () => {
+  for (const diet of ['unknown-diet', '__proto__']) {
+    const res = await request(app).post('/api/generate-plan').send({ budget: 500, diet });
+    assert.equal(res.status, 400);
+    assert.equal(res.body.message, 'Invalid diet');
+  }
+});
+
+test('FR-02 returns 404 when no suitable meals remain for the selected diet', { skip: skipDb }, async () => {
+  const res = await request(app).post('/api/generate-plan')
+    .send({ budget: 1, diet: 'keto' });
+  assert.equal(res.status, 404);
+});
+
+test('FR-02 own meals are accepted only for Balanced when diet compatibility is unknown', { skip: skipDb }, async () => {
+  await seed();
+  const agent = await signIn();
+  const { Meal } = require('../schemas');
+  const sharedIds = (await Meal.find({ key: { $type: 'string', $ne: '' } }).select('_id').lean())
+    .map((meal) => String(meal._id));
+  const ownMeals = await Meal.insertMany([
+    { userId: agent.testUser._id, name: 'My breakfast', type: 'breakfast', price: 10, calories: 200, allergens: [] },
+    { userId: agent.testUser._id, name: 'My lunch', type: 'lunch', price: 10, calories: 200, allergens: [] },
+    { userId: agent.testUser._id, name: 'My dinner', type: 'dinner', price: 10, calories: 200, allergens: [] },
+  ]);
+
+  const keto = await agent.post('/api/generate-plan')
+    .send({ budget: 500, diet: 'keto', excludeMealIds: sharedIds });
+  assert.equal(keto.status, 404);
+
+  const balanced = await agent.post('/api/generate-plan')
+    .send({ budget: 500, diet: 'balanced', excludeMealIds: sharedIds });
+  assert.equal(balanced.status, 200);
+  assert.deepEqual(
+    Object.values(balanced.body.meals).map((meal) => String(meal._id)).sort(),
+    ownMeals.map((meal) => String(meal._id)).sort(),
+  );
 });
 
 const { Price } = require('../schemas');

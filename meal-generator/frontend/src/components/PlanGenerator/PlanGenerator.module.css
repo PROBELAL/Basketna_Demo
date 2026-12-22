@@ -21,3 +21,21 @@
 .rings { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.75rem; margin-bottom: 0.75rem; text-align: center; }
 .rings > div { display: flex; flex-direction: column; align-items: center; }
 .rings svg { width: 88px; height: 88px; }
+
+.allergenField { display: grid; gap: 0.5rem; min-width: min(100%, 16rem); }
+.allergenLabel { font-weight: 600; }
+.allergenChoices { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.allergenChoice {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.4rem 0.75rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.allergenSelected {
+  border-color: var(--mint);
+  background: var(--mint-soft);
+  font-weight: 700;
+}
+.allergenChoice:focus-visible { outline: 2px solid var(--nile); outline-offset: 2px; }
