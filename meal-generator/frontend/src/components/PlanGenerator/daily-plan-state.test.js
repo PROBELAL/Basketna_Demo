@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dailyPlanHasAllergen } from './daily-plan-state.js';
+import { dailyPlanHasAllergen, sanitizeDailyPlan } from './daily-plan-state.js';
 
 test('changing daily allergens detects an unsafe generated plan', () => {
   const plan = {
@@ -13,6 +13,7 @@ test('changing daily allergens detects an unsafe generated plan', () => {
 
   assert.equal(dailyPlanHasAllergen(plan, ['Gluten']), false);
   assert.equal(dailyPlanHasAllergen(plan, ['fish']), true);
+  assert.equal(sanitizeDailyPlan(plan, ['Fish']), null);
 });
 
 test('a daily plan without conflicting allergens remains available', () => {
@@ -26,4 +27,5 @@ test('a daily plan without conflicting allergens remains available', () => {
 
   assert.equal(dailyPlanHasAllergen(plan, ['Eggs', 'Milk']), false);
   assert.equal(dailyPlanHasAllergen(null, ['Eggs']), false);
+  assert.equal(sanitizeDailyPlan(plan, ['Eggs', 'Milk']), plan);
 });
