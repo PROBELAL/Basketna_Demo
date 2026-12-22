@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { dayNames, mealEmoji, messageText, money, nameOf, savedWeekInfo, text, weeklyAmount } from '../../text.js';
 import WeekResults from './WeekResults.jsx';
 import AllergenPicker, { hasAllergen } from './AllergenPicker.jsx';
-import { currentWeekEstimate, replaceWeekPlan, sanitizeWeekPlan } from './week-plan-state.js';
+import { currentWeekEstimate, replaceWeekPlan, updateWeekAllergens } from './week-plan-state.js';
 import styles from './PlanGenerator.module.css';
 
 const slots = ['breakfast', 'lunch', 'dinner'];
@@ -159,7 +159,7 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition, user }) {
       <p className="muted small">{tr(`diet_${diet}`)}</p>
       <div className="card"><AllergenPicker value={allergens} onChange={(next) => {
         setSuggestion(null);
-        setWeek((current) => ({ ...current, allergens: next, savedTotal: undefined, savedShop: undefined, todayTotal: undefined }));
+        setWeek((current) => updateWeekAllergens(current, next, meta.meals, ownMeals, diet));
       }} lang={lang} /></div>
       <div className="card">
         <form className="form-row" noValidate onSubmit={(event) => { event.preventDefault(); suggest('cheapest'); }}>
