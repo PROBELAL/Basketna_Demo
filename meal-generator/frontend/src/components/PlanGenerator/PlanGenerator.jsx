@@ -39,9 +39,15 @@ export default function PlanGenerator({ plan, setPlan, lang, week, setWeek, nutr
   }
 
   function toggleAllergen(value) {
-    setWeek((current) => ({ ...current, allergens: (current.allergens || []).includes(value)
-      ? current.allergens.filter((item) => item !== value)
-      : [...(current.allergens || []), value] }));
+    setWeek((current) => ({
+      ...current,
+      allergens: (current.allergens || []).includes(value)
+        ? current.allergens.filter((item) => item !== value)
+        : [...(current.allergens || []), value],
+      savedTotal: undefined,
+      savedShop: undefined,
+      todayTotal: undefined,
+    }));
   }
 
   function handleSubmit(event) {
