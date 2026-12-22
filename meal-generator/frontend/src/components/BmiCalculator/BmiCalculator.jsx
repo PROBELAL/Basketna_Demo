@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { messageText, text } from '../../text.js';
 import styles from './BmiCalculator.module.css';
 
-export default function BmiCalculator({ lang, nutrition }) {
+export default function BmiCalculator({ lang, nutrition, user, openLogin }) {
   const profile = nutrition?.profile;
   const [result, setResult] = useState(null);
   const [history, setHistory] = useState([]);
@@ -23,7 +23,10 @@ export default function BmiCalculator({ lang, nutrition }) {
     }
   }
 
-  useEffect(() => { loadHistory(); }, [lang]);
+  useEffect(() => {
+    if (user) loadHistory();
+    else setHistory([]);
+  }, [lang, user]);
   useEffect(() => { setResult(null); setError(''); }, [profile]);
 
   async function calculate(e) {
@@ -53,7 +56,10 @@ export default function BmiCalculator({ lang, nutrition }) {
       });
       const data = await response.json();
       if (!response.ok) setError(messageText(data.message, lang));
-      else { setResult(data); setHistory((current) => [data, ...current].slice(0, 10)); }
+      else {
+        setResult(data);
+        if (data.saved !== false) setHistory((current) => [data, ...current].slice(0, 10));
+      }
     } catch {
       setError(tr('no_server'));
     } finally {
@@ -80,7 +86,9 @@ export default function BmiCalculator({ lang, nutrition }) {
       </>}
       <div className="card">
         <h3>{tr('recent_calculations')}</h3>
-        {history.length === 0 ? <p className="muted">{tr('no_calculations')}</p> :
+        {!user ? <div><p className="muted">{tr('guest_bmi_history')}</p>
+          <button type="button" className="link" onClick={openLogin}>{tr('login')}</button></div>
+          : history.length === 0 ? <p className="muted">{tr('no_calculations')}</p> :
           <div className="table-wrap"><table>
             <thead><tr><th>{tr('date')}</th><th>{tr('weight_kg')}</th><th>{tr('height_cm')}</th><th>{tr('age')}</th><th>{tr('bmi')}</th><th>{tr('category')}</th><th>{tr('daily_calories')}</th></tr></thead>
             <tbody>{history.map((h) => <tr key={h._id}>
