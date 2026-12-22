@@ -4,7 +4,7 @@ import { dateText, messageText, nameOf, savedWeekInfo, text } from '../../text.j
 import styles from './SavedPlans.module.css';
 
 // Saved weeks
-export default function WeeklyPlans({ lang, week, openWeek }) {
+export default function WeeklyPlans({ lang, week, diet, openWeek }) {
   const [plans, setPlans] = useState([]);
   const [meta, setMeta] = useState(null);
   const [title, setTitle] = useState('');
@@ -77,7 +77,7 @@ export default function WeeklyPlans({ lang, week, openWeek }) {
         <span className="muted">{tr('n_saved', { n: plans.length })}</span>
       </div>
 
-      <form className="card form-row" onSubmit={(e) => { e.preventDefault(); send('POST', '', { plan: week.plan, people: week.people, budget, title, allergens: week.allergens || [] }); }}>
+      <form className="card form-row" onSubmit={(e) => { e.preventDefault(); send('POST', '', { plan: week.plan, people: week.people, budget, title, allergens: week.allergens || [], diet }); }}>
         <label>{tr('plan_title')}
           <input maxLength="120" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={tr('optional')} />
         </label>

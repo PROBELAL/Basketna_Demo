@@ -1220,7 +1220,7 @@ app.delete('/api/admin/products/:key', adminOnly, async (req, res) => {
 // ----- Weekly plans: meal keys are resolved at today's prices. -----
 function savedWeekView(doc, data, own = {}) {
   const wanted = readAllergens({ allergens: doc.allergens || [] }) || [];
-  const plan = readPlan(doc.plan, data.meals, null, { own, wanted });
+  const plan = readPlan(doc.plan, data.meals, doc.diet || 'balanced', { own, wanted });
   const week = analyzeWeek(data, plan, doc.people, data.targets, own);
   const cheapest = Object.keys(plan).length ? week.totals.find((x) => x.missing.length === 0) : null;
   return {
@@ -1264,7 +1264,7 @@ app.post('/api/weekly-plans', requireAuth, async (req, res) => {
       return res.status(400).json({ message: 'Title must be at most 120 characters' });
     }
     const [data, own] = await Promise.all([loadData(), loadOwnMeals(req.user)]);
-    const plan = readPlan(req.body.plan, data.meals, null, { own, wanted });
+    const plan = readPlan(req.body.plan, data.meals, req.body.diet || 'balanced', { own, wanted });
     if (Object.keys(plan).length !== Object.keys(req.body.plan).length) {
       return res.status(400).json({ message: 'Each slot must contain an existing meal of the matching type' });
     }
@@ -1273,7 +1273,7 @@ app.post('/api/weekly-plans', requireAuth, async (req, res) => {
     const week = analyzeWeek(data, plan, count, data.targets, own);
     const cheapest = week.totals.find((row) => row.missing.length === 0);
     const doc = await WeeklyPlan.create({
-      userId: req.user._id, title: title.trim() || data.date, people: count, plan, budget, allergens: wanted,
+      userId: req.user._id, title: title.trim() || data.date, people: count, plan, budget, allergens: wanted, diet: req.body.diet || 'balanced',
       savedTotal: cheapest?.total, savedShop: cheapest?.shop,
     });
     res.status(201).json(doc);
@@ -1478,7 +1478,7 @@ app.post('/api/shopping-lists/week', optionalAuth, async (req, res) => {
     const wanted = readAllergens(req.body);
     if (wanted === null) return res.status(400).json(ALLERGEN_ERROR);
     const [data, own] = await Promise.all([loadData(), loadOwnMeals(req.user)]);
-    const plan = readPlan(req.body.plan, data.meals, null, { own, wanted });
+    const plan = readPlan(req.body.plan, data.meals, req.body.diet || 'balanced', { own, wanted });
     if (Object.keys(plan).length !== expectedSlots.length) {
       return res.status(400).json({ message: 'The weekly plan contains an unknown meal or a meal in the wrong slot' });
     }
