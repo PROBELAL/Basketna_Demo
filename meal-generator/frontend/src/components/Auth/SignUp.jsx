@@ -70,7 +70,7 @@ export default function SignUp({ lang, onLogin }) {
             value={form.confirmPassword} onChange={update('confirmPassword')} required />
         </label>
         <div className="actions">
-          <button type="button" className="link" aria-pressed={showPassword}
+          <button type="button" className="link small" aria-pressed={showPassword}
             onClick={() => setShowPassword((shown) => !shown)}>{tr(showPassword ? 'hide_password' : 'show_password')}</button>
         </div>
         <div className="actions">
