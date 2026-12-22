@@ -48,9 +48,6 @@ export default function Dashboard() {
 function AccountDashboard({ user, setUser, currentPlan, setCurrentPlan, week, setWeek, sessionLoading, sessionError }) {
   const [activeTab, setActiveTab] = useState(tabs[0]);
   const [lang, setLang] = useState(localStorage.getItem('lang') === 'ar' ? 'ar' : 'en');
-  // The generated plan is shared so Saved Plans can save it
-  const [currentPlan, setCurrentPlan] = useState(null);
-  const [week, setWeek] = useState({ plan: {}, budget: '' });
   const [plannerView, setPlannerView] = useState(null);
   const [nutrition, setNutrition] = useState(() => readNutrition(window.localStorage, user?._id));
   const [loggingOut, setLoggingOut] = useState(false);
