@@ -21,7 +21,7 @@ export default function Dashboard() {
   const [user, setUser] = useState(null);
   const userRef = useRef(null);
   const [currentPlan, setCurrentPlan] = useState(null);
-  const [week, setWeek] = useState({ plan: {}, budget: '' });
+  const [week, setWeek] = useState({ plan: {}, budget: '', allergens: [] });
   const [sessionLoading, setSessionLoading] = useState(true);
   const [sessionError, setSessionError] = useState(false);
 
@@ -31,7 +31,7 @@ export default function Dashboard() {
     const nextId = nextUser?._id || null;
     if (previousId && previousId !== nextId) {
       setCurrentPlan(null);
-      setWeek({ plan: {}, budget: '' });
+      setWeek({ plan: {}, budget: '', allergens: [] });
     }
     userRef.current = nextUser;
     setUser(nextUser);
@@ -160,7 +160,7 @@ function AccountDashboard({ user, setUser, currentPlan, setCurrentPlan, week, se
           startPlanning={() => setActiveTab('Plan Generator')} />}
         {activeTab === 'Plan Generator' && (
           <PlanGenerator plan={currentPlan} setPlan={setCurrentPlan} lang={lang} week={week} setWeek={setWeek}
-            nutrition={nutrition} initialView={plannerView} />
+            nutrition={nutrition} user={user} initialView={plannerView} />
         )}
         {activeTab === 'Meals Catalog' && <MealsCatalog lang={lang} user={user} openLogin={() => setActiveTab('Login')} />}
         {user && activeTab === 'Saved Plans' && <SavedPlans currentPlan={currentPlan} lang={lang} week={week} openWeek={openWeek} />}

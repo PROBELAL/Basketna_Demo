@@ -7,10 +7,10 @@ import styles from './PlanGenerator.module.css';
 
 const emoji = { breakfast: '🍳', lunch: '🍲', dinner: '🍽️' };
 
-export default function PlanGenerator({ plan, setPlan, lang, week, setWeek, nutrition, initialView }) {
+export default function PlanGenerator({ plan, setPlan, lang, week, setWeek, nutrition, user, initialView }) {
   const [view, setView] = useState(initialView ?? (Object.keys(week.plan).length > 0 ? 'week' : 'day'));
   const [budget, setBudget] = useState('');
-  const [allergens, setAllergens] = useState([]);
+  const allergens = week.allergens || [];
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const tr = (key, vars) => text(key, lang, vars);
@@ -39,9 +39,9 @@ export default function PlanGenerator({ plan, setPlan, lang, week, setWeek, nutr
   }
 
   function toggleAllergen(value) {
-    setAllergens((current) => current.includes(value)
-      ? current.filter((item) => item !== value)
-      : [...current, value]);
+    setWeek((current) => ({ ...current, allergens: (current.allergens || []).includes(value)
+      ? current.allergens.filter((item) => item !== value)
+      : [...(current.allergens || []), value] }));
   }
 
   function handleSubmit(event) {
@@ -64,7 +64,7 @@ export default function PlanGenerator({ plan, setPlan, lang, week, setWeek, nutr
         ))}
       </div>
 
-      {view === 'week' && <WeekPlanner lang={lang} week={week} setWeek={setWeek} nutrition={nutrition} />}
+      {view === 'week' && <WeekPlanner lang={lang} week={week} setWeek={setWeek} nutrition={nutrition} user={user} />}
 
       {view === 'day' && <>
         <h2 className={styles.title}>{tr('plan_my_day')}</h2>
@@ -110,6 +110,7 @@ export default function PlanGenerator({ plan, setPlan, lang, week, setWeek, nutr
                 <div className="body">
                   <span><span className={`chip ${type}`}>{tr(type)}</span></span>
                   <h3>{mealName(meal)}</h3>
+                  {meal.mine === true && <span className="badge">⭐ {tr('my_dish')}</span>}
                   <div className="cost">{fixed(meal.price)} <small>{tr('egp')}</small></div>
                   <div className="facts"><span>🔥 {meal.calories} {tr('kcal_short')}</span></div>
                   {meal.allergens.length > 0 && <p className="fits">
