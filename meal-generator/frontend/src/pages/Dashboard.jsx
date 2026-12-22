@@ -1,6 +1,7 @@
 import { apiFetch } from '../api.js';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import MealsCatalog from '../components/MealsCatalog/MealsCatalog.jsx';
+import About from './About.jsx';
 import PlanGenerator from '../components/PlanGenerator/PlanGenerator.jsx';
 import SavedPlans from '../components/SavedPlans/SavedPlans.jsx';
 import BmiCalculator from '../components/BmiCalculator/BmiCalculator.jsx';
@@ -12,14 +13,29 @@ import Login from '../components/SavedPlans/Login.jsx';
 import SignUp from '../components/Auth/SignUp.jsx';
 import Admin from '../components/SavedPlans/Admin.jsx';
 
-const tabs = ['Plan Generator', 'Meals Catalog', 'Saved Plans', 'BMI & Calories', 'Shopping List'];
+const tabs = ['About', 'Plan Generator', 'Meals Catalog', 'Saved Plans', 'BMI & Calories', 'Shopping List'];
 
 
 // Restore the existing cookie session before mounting account-specific screens.
 export default function Dashboard() {
   const [user, setUser] = useState(null);
+  const userRef = useRef(null);
+  const [currentPlan, setCurrentPlan] = useState(null);
+  const [week, setWeek] = useState({ plan: {}, budget: '' });
   const [sessionLoading, setSessionLoading] = useState(true);
   const [sessionError, setSessionError] = useState(false);
+
+  // Keep guest work when signing in, but discard it when leaving or changing an account.
+  function changeUser(nextUser) {
+    const previousId = userRef.current?._id || null;
+    const nextId = nextUser?._id || null;
+    if (previousId && previousId !== nextId) {
+      setCurrentPlan(null);
+      setWeek({ plan: {}, budget: '' });
+    }
+    userRef.current = nextUser;
+    setUser(nextUser);
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -28,7 +44,7 @@ export default function Dashboard() {
         const response = await apiFetch('/api/auth/me', { signal: controller.signal });
         const data = await response.json();
         if (!response.ok) throw new Error('Session unavailable');
-        if (!controller.signal.aborted) setUser(data.user || null);
+        if (!controller.signal.aborted) changeUser(data.user || null);
       } catch {
         if (!controller.signal.aborted) setSessionError(true);
       } finally {
@@ -40,16 +56,14 @@ export default function Dashboard() {
   }, []);
 
   // Changing account (including logout) remounts and clears all private UI state.
-  return <AccountDashboard key={user?._id || 'guest'} user={user} setUser={setUser}
+  return <AccountDashboard key={user?._id || 'guest'} user={user} setUser={changeUser}
+    currentPlan={currentPlan} setCurrentPlan={setCurrentPlan} week={week} setWeek={setWeek}
     sessionLoading={sessionLoading} sessionError={sessionError} />;
 }
 
-function AccountDashboard({ user, setUser, sessionLoading, sessionError }) {
+function AccountDashboard({ user, setUser, currentPlan, setCurrentPlan, week, setWeek, sessionLoading, sessionError }) {
   const [activeTab, setActiveTab] = useState(tabs[0]);
   const [lang, setLang] = useState(localStorage.getItem('lang') === 'ar' ? 'ar' : 'en');
-  // The generated plan is shared so Saved Plans can save it
-  const [currentPlan, setCurrentPlan] = useState(null);
-  const [week, setWeek] = useState({ plan: {}, budget: '' });
   const [plannerView, setPlannerView] = useState(null);
   const [nutrition, setNutrition] = useState(() => readNutrition(window.localStorage, user?._id));
   const [loggingOut, setLoggingOut] = useState(false);
@@ -138,20 +152,25 @@ function AccountDashboard({ user, setUser, sessionLoading, sessionError }) {
 
         {authError && <p className="flash warn" role="alert">{authError}</p>}
         {sessionError && !user && <p className="flash warn">{tr('auth_restore_failed')}</p>}
-        {(activeTab === 'Login' || (!user && ['Saved Plans', 'BMI & Calories', 'Shopping List', 'Admin'].includes(activeTab)))
+        {(activeTab === 'Login' || (!user && ['Saved Plans', 'Admin'].includes(activeTab)))
           && <Login lang={lang} onLogin={setUser} onSignUp={() => setActiveTab('Sign Up')} />}
         {!user && activeTab === 'Sign Up' && <SignUp lang={lang} onLogin={() => setActiveTab('Login')} />}
+        {activeTab === 'About' && <About lang={lang} user={user}
+          openLogin={() => setActiveTab('Login')} openSignUp={() => setActiveTab('Sign Up')}
+          startPlanning={() => setActiveTab('Plan Generator')} />}
         {activeTab === 'Plan Generator' && (
           <PlanGenerator plan={currentPlan} setPlan={setCurrentPlan} lang={lang} week={week} setWeek={setWeek}
             nutrition={nutrition} initialView={plannerView} />
         )}
         {activeTab === 'Meals Catalog' && <MealsCatalog lang={lang} user={user} openLogin={() => setActiveTab('Login')} />}
         {user && activeTab === 'Saved Plans' && <SavedPlans currentPlan={currentPlan} lang={lang} week={week} openWeek={openWeek} />}
-        {user && activeTab === 'BMI & Calories' && <>
-          <BmiCalculator lang={lang} nutrition={nutrition} />
-          <MyNutrition lang={lang} nutrition={nutrition} setNutrition={setNutrition} openPlanner={showWeeklyPlanner} />
+        {activeTab === 'BMI & Calories' && <>
+          <BmiCalculator lang={lang} nutrition={nutrition} user={user} openLogin={() => setActiveTab('Login')} />
+          <MyNutrition lang={lang} nutrition={nutrition} setNutrition={setNutrition} openPlanner={showWeeklyPlanner}
+            user={user} openLogin={() => setActiveTab('Login')} />
         </>}
-        {user && activeTab === 'Shopping List' && <ShoppingList lang={lang} week={week} openPlanner={showWeeklyPlanner} userId={user._id} />}
+        {activeTab === 'Shopping List' && <ShoppingList lang={lang} week={week} openPlanner={showWeeklyPlanner}
+          userId={user?._id} openLogin={() => setActiveTab('Login')} />}
         {user?.role === 'admin' && activeTab === 'Admin' && <Admin lang={lang} user={user} setUser={setUser} />}
       </main>
 

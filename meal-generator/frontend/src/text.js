@@ -371,6 +371,26 @@ const texts = {
   auth_restore_failed: ['Could not restore your session. Please sign in again.', 'تعذّرت استعادة جلسة الدخول. سجّل الدخول مرة أخرى.'],
   auth_rate_limited: ['Too many attempts. Please try again later.', 'محاولات كثيرة. حاول مرة أخرى لاحقًا.'],
   auth_custom_meal_notice: ['Sign in to add and manage your own meals.', 'سجّل الدخول لإضافة وجباتك الخاصة وإدارتها.'],
+
+  About: ['About', 'عن بسكتنا'],
+  about_title: ['About Basketna', 'عن بسكتنا'],
+  about_purpose: ['Basketna helps households plan meals and shopping while staying within a food budget.', 'بسكتنا بتساعد الأسر تخطط الوجبات والمشتريات وتلتزم بميزانية الأكل.'],
+  about_users_title: ['Who is it for?', 'لمين بسكتنا؟'],
+  about_users: ['Households in Egypt managing a food budget, including people with allergies or dietary preferences.', 'الأسر في مصر اللي بتدير ميزانية الأكل، بما فيهم الأشخاص اللي عندهم حساسية أو تفضيلات غذائية.'],
+  about_how_title: ['How it works', 'بتشتغل إزاي؟'],
+  about_step_budget: ['Set a household food budget and size.', 'حدد ميزانية الأكل وعدد أفراد الأسرة.'],
+  about_step_meals: ['Generate meals for the day or week.', 'ولّد وجبات لليوم أو للأسبوع.'],
+  about_step_list: ['Prepare the shopping list.', 'جهّز قائمة المشتريات.'],
+  about_start: ['Start planning', 'ابدأ التخطيط'],
+  guest_bmi_history: ['Sign in to view your saved BMI and calorie history.', 'سجّل الدخول علشان تشوف سجل حسابات كتلة الجسم والسعرات المحفوظ.'],
+  guest_my_list: ['Sign in to view and manage your personal shopping list.', 'سجّل الدخول علشان تشوف وتدير قائمة مشترياتك الشخصية.'],
+  guest_nutrition_note: ['Your choices stay in memory only while you are signed out.', 'اختياراتك بتفضل في الذاكرة بس طول ما أنت مش مسجل الدخول.'],
+  show_password: ['Show password', 'إظهار كلمة المرور'],
+  hide_password: ['Hide password', 'إخفاء كلمة المرور'],
+  dishes_no_match: ['No dishes match your search.', 'مفيش أطباق مطابقة لبحثك.'],
+  dishes_empty: ['The dish catalog is empty.', 'قائمة الأطباق فاضية.'],
+  dishes_load_failed: ['Could not load dishes. Please try again.', 'تعذّر تحميل الأطباق. حاول مرة تانية.'],
+
 };
 
 // The text for a key, with {placeholders} filled in. Empty when there is no such key.

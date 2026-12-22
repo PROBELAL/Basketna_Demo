@@ -3,6 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
 const mongoose = require('mongoose');
+const { HealthCalculation } = require('../schemas');
 const app = require('../server');
 const seed = require('../seed');
 const { skipDb, useTestDb, userRequest } = require('./helpers');
@@ -12,6 +13,20 @@ useTestDb({ authenticate: true });
 test('FR-04 rejects non-positive body measurements', { skip: skipDb }, async () => {
   const res = await userRequest(app).post('/api/calculations').send({ weightKg: 70, heightCm: 0, age: 20 });
   assert.equal(res.status, 400);
+});
+
+test('FR-04 guest BMI calculations return results without saving or exposing history', { skip: skipDb }, async () => {
+  const response = await request(app).post('/api/calculations')
+    .send({ weightKg: 70, heightCm: 175, age: 22 })
+    .expect(200);
+
+  assert.equal(response.body.bmi, 22.9);
+  assert.equal(response.body.saved, false);
+  assert.equal(await HealthCalculation.countDocuments({}), 0);
+
+  await request(app).get('/api/calculations').expect(401);
+  const signedInHistory = await userRequest(app).get('/api/calculations').expect(200);
+  assert.deepEqual(signedInHistory.body, []);
 });
 
 test('FR-04 BMI, category and daily calories', { skip: skipDb }, async () => {

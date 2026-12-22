@@ -6,6 +6,7 @@ import styles from './SavedPlans.module.css';
 export default function Login({ lang, onLogin, onSignUp }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const tr = (key) => text(key, lang);
@@ -45,10 +46,16 @@ export default function Login({ lang, onLogin, onSignUp }) {
             value={email} onChange={(event) => setEmail(event.target.value)} required autoFocus />
         </label>
         <label>{tr('password')}
-          <input type="password" dir="ltr" autoComplete="current-password"
+          <input type={showPassword ? "text" : "password"} dir="ltr" autoComplete="current-password"
             value={password} onChange={(event) => setPassword(event.target.value)} required />
         </label>
-        <button type="submit" disabled={loading}>{tr(loading ? 'auth_signing_in' : 'login')}</button>
+        <div className="actions">
+          <button type="button" className="link small" aria-pressed={showPassword}
+            onClick={() => setShowPassword((shown) => !shown)}>{tr(showPassword ? 'hide_password' : 'show_password')}</button>
+        </div>
+        <div className="actions">
+          <button type="submit" disabled={loading}>{tr(loading ? 'auth_signing_in' : 'login')}</button>
+        </div>
         {onSignUp && <button type="button" className="secondary" onClick={onSignUp}>{tr('signup')}</button>}
       </form>
     </section>

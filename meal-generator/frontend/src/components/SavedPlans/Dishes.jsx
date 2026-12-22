@@ -11,18 +11,24 @@ export default function Dishes({ lang }) {
   const [form, setForm] = useState(null); // the dish being added or edited
   const [search, setSearch] = useState('');
   const [error, setError] = useState('');
+  const [status, setStatus] = useState('loading');
   const tr = (key, vars) => text(key, lang, vars);
 
   async function loadDishes() {
+    setStatus('loading');
     try {
       const [response, metaResponse] = await Promise.all([apiFetch('/api/meals'), apiFetch('/api/meta')]);
       const data = await response.json();
       const meta = await metaResponse.json();
-      if (!response.ok || !metaResponse.ok) return setError(data.message || meta.message);
+      if (!response.ok || !metaResponse.ok) {
+        setStatus('failed');
+        return;
+      }
       setDishes(data.filter((dish) => Boolean(dish.key)));
       setProducts(Object.values(meta.staples));
+      setStatus('loaded');
     } catch {
-      setError(tr('no_server'));
+      setStatus('failed');
     }
   }
 
@@ -136,7 +142,13 @@ export default function Dishes({ lang }) {
           <table>
             <thead><tr><th>{tr('name')}</th><th>{tr('type')}</th><th>{tr('price_egp')}</th><th /></tr></thead>
             <tbody>
-              {shown.map((dish) => (
+              {status !== 'loaded' || dishes.length === 0 || shown.length === 0 ? (
+                <tr><td colSpan={4} className="muted">
+                  {status === 'loading' ? tr('loading')
+                    : status === 'failed' ? tr('dishes_load_failed')
+                      : dishes.length === 0 ? tr('dishes_empty') : tr('dishes_no_match')}
+                </td></tr>
+              ) : shown.map((dish) => (
                 <tr key={dish._id}>
                   <td>{mealEmoji(dish.key, dish.type)} {name(dish)}</td>
                   <td><span className={`chip ${dish.type}`}>{tr(dish.type)}</span></td>

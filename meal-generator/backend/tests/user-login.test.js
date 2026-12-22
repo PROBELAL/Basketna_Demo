@@ -33,7 +33,7 @@ test('F-11 every private endpoint rejects absent and forged sessions', async () 
     ['get', '/api/plans'], ['post', '/api/plans'], ['delete', `/api/plans/${id}`],
     ['get', '/api/weekly-plans'], ['post', '/api/weekly-plans'],
     ['get', `/api/weekly-plans/${id}`], ['delete', `/api/weekly-plans/${id}`],
-    ['get', '/api/calculations'], ['post', '/api/calculations'],
+    ['get', '/api/calculations'], // History remains private; guests can POST calculations without saving them.
     ['get', '/api/shopping-lists'], ['post', '/api/shopping-lists'],
     ['patch', `/api/shopping-lists/${id}/items/${id}`],
     ['delete', `/api/shopping-lists/${id}/items/${id}`],
