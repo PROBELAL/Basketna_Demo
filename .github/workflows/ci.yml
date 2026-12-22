@@ -34,6 +34,10 @@ jobs:
       MONGO_URI_TEST: mongodb://localhost:27017/meal-generator-test
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check patch whitespace
+        run: git -C "$GITHUB_WORKSPACE" diff --check origin/main...HEAD
       - uses: actions/setup-node@v4
         with:
           node-version: 24
