@@ -17,3 +17,10 @@ export function sanitizeWeekPlan(plan, meals, ownMeals, diet, allergens) {
     return Boolean(meal) && fitsDiet && !hasAllergen;
   }));
 }
+
+export function updateWeekAllergens(week, nextAllergens, meals, ownMeals, diet) {
+  return replaceWeekPlan(
+    { ...week, allergens: nextAllergens },
+    sanitizeWeekPlan(week.plan, meals, ownMeals, diet, nextAllergens),
+  );
+}
