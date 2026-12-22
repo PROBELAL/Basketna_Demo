@@ -19,8 +19,23 @@ const tabs = ['About', 'Plan Generator', 'Meals Catalog', 'Saved Plans', 'BMI & 
 // Restore the existing cookie session before mounting account-specific screens.
 export default function Dashboard() {
   const [user, setUser] = useState(null);
+  const userRef = useRef(null);
+  const [currentPlan, setCurrentPlan] = useState(null);
+  const [week, setWeek] = useState({ plan: {}, budget: '' });
   const [sessionLoading, setSessionLoading] = useState(true);
   const [sessionError, setSessionError] = useState(false);
+
+  // Keep guest work when signing in, but discard it when leaving or changing an account.
+  function changeUser(nextUser) {
+    const previousId = userRef.current?._id || null;
+    const nextId = nextUser?._id || null;
+    if (previousId && previousId !== nextId) {
+      setCurrentPlan(null);
+      setWeek({ plan: {}, budget: '' });
+    }
+    userRef.current = nextUser;
+    setUser(nextUser);
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -41,7 +56,8 @@ export default function Dashboard() {
   }, []);
 
   // Changing account (including logout) remounts and clears all private UI state.
-  return <AccountDashboard key={user?._id || 'guest'} user={user} setUser={setUser}
+  return <AccountDashboard key={user?._id || 'guest'} user={user} setUser={changeUser}
+    currentPlan={currentPlan} setCurrentPlan={setCurrentPlan} week={week} setWeek={setWeek}
     sessionLoading={sessionLoading} sessionError={sessionError} />;
 }
 
