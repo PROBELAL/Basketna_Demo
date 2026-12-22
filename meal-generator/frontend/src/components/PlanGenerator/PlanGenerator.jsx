@@ -2,7 +2,7 @@ import { apiFetch } from '../../api.js';
 import { useState } from 'react';
 import { fixed, messageText, text } from '../../text.js';
 import { requestDailyPlan } from './daily-plan-request.js';
-import { dailyPlanHasAllergen } from './daily-plan-state.js';
+import { sanitizeDailyPlan } from './daily-plan-state.js';
 import WeekPlanner from './WeekPlanner.jsx';
 import styles from './PlanGenerator.module.css';
 
@@ -43,10 +43,8 @@ export default function PlanGenerator({ plan, setPlan, lang, week, setWeek, nutr
     const nextAllergens = allergens.includes(value)
       ? allergens.filter((item) => item !== value)
       : [...allergens, value];
-    if (dailyPlanHasAllergen(plan, nextAllergens)) {
-      setPlan(null);
-      setError(null);
-    }
+    setPlan((current) => sanitizeDailyPlan(current, nextAllergens));
+    setError(null);
     setWeek((current) => ({
       ...current,
       allergens: nextAllergens,
