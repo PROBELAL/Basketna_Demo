@@ -1,5 +1,5 @@
 import { apiFetch } from '../api.js';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import MealsCatalog from '../components/MealsCatalog/MealsCatalog.jsx';
 import About from './About.jsx';
 import PlanGenerator from '../components/PlanGenerator/PlanGenerator.jsx';
@@ -29,7 +29,7 @@ export default function Dashboard() {
         const response = await apiFetch('/api/auth/me', { signal: controller.signal });
         const data = await response.json();
         if (!response.ok) throw new Error('Session unavailable');
-        if (!controller.signal.aborted) setUser(data.user || null);
+        if (!controller.signal.aborted) changeUser(data.user || null);
       } catch {
         if (!controller.signal.aborted) setSessionError(true);
       } finally {
@@ -45,7 +45,7 @@ export default function Dashboard() {
     sessionLoading={sessionLoading} sessionError={sessionError} />;
 }
 
-function AccountDashboard({ user, setUser, sessionLoading, sessionError }) {
+function AccountDashboard({ user, setUser, currentPlan, setCurrentPlan, week, setWeek, sessionLoading, sessionError }) {
   const [activeTab, setActiveTab] = useState(tabs[0]);
   const [lang, setLang] = useState(localStorage.getItem('lang') === 'ar' ? 'ar' : 'en');
   // The generated plan is shared so Saved Plans can save it
