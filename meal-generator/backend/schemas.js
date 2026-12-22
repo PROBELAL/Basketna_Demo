@@ -102,6 +102,8 @@ const weeklyPlanSchema = new mongoose.Schema({
   title: { type: String, required: true, maxlength: 120 },
   people: { type: Number, required: true, min: 1, max: 20, validate: Number.isInteger },
   plan: { type: Object, required: true }, // { d0_breakfast: meal key, ... }
+  allergens: { type: [String], default: [] },
+  diet: { type: String, enum: ['balanced', 'keto', 'tayyibat', 'vegetarian', 'christian_fasting', 'high_protein', 'diabetes'], default: 'balanced' },
   budget: { type: Number, min: 1, max: 1000000 },
   savedTotal: { type: Number, min: 0 },
   savedShop: String,

@@ -17,7 +17,7 @@ const dietEmojis = {
 const emptyProfile = { sex: 'f', age: '', weightKg: '', heightCm: '', activity: 'sedentary', goal: 'maintain' };
 
 // Choose a diet and get personal daily targets. The weekly planner follows both.
-export default function MyNutrition({ lang, nutrition, setNutrition, openPlanner, user, openLogin }) {
+export default function MyNutrition({ lang, nutrition, setNutrition, onDietChange, openPlanner, user, openLogin }) {
   const [meta, setMeta] = useState(null);
   const [targets, setTargets] = useState(null);
   const [form, setForm] = useState(nutrition.profile || emptyProfile);
@@ -135,7 +135,7 @@ export default function MyNutrition({ lang, nutrition, setNutrition, openPlanner
             <div className={styles.choose}>
               {d.key === nutrition.diet
                 ? <span className="chip">✓ {tr('chosen')}</span>
-                : <button className="secondary" onClick={() => setNutrition((current) => ({ ...current, diet: d.key }))}>{tr('choose')}</button>}
+                : <button className="secondary" onClick={() => onDietChange ? onDietChange(d.key) : setNutrition((current) => ({ ...current, diet: d.key }))}>{tr('choose')}</button>}
             </div>
           </article>
         ))}
