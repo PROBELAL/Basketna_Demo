@@ -1,15 +1,16 @@
-export async function requestDailyPlan({ request, setPlan, setError }) {
+export async function requestDailyPlan({ request, setPlan, setError, isCurrent = () => true }) {
   setPlan(null);
   setError(null);
   try {
     const response = await request();
     const data = await response.json();
+    if (!isCurrent()) return;
     if (!response.ok) {
       setError({ message: data.message || 'Server error' });
       return;
     }
     setPlan(data);
   } catch {
-    setError({ key: 'no_server' });
+    if (isCurrent()) setError({ key: 'no_server' });
   }
 }

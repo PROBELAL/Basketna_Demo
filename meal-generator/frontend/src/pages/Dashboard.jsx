@@ -8,6 +8,7 @@ import BmiCalculator from '../components/BmiCalculator/BmiCalculator.jsx';
 import MyNutrition from '../components/BmiCalculator/MyNutrition.jsx';
 import ShoppingList from '../components/ShoppingList/ShoppingList.jsx';
 import { text } from '../text.js';
+import { sanitizeDailyPlan } from '../components/PlanGenerator/daily-plan-state.js';
 import { readNutrition, writeNutrition } from '../account-storage.js';
 import Login from '../components/SavedPlans/Login.jsx';
 import SignUp from '../components/Auth/SignUp.jsx';
@@ -21,7 +22,7 @@ export default function Dashboard() {
   const [user, setUser] = useState(null);
   const userRef = useRef(null);
   const [currentPlan, setCurrentPlan] = useState(null);
-  const [week, setWeek] = useState({ plan: {}, budget: '' });
+  const [week, setWeek] = useState({ plan: {}, budget: '', allergens: [], diet: 'balanced' });
   const [sessionLoading, setSessionLoading] = useState(true);
   const [sessionError, setSessionError] = useState(false);
 
@@ -31,7 +32,7 @@ export default function Dashboard() {
     const nextId = nextUser?._id || null;
     if (previousId && previousId !== nextId) {
       setCurrentPlan(null);
-      setWeek({ plan: {}, budget: '' });
+      setWeek({ plan: {}, budget: '', allergens: [], diet: 'balanced' });
     }
     userRef.current = nextUser;
     setUser(nextUser);
@@ -96,8 +97,23 @@ function AccountDashboard({ user, setUser, currentPlan, setCurrentPlan, week, se
   }
 
   function openWeek(saved) {
-    setWeek(saved);
+    const restoredDiet = saved.diet || 'balanced';
+    setWeek({ ...saved, diet: restoredDiet, allergens: saved.allergens || [] });
+    setNutrition((current) => ({ ...current, diet: restoredDiet }));
+    setCurrentPlan((current) => sanitizeDailyPlan(current, saved.allergens || [], restoredDiet));
     showWeeklyPlanner();
+  }
+
+  function changeDiet(nextDiet) {
+    setNutrition((current) => ({ ...current, diet: nextDiet }));
+    setCurrentPlan((current) => sanitizeDailyPlan(current, week.allergens || [], nextDiet));
+    setWeek((current) => ({
+      ...current,
+      diet: nextDiet,
+      savedTotal: null,
+      savedShop: null,
+      todayTotal: undefined,
+    }));
   }
 
   function showWeeklyPlanner() {
@@ -160,16 +176,16 @@ function AccountDashboard({ user, setUser, currentPlan, setCurrentPlan, week, se
           startPlanning={() => setActiveTab('Plan Generator')} />}
         {activeTab === 'Plan Generator' && (
           <PlanGenerator plan={currentPlan} setPlan={setCurrentPlan} lang={lang} week={week} setWeek={setWeek}
-            nutrition={nutrition} initialView={plannerView} />
+            nutrition={nutrition} user={user} initialView={plannerView} />
         )}
         {activeTab === 'Meals Catalog' && <MealsCatalog lang={lang} user={user} openLogin={() => setActiveTab('Login')} />}
-        {user && activeTab === 'Saved Plans' && <SavedPlans currentPlan={currentPlan} lang={lang} week={week} openWeek={openWeek} />}
+        {user && activeTab === 'Saved Plans' && <SavedPlans currentPlan={currentPlan} lang={lang} week={week} diet={nutrition.diet} openWeek={openWeek} />}
         {activeTab === 'BMI & Calories' && <>
           <BmiCalculator lang={lang} nutrition={nutrition} user={user} openLogin={() => setActiveTab('Login')} />
-          <MyNutrition lang={lang} nutrition={nutrition} setNutrition={setNutrition} openPlanner={showWeeklyPlanner}
+          <MyNutrition lang={lang} nutrition={nutrition} setNutrition={setNutrition} onDietChange={changeDiet} openPlanner={showWeeklyPlanner}
             user={user} openLogin={() => setActiveTab('Login')} />
         </>}
-        {activeTab === 'Shopping List' && <ShoppingList lang={lang} week={week} openPlanner={showWeeklyPlanner}
+        {activeTab === 'Shopping List' && <ShoppingList lang={lang} week={week} diet={nutrition.diet} openPlanner={showWeeklyPlanner}
           userId={user?._id} openLogin={() => setActiveTab('Login')} />}
         {user?.role === 'admin' && activeTab === 'Admin' && <Admin lang={lang} user={user} setUser={setUser} />}
       </main>
