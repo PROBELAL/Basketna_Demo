@@ -1,6 +1,7 @@
 import { apiFetch } from '../api.js';
 import { useEffect, useState } from 'react';
 import MealsCatalog from '../components/MealsCatalog/MealsCatalog.jsx';
+import About from './About.jsx';
 import PlanGenerator from '../components/PlanGenerator/PlanGenerator.jsx';
 import SavedPlans from '../components/SavedPlans/SavedPlans.jsx';
 import BmiCalculator from '../components/BmiCalculator/BmiCalculator.jsx';
@@ -12,7 +13,7 @@ import Login from '../components/SavedPlans/Login.jsx';
 import SignUp from '../components/Auth/SignUp.jsx';
 import Admin from '../components/SavedPlans/Admin.jsx';
 
-const tabs = ['Plan Generator', 'Meals Catalog', 'Saved Plans', 'BMI & Calories', 'Shopping List'];
+const tabs = ['About', 'Plan Generator', 'Meals Catalog', 'Saved Plans', 'BMI & Calories', 'Shopping List'];
 
 
 // Restore the existing cookie session before mounting account-specific screens.
@@ -138,20 +139,25 @@ function AccountDashboard({ user, setUser, sessionLoading, sessionError }) {
 
         {authError && <p className="flash warn" role="alert">{authError}</p>}
         {sessionError && !user && <p className="flash warn">{tr('auth_restore_failed')}</p>}
-        {(activeTab === 'Login' || (!user && ['Saved Plans', 'BMI & Calories', 'Shopping List', 'Admin'].includes(activeTab)))
+        {(activeTab === 'Login' || (!user && ['Saved Plans', 'Admin'].includes(activeTab)))
           && <Login lang={lang} onLogin={setUser} onSignUp={() => setActiveTab('Sign Up')} />}
         {!user && activeTab === 'Sign Up' && <SignUp lang={lang} onLogin={() => setActiveTab('Login')} />}
+        {activeTab === 'About' && <About lang={lang} user={user}
+          openLogin={() => setActiveTab('Login')} openSignUp={() => setActiveTab('Sign Up')}
+          startPlanning={() => setActiveTab('Plan Generator')} />}
         {activeTab === 'Plan Generator' && (
           <PlanGenerator plan={currentPlan} setPlan={setCurrentPlan} lang={lang} week={week} setWeek={setWeek}
             nutrition={nutrition} initialView={plannerView} />
         )}
         {activeTab === 'Meals Catalog' && <MealsCatalog lang={lang} user={user} openLogin={() => setActiveTab('Login')} />}
         {user && activeTab === 'Saved Plans' && <SavedPlans currentPlan={currentPlan} lang={lang} week={week} openWeek={openWeek} />}
-        {user && activeTab === 'BMI & Calories' && <>
-          <BmiCalculator lang={lang} nutrition={nutrition} />
-          <MyNutrition lang={lang} nutrition={nutrition} setNutrition={setNutrition} openPlanner={showWeeklyPlanner} />
+        {activeTab === 'BMI & Calories' && <>
+          <BmiCalculator lang={lang} nutrition={nutrition} user={user} openLogin={() => setActiveTab('Login')} />
+          <MyNutrition lang={lang} nutrition={nutrition} setNutrition={setNutrition} openPlanner={showWeeklyPlanner}
+            user={user} openLogin={() => setActiveTab('Login')} />
         </>}
-        {user && activeTab === 'Shopping List' && <ShoppingList lang={lang} week={week} openPlanner={showWeeklyPlanner} userId={user._id} />}
+        {activeTab === 'Shopping List' && <ShoppingList lang={lang} week={week} openPlanner={showWeeklyPlanner}
+          userId={user?._id} openLogin={() => setActiveTab('Login')} />}
         {user?.role === 'admin' && activeTab === 'Admin' && <Admin lang={lang} user={user} setUser={setUser} />}
       </main>
 
