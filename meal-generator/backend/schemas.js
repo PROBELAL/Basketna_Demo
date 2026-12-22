@@ -102,6 +102,9 @@ const weeklyPlanSchema = new mongoose.Schema({
   title: { type: String, required: true, maxlength: 120 },
   people: { type: Number, required: true, min: 1, max: 20, validate: Number.isInteger },
   plan: { type: Object, required: true }, // { d0_breakfast: meal key, ... }
+  budget: { type: Number, min: 1, max: 1000000 },
+  savedTotal: { type: Number, min: 0 },
+  savedShop: String,
   createdAt: { type: Date, default: Date.now },
 });
 

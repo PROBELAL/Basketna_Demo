@@ -1,6 +1,6 @@
 import { apiFetch } from '../../api.js';
 import { useEffect, useState } from 'react';
-import { dayNames, mealEmoji, money, nameOf, text } from '../../text.js';
+import { dayNames, mealEmoji, messageText, money, nameOf, savedWeekInfo, text, weeklyAmount } from '../../text.js';
 import WeekResults from './WeekResults.jsx';
 import styles from './PlanGenerator.module.css';
 
@@ -8,13 +8,20 @@ const slots = ['breakfast', 'lunch', 'dinner'];
 
 export default function WeekPlanner({ lang, week, setWeek, nutrition }) {
   const [meta, setMeta] = useState(null);
-  const [analysis, setAnalysis] = useState(null);
+  const [result, setResult] = useState(null);
   const [suggestion, setSuggestion] = useState(null);
-  const [budget, setBudget] = useState('');
   const [loading, setLoading] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null);
   const tr = (key, vars) => text(key, lang, vars);
   const { diet, profile } = nutrition;
+  const { plan, budget, savedTotal, todayTotal } = week;
+  const budgetValid = Number(budget) >= 1 && Number(budget) <= 1000000;
+  const people = week.people ?? meta?.settings.default_people;
+  const count = Number(people);
+  const peopleValid = /^\d+$/.test(String(people).trim()) && Number.isInteger(count) && count >= 1 && count <= 20;
+  const analysis = result?.plan === plan && result.count === count && result.diet === diet && result.profile === profile
+    ? result.data : null;
+  const errorText = error?.key ? tr(error.key, error.vars) : messageText(error?.message, lang);
 
   useEffect(() => {
     let active = true;
@@ -22,10 +29,11 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition }) {
       try {
         const response = await apiFetch('/api/meta');
         const data = await response.json();
-        if (!response.ok) throw new Error(data.message || tr('no_server'));
-        if (active) setMeta(data);
-      } catch (err) {
-        if (active) setError(err.message || tr('no_server'));
+        if (!active) return;
+        if (!response.ok) setError(data.message ? { message: data.message } : { key: 'no_server' });
+        else setMeta(data);
+      } catch {
+        if (active) setError({ key: 'no_server' });
       }
     }
     loadMeta();
@@ -33,50 +41,61 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition }) {
   }, []);
 
   useEffect(() => {
-    if (!meta || Object.keys(week.plan).length === 0) {
-      setAnalysis(null);
-      return;
-    }
+    if (!peopleValid || Object.keys(plan).length === 0) return;
     let active = true;
     async function analyze() {
       try {
         const response = await apiFetch('/api/week/analyze', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...week, diet, profile: profile ?? undefined }),
+          body: JSON.stringify({ plan, people: count, diet, profile: profile ?? undefined }),
         });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.message || tr('no_server'));
-        if (active) setAnalysis(data);
-      } catch (err) {
-        if (active) setError(err.message || tr('no_server'));
+        if (!active) return;
+        if (!response.ok) setError(data.message ? { message: data.message } : { key: 'no_server' });
+        else setResult({ data, plan, count, diet, profile });
+      } catch {
+        if (active) setError({ key: 'no_server' });
       }
     }
     analyze();
     return () => { active = false; };
-  }, [week, meta, diet, profile]);
+  }, [plan, count, peopleValid, diet, profile]);
 
   async function suggest(kind) {
+    if (!peopleValid) {
+      setError({ key: 'people_invalid' });
+      return;
+    }
+    if (kind === 'budget' && !budgetValid) {
+      setError({ key: 'budget_invalid' });
+      return;
+    }
     setLoading(kind);
-    setError('');
+    setError(null);
     setSuggestion(null);
     try {
       const response = await apiFetch(`/api/week/${kind}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ people: week.people, budget: Number(budget), diet, profile: profile ?? undefined }),
+        body: JSON.stringify({ people: count, budget: Number(budget), diet, profile: profile ?? undefined }),
       });
       const data = await response.json();
       if (!response.ok) {
-        setError(data.notice === 'budget_too_low'
-          ? tr(data.notice, { minimum: money(data.minimum) })
-          : data.notice ? tr(data.notice) : data.message || tr('no_server'));
+        if (data.notice) {
+          const vars = data.notice === 'budget_too_low' ? { minimum: money(data.minimum) } : undefined;
+          setError({ key: data.notice, vars });
+        } else {
+          setError(data.message ? { message: data.message } : { key: 'no_server' });
+        }
       } else {
-        setSuggestion({ ...data, kind });
-        setWeek({ ...week, plan: data.plan });
+        setSuggestion({ ...data, kind, count });
+        setWeek((current) => ({
+          ...current, plan: data.plan, savedTotal: null, savedShop: null, todayTotal: undefined,
+        }));
       }
-    } catch (err) {
-      setError(err.message || tr('no_server'));
+    } catch {
+      setError({ key: 'no_server' });
     } finally {
       setLoading('');
     }
@@ -87,10 +106,10 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition }) {
     if (key) plan[cell] = key;
     else delete plan[cell];
     setSuggestion(null);
-    setWeek({ ...week, plan });
+    setWeek({ ...week, plan, savedTotal: null, savedShop: null, todayTotal: undefined });
   }
 
-  if (!meta) return <p className={error ? 'flash warn' : 'muted'}>{error || tr('loading')}</p>;
+  if (!meta) return <p className={error ? 'flash warn' : 'muted'}>{errorText || tr('loading')}</p>;
   if (Object.keys(meta.meals).length === 0) return <p className="card muted">{tr('no_prices')}</p>;
 
   const fitsDiet = (meal) => meal?.diets.includes(diet);
@@ -99,28 +118,41 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition }) {
     const target = analysis?.checks.find((check) => check.target.key === key)?.target;
     return target ? nameOf({ nameAr: target.labelAr, nameEn: target.labelEn }, lang) : tr(`target_${key}`);
   };
-  const people = week.people === '' ? meta.settings.default_people : week.people;
+  const budgetSuggestion = suggestion?.kind === 'budget' ? suggestion : null;
+  const row = budgetSuggestion
+    ? analysis?.totals.find(({ shop }) => shop === budgetSuggestion.shop)
+    : analysis?.totals.find(({ missing }) => missing.length === 0) ?? analysis?.totals[0];
+  const hasComparedItems = analysis && Object.keys(analysis.qty).length > 0;
+  const compared = row?.total ?? (hasComparedItems === false ? 0
+    : budgetSuggestion?.count === count ? budgetSuggestion.total : null);
+  const comparedComplete = row ? row.missing.length === 0 : hasComparedItems === false;
+  const knownCost = (row?.total ?? 0) + (analysis?.outsideTotal ?? 0);
+  const complete = comparedComplete && analysis?.outsideComplete;
+  const difference = Number((Number(budget) - knownCost).toFixed(2));
+  const overBudget = budgetValid && difference < 0;
+  const showBudget = budgetValid && peopleValid && (analysis || budgetSuggestion);
+  const amount = (value) => value == null ? '—' : `${weeklyAmount(value)} ${tr('egp')}`;
 
   return (
     <>
       <h2 className={styles.title}>{tr('plan_my_week')}</h2>
       <p className="muted small">{tr(`diet_${diet}`)}</p>
       <div className="card">
-        <form className="form-row" onSubmit={(event) => { event.preventDefault(); suggest('cheapest'); }}>
+        <form className="form-row" noValidate onSubmit={(event) => { event.preventDefault(); suggest('cheapest'); }}>
           <label>{tr('people')}
-            <input type="number" min="1" max="20" value={people}
-              onChange={(event) => setWeek({ ...week, people: event.target.value })} />
+            <input type="number" min="1" max="20" value={people ?? ''}
+              onChange={(event) => { setError(null); setWeek({ ...week, people: event.target.value }); }} />
           </label>
           <button type="submit" disabled={loading !== ''}>
             {loading === 'cheapest' ? tr('generating') : `✨ ${tr('optimize')}`}
           </button>
         </form>
         <p className="muted small">{tr('optimize_hint', { times: meta.settings.max_repeat })}</p>
-        <form className={styles.budget} onSubmit={(event) => { event.preventDefault(); suggest('budget'); }}>
+        <form className={styles.budget} noValidate onSubmit={(event) => { event.preventDefault(); suggest('budget'); }}>
           <div className="form-row">
             <label>💰 {tr('budget_label')}
               <input type="number" min="1" max="1000000" step="any" value={budget}
-                onChange={(event) => setBudget(event.target.value)} required />
+                onChange={(event) => { setError(null); setWeek({ ...week, budget: event.target.value }); }} required />
             </label>
             <button type="submit" className="mint" disabled={loading !== ''}>
               {loading === 'budget' ? tr('generating') : tr('budget_button')}
@@ -130,23 +162,40 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition }) {
         </form>
       </div>
 
-      {error && <p className="flash warn">{error}</p>}
+      {errorText && <p className="flash warn" role="alert">{errorText}</p>}
+      {todayTotal !== undefined && <p className="flash">
+        {savedWeekInfo({ budget, savedTotal, total: todayTotal }, lang)}
+      </p>}
       {suggestion?.kind === 'cheapest' && (
         <p className="flash">{tr('optimized_at', { shop: shopName(suggestion.shop), cost: money(suggestion.costPerPerson) })}</p>
       )}
       {suggestion?.relaxed?.length > 0 && (
         <p className="flash warn">{tr('relaxed', { items: suggestion.relaxed.map(targetName).join(' · ') })}</p>
       )}
-      {suggestion?.kind === 'budget' && (
-        <div className="flash">
-          {tr('budget_result', {
-            budget: money(suggestion.budget), total: money(suggestion.total), shop: shopName(suggestion.shop),
-            left: money(suggestion.budget - suggestion.total),
-          })}
-          <div className="small">
-            {tr('coverage_title')} {Object.entries(suggestion.coverage)
-              .map(([key, value]) => `${targetName(key)} ${Math.round(value * 100)}%`).join(' · ')}
+      {showBudget && (
+        <div className={overBudget ? 'flash warn' : 'flash'}>
+          <strong>{tr('budget_result_head', { budget: amount(budget) })}</strong>
+          <div>{tr('budget_compared', { cost: amount(compared) })}
+            {row?.missing.length > 0 && ' *'}
+            {compared != null && (row?.shop || budgetSuggestion?.shop) &&
+              ` · ${tr('at_shop', { shop: shopName(row?.shop ?? budgetSuggestion.shop) })}`}
           </div>
+          <div>{tr('budget_outside', { cost: amount(analysis?.outsideTotal) })}
+            {analysis?.outside.map((item) => {
+              const name = nameOf(meta.staples[item.staple], lang) || item.staple;
+              return <div className="small" key={item.staple}>{item.cost == null
+                ? tr('budget_unpriced', { item: name })
+                : `${name}: ${amount(item.cost)}`}</div>;
+            })}
+          </div>
+          <div>{complete ? tr('budget_complete', { cost: amount(knownCost) })
+            : analysis ? tr('budget_incomplete') : tr('loading')}</div>
+          {overBudget ? <div>{tr('budget_over', { cost: amount(-difference) })}</div>
+            : complete && <div>{tr('budget_left', { cost: amount(difference) })}</div>}
+          {budgetSuggestion && <div className="small">
+            {tr('coverage_title')} {Object.entries(budgetSuggestion.coverage)
+              .map(([key, value]) => `${targetName(key)} ${Math.round(value * 100)}%`).join(' · ')}
+          </div>}
         </div>
       )}
 

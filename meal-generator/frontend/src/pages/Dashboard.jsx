@@ -49,7 +49,7 @@ function AccountDashboard({ user, setUser, sessionLoading, sessionError }) {
   const [lang, setLang] = useState(localStorage.getItem('lang') === 'ar' ? 'ar' : 'en');
   // The generated plan is shared so Saved Plans can save it
   const [currentPlan, setCurrentPlan] = useState(null);
-  const [week, setWeek] = useState({ plan: {}, people: '' });
+  const [week, setWeek] = useState({ plan: {}, budget: '' });
   const [plannerView, setPlannerView] = useState(null);
   const [nutrition, setNutrition] = useState(() => readNutrition(window.localStorage, user?._id));
   const [loggingOut, setLoggingOut] = useState(false);

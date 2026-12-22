@@ -642,6 +642,22 @@ function validWeekInput(body, requirePlan = false) {
   return true;
 }
 
+const invalidPeople = {
+  message: 'Household size must be a whole number from 1 to 20',
+  notice: 'people_invalid',
+};
+const invalidBudget = { message: 'Budget must be a number from 1 to 1,000,000', notice: 'budget_invalid' };
+
+function validPeople(value) {
+  if (typeof value !== 'number' && (typeof value !== 'string' || !/^\d+$/.test(value.trim()))) return false;
+  const count = Number(value);
+  return Number.isInteger(count) && count >= 1 && count <= 20;
+}
+
+function validBudget(value) {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 1 && value <= 1000000;
+}
+
 function readPeople(value, settings) {
   if (value === undefined || value === '') return Number(settings.default_people);
   return Number(value);
@@ -796,18 +812,25 @@ function analyzeWeek(data, plan, people, targets) {
       recommendation.kind = clear ? 'single' : 'no_clear_winner';
     }
   }
-  const outside = Object.keys(allQty).filter((staple) => !(staple in qty)).map((staple) => ({
-    staple, qty: allQty[staple], unit: staples[staple].unit,
-    known: Object.values(prices).filter((price) => !staples[price.staple].compare
-      && staples[price.staple].unit === staples[staple].unit).sort((a, b) => a.unitPrice - b.unitPrice),
-  }));
+  const outside = Object.keys(allQty).filter((staple) => !Object.hasOwn(qty, staple)).map((staple) => {
+    const known = Object.values(prices).filter((price) => price.staple === staple)
+      .sort((a, b) => a.unitPrice - b.unitPrice);
+    const cheapest = known[0];
+    return {
+      staple, qty: allQty[staple], unit: staples[staple].unit, known,
+      cost: cheapest ? allQty[staple] * cheapest.unitPrice : null,
+      costShop: cheapest?.shop ?? null,
+    };
+  });
+  const outsideTotal = outside.reduce((sum, item) => sum + (item.cost ?? 0), 0);
+  const outsideComplete = outside.every((item) => item.cost !== null);
   const checkout = {};
   for (const row of totals) checkout[row.shop] = row.missing.length ? null : packsToBuy(qty, row.shop, prices).total;
   const checks = targets.map((target) => {
     const value = daily[target.key] ?? 0;
     return { target, value, ok: (target.min == null || value >= target.min) && (target.max == null || value <= target.max) };
   });
-  return { plan, people, qty, totals, recommendation, daily, checks, unknownNutrition: [...unknown].sort(), outside, checkout, pricedOn: data.date };
+  return { plan, people, qty, totals, recommendation, daily, checks, unknownNutrition: [...unknown].sort(), outside, outsideTotal, outsideComplete, checkout, pricedOn: data.date };
 }
 
 async function solve(objective, rows, upper, integer) {
@@ -906,6 +929,7 @@ app.post('/api/week/analyze', async (req, res) => {
 
 app.post('/api/week/cheapest', async (req, res) => {
   try {
+    if (!validPeople(req.body?.people)) return res.status(400).json(invalidPeople);
     if (!validWeekInput(req.body)) return res.status(400).json({ message: 'Invalid weekly planning data' });
     const data = await loadData();
     const { diet, targets } = nutritionTargets(req.body, data.targets);
@@ -933,10 +957,10 @@ app.post('/api/week/cheapest', async (req, res) => {
 
 app.post('/api/week/budget', async (req, res) => {
   try {
-    const { budget } = req.body || {};
-    if (!validWeekInput(req.body) || typeof budget !== 'number' || !Number.isFinite(budget) || budget < 1 || budget > 1000000) {
-      return res.status(400).json({ message: 'Budget must be a number from 1 to 1,000,000', notice: 'budget_invalid' });
-    }
+    const { budget, people: size } = req.body || {};
+    if (!validPeople(size)) return res.status(400).json(invalidPeople);
+    if (!validWeekInput(req.body)) return res.status(400).json({ message: 'Invalid weekly planning data' });
+    if (!validBudget(budget)) return res.status(400).json(invalidBudget);
     const data = await loadData();
     const people = readPeople(req.body.people, data.settings);
     const { diet, targets } = nutritionTargets(req.body, data.targets);
@@ -1170,6 +1194,7 @@ function savedWeekView(doc, data) {
   return {
     _id: doc._id, title: doc.title, people: doc.people, createdAt: doc.createdAt, plan,
     mealCount: Object.keys(plan).length, dailyCalories: week.daily.kcal,
+    budget: doc.budget ?? null, savedTotal: doc.savedTotal ?? null, savedShop: doc.savedShop ?? null,
     total: cheapest?.total ?? null, shop: cheapest?.shop ?? null,
   };
 }
@@ -1194,7 +1219,8 @@ app.get('/api/weekly-plans/:id', requireAuth, async (req, res) => {
 
 app.post('/api/weekly-plans', requireAuth, async (req, res) => {
   try {
-    const { title = '', people } = req.body || {};
+    const { title = '', people, budget } = req.body || {};
+    if (budget !== undefined && !validBudget(budget)) return res.status(400).json(invalidBudget);
     if (!validWeekInput(req.body, true) || Object.keys(req.body.plan).length === 0 ||
         Object.entries(req.body.plan).some(([slot, key]) => !/^d[0-6]_(breakfast|lunch|dinner)$/.test(slot) || typeof key !== 'string')) {
       return res.status(400).json({ message: 'Supply a week plan and an integer household size from 1 to 20' });
@@ -1209,7 +1235,12 @@ app.post('/api/weekly-plans', requireAuth, async (req, res) => {
     }
     const count = readPeople(people, data.settings);
     if (!Number.isInteger(count) || count < 1 || count > 20) return res.status(400).json({ message: 'Invalid household size' });
-    const doc = await WeeklyPlan.create({ userId: req.user._id, title: title.trim() || data.date, people: count, plan });
+    const week = analyzeWeek(data, plan, count, data.targets);
+    const cheapest = week.totals.find((row) => row.missing.length === 0);
+    const doc = await WeeklyPlan.create({
+      userId: req.user._id, title: title.trim() || data.date, people: count, plan, budget,
+      savedTotal: cheapest?.total, savedShop: cheapest?.shop,
+    });
     res.status(201).json(doc);
   } catch (error) {
     res.status(500).json({ message: 'Server error' });
