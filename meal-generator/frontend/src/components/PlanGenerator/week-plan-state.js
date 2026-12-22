@@ -6,3 +6,14 @@ export function currentWeekEstimate(analysis, fallback) {
 export function replaceWeekPlan(week, plan) {
   return { ...week, plan, savedTotal: null, savedShop: null, todayTotal: undefined };
 }
+
+export function sanitizeWeekPlan(plan, meals, ownMeals, diet, allergens) {
+  const ownByKey = Object.fromEntries(ownMeals.map((meal) => [meal.key, meal]));
+  return Object.fromEntries(Object.entries(plan).filter(([, key]) => {
+    const meal = meals[key] || ownByKey[key];
+    const fitsDiet = meal?.own ? diet === 'balanced' : meal?.diets?.includes(diet);
+    const hasAllergen = (meal?.allergens || []).some((value) =>
+      allergens.some((allergen) => allergen.toLowerCase() === String(value).toLowerCase()));
+    return Boolean(meal) && fitsDiet && !hasAllergen;
+  }));
+}
