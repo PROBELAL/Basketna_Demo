@@ -45,7 +45,6 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition, user }) {
   }, []);
 
   useEffect(() => {
-    if (!peopleValid || Object.keys(plan).length === 0) return;  useEffect(() => {
     let active = true;
     async function loadOwnMeals() {
       if (!user?._id) { setOwnMeals([]); return; }
@@ -60,7 +59,8 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition, user }) {
     return () => { active = false; };
   }, [user?._id]);
 
-
+  useEffect(() => {
+    if (!peopleValid || Object.keys(plan).length === 0) return;
     let active = true;
     async function analyze() {
       try {
@@ -265,7 +265,6 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition, user }) {
           </tbody>
         </table>
       </div>
-      {analysis ? <WeekResults analysis={analysis} meta={meta} lang={lang} />      </div>
       {ownMeals.length > 0 && <p className="muted small">{tr('own_dishes_week_hint')}</p>}
       {analysis ? <WeekResults analysis={analysis} meta={meta} lang={lang} />
         : <p className="card muted">{tr('rec_empty')}</p>}

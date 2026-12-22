@@ -130,7 +130,7 @@ export default function WeekList({ lang, week, openPlanner, userId }) {
         <p className="muted small">{tr('tick_hint')}</p>
       </div>
 
-      {list.aisles.map((aisle) => (      {list.ownItems?.length > 0 && <div className="card">
+      {list.ownItems?.length > 0 && <div className="card">
         <h3>⭐ {tr('my_dishes')}</h3>
         <ul className={styles.list}>{list.ownItems.map((item) => (
           <li key={item.key}><label><input type="checkbox" checked={isTicked(item.key)} onChange={() => tick(item.key)} />
@@ -156,7 +156,7 @@ export default function WeekList({ lang, week, openPlanner, userId }) {
                       {line.leftover > 0.0005 && ` · ${tr('leftover', {
                         amount: Number(line.leftover.toFixed(2)),
                         unit: unit(line.staple),
-                      })}`}
+                      })`}
                     </small>
                   </span>
                   <span className={styles.cost}>
@@ -170,7 +170,6 @@ export default function WeekList({ lang, week, openPlanner, userId }) {
           </ul>
         </div>
       ))}
-
       {list.outside.some((item) => item.staple === 'bread_baladi') && (
         <div className="card">
           <h3>{tr('bakery')}</h3>
