@@ -384,7 +384,7 @@ const texts = {
   about_start: ['Start planning', 'ابدأ التخطيط'],
   guest_bmi_history: ['Sign in to view your saved BMI and calorie history.', 'سجّل الدخول علشان تشوف سجل حسابات كتلة الجسم والسعرات المحفوظ.'],
   guest_my_list: ['Sign in to view and manage your personal shopping list.', 'سجّل الدخول علشان تشوف وتدير قائمة مشترياتك الشخصية.'],
-  guest_nutrition_note: ['Your choices stay in this session. Sign in to keep them with your account.', 'اختياراتك بتفضل محفوظة في الجلسة دي. سجّل الدخول علشان تحتفظ بيها مع حسابك.'],
+  guest_nutrition_note: ['Your choices stay in memory only while you are signed out.', 'اختياراتك بتفضل في الذاكرة بس طول ما أنت مش مسجل الدخول.'],
   show_password: ['Show password', 'إظهار كلمة المرور'],
   hide_password: ['Hide password', 'إخفاء كلمة المرور'],
   dishes_no_match: ['No dishes match your search.', 'مفيش أطباق مطابقة لبحثك.'],
