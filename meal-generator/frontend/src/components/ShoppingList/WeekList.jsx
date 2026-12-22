@@ -27,7 +27,7 @@ export default function WeekList({ lang, week, openPlanner, userId }) {
           apiFetch('/api/shopping-lists/week', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ plan, people, shop }),
+            body: JSON.stringify({ plan, people, shop, allergens: week.allergens || [] }),
           }),
         ]);
         const metaData = await metaResponse.json();
@@ -130,6 +130,16 @@ export default function WeekList({ lang, week, openPlanner, userId }) {
         <p className="muted small">{tr('tick_hint')}</p>
       </div>
 
+      {list.aisles.map((aisle) => (      {list.ownItems?.length > 0 && <div className="card">
+        <h3>⭐ {tr('my_dishes')}</h3>
+        <ul className={styles.list}>{list.ownItems.map((item) => (
+          <li key={item.key}><label><input type="checkbox" checked={isTicked(item.key)} onChange={() => tick(item.key)} />
+            <span className={styles.name}>{lang === 'ar' ? item.nameAr || item.nameEn : item.nameEn}
+              <small className={styles.detail}>{tr('servings', { n: item.servings })}</small></span>
+            <span className={styles.cost}>≈ {money(item.cost)} {tr('egp')}</span>
+          </label></li>
+        ))}</ul><p className="muted small">{tr('own_dishes_list_note')}</p>
+      </div>}
       {list.aisles.map((aisle) => (
         <div key={aisle.aisle} className="card">
           <h3>{tr(`aisle_${aisle.aisle}`)}</h3>
