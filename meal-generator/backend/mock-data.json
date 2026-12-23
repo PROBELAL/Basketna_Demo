@@ -17,49 +17,56 @@
     "name_ar": "الخبز والحبوب والأرز والمكرونة والبطاطس",
     "name_en": "Bread, cereals, rice, pasta (grain group)",
     "daily_servings_adult": "180 g-equivalents per day (6 x 30 g): 90 g-eq whole grains + 90 g-eq other grains",
-    "serving_definition": "30 g-equivalent = 1 slice bread; 1 cup dry cereal; 1/2 cup cooked rice, pasta, bulgur or cereal (cup = 240 ml)"
+    "serving_definition": "30 g-equivalent = 1 slice bread; 1 cup dry cereal; 1/2 cup cooked rice, pasta, bulgur or cereal (cup = 240 ml)",
+    "emoji": "🌾"
    },
    {
     "key": "vegetables",
     "name_ar": "الخضروات",
     "name_en": "Vegetables",
     "daily_servings_adult": "2 1/2 cup-equivalents (5 servings) per day. Weekly: dark green 3 cups (e.g. molokhia), orange 2 cups, legumes 3 cups (fava, lentils, chickpeas), starchy 3 cups (potatoes), other 6.5 cups",
-    "serving_definition": "1 serving (1/2 cup-eq) = 1/2 cup cut-up raw or cooked vegetable; 1 cup raw leafy vegetable; 1/2 cup vegetable juice"
+    "serving_definition": "1 serving (1/2 cup-eq) = 1/2 cup cut-up raw or cooked vegetable; 1 cup raw leafy vegetable; 1/2 cup vegetable juice",
+    "emoji": "🥬"
    },
    {
     "key": "fruit",
     "name_ar": "الفاكهة",
     "name_en": "Fruit",
     "daily_servings_adult": "2 cup-equivalents (4 servings) per day",
-    "serving_definition": "1 serving = 1/2 cup fresh fruit; 1 medium fruit; 1/2 cup fresh fruit juice; 1/4 cup dried fruit"
+    "serving_definition": "1 serving = 1/2 cup fresh fruit; 1 medium fruit; 1/2 cup fresh fruit juice; 1/4 cup dried fruit",
+    "emoji": "🍎"
    },
    {
     "key": "meat_beans",
     "name_ar": "اللحوم والدواجن والأسماك والبقول الجافة والبيض",
     "name_en": "Meat, poultry, fish, dried beans and eggs",
     "daily_servings_adult": "160 g-equivalents per day. Also: red meat 1-2 times/week, poultry 2-3 times/week, pulses at least 3 times/week, fish at least twice a week",
-    "serving_definition": "30 g-equivalent = 30 g cooked lean meat, poultry or fish; 1 egg; 1/4 cup cooked dry beans (e.g. ful medames, koshari lentils); 15 g nuts or seeds"
+    "serving_definition": "30 g-equivalent = 30 g cooked lean meat, poultry or fish; 1 egg; 1/4 cup cooked dry beans (e.g. ful medames, koshari lentils); 15 g nuts or seeds",
+    "emoji": "🍗"
    },
    {
     "key": "milk",
     "name_ar": "الألبان ومنتجاتها",
     "name_en": "Milk and dairy products",
     "daily_servings_adult": "3 cup-equivalents per day (preferably low fat)",
-    "serving_definition": "1 cup-eq = 1 cup low-fat milk or yogurt; 45 g low-fat natural/white cheese; 60 g low-fat processed cheese; 8 tbsp low-fat labneh"
+    "serving_definition": "1 cup-eq = 1 cup low-fat milk or yogurt; 45 g low-fat natural/white cheese; 60 g low-fat processed cheese; 8 tbsp low-fat labneh",
+    "emoji": "🥛"
    },
    {
     "key": "oils",
     "name_ar": "الزيوت",
     "name_en": "Oils",
     "daily_servings_adult": "24 g (6 tsp) per day",
-    "serving_definition": "1 tsp-eq = 1 tsp vegetable oil; 1 tbsp low-fat mayonnaise; 2 tbsp light salad dressing; 1 tbsp soft margarine"
+    "serving_definition": "1 tsp-eq = 1 tsp vegetable oil; 1 tbsp low-fat mayonnaise; 2 tbsp light salad dressing; 1 tbsp soft margarine",
+    "emoji": "🫒"
    },
    {
     "key": "discretionary",
     "name_ar": "الدهون والسكريات (سعرات اختيارية)",
     "name_en": "Foods containing fat / sugar (discretionary calories)",
     "daily_servings_adult": "267 kcal (1.1 MJ) per day: solid fat 18 g; added sugars 8 tsp",
-    "serving_definition": "1 tbsp added sugar = 1 tbsp jam or honey = 1 cup lemonade"
+    "serving_definition": "1 tbsp added sugar = 1 tbsp jam or honey = 1 cup lemonade",
+    "emoji": "🍬"
    }
   ],
   "corrections": [
@@ -81,8 +88,10 @@
    "nutrition/chicken: Nutrition counts about 680 g of meat and skin per kg of whole chicken (bones excluded, approximate).",
    "nutrition/tilapia: Nutrition counts about 450 g of flesh per kg of whole tilapia (head, bones and skin excluded, approximate).",
    "nutrition/tea: Set to zero: the leaves are brewed, not eaten, so brewed tea adds almost nothing.",
-   "meal/baba_ghanoug: Research listed 83 g tahini and 110 g onion per serving; set to a typical 20 g tahini, no onion."
-  ]
+   "meal/baba_ghanoug: Research listed 83 g tahini and 110 g onion per serving; set to a typical 20 g tahini, no onion.",
+   "meals: serving sizes of ful_tomato_onion, shakshuka, cheese_stuffed_tomatoes, fried_tilapia_rice, mahshi_kousa, eggah, lentil_soup, yogurt_banana, yogurt_cucumber, bananas_plate, grilled_tilapia_salad were adjusted to realistic adult servings (whole eggs, enough fish, a full dinner). They no longer match the amounts in the linked recipe exactly. Prices were not changed."
+  ],
+  "meals_note": "200 meals. Meals with a source_url follow that recipe (some servings were adjusted, see corrections). Meals without one are common home dishes with estimated amounts, using only ingredients that have recorded shop prices."
  },
  "shops": [
   {
@@ -92,7 +101,8 @@
    "kind": "hypermarket",
    "in_comparison": 1,
    "website": "https://www.carrefouregypt.com",
-   "notes": "Every direct WebFetch of carrefouregypt.com timed out (product, category and search pages), so most Carrefour prices come from the Carrefour store page on talabat.com: Carrefour Heliopolis - Ismailia Square, Cairo, store id 785467. That page could be fetched in full. Its prices matched carrefouregypt.com search snippets wherever I compared them: Crystal Sunflower Oil 700ml 77.50, 1.6L 173.99 and 5L 528.50; Crystal Ghee 350g 48.99, 700g 91.99, 1.5kg 180.99 and 2.5kg 288.99; Dolphin Shredded Tuna 140g 31.99; Afia Shredded Tuna 140g 29.50; Sunshine Express Shredded Tuna 150g 34.99. Yogurt comes f"
+   "notes": "Every direct WebFetch of carrefouregypt.com timed out (product, category and search pages), so most Carrefour prices come from the Carrefour store page on talabat.com: Carrefour Heliopolis - Ismailia Square, Cairo, store id 785467. That page could be fetched in full. Its prices matched carrefouregypt.com search snippets wherever I compared them: Crystal Sunflower Oil 700ml 77.50, 1.6L 173.99 and 5L 528.50; Crystal Ghee 350g 48.99, 700g 91.99, 1.5kg 180.99 and 2.5kg 288.99; Dolphin Shredded Tuna 140g 31.99; Afia Shredded Tuna 140g 29.50; Sunshine Express Shredded Tuna 150g 34.99. Yogurt comes f",
+   "emoji": "🛒"
   },
   {
    "key": "talabat_mart_eg",
@@ -101,7 +111,8 @@
    "kind": "online_grocer",
    "in_comparison": 1,
    "website": "https://www.talabat.com/egypt",
-   "notes": "Category pages could be fetched. I used the Heliopolis - Hegaz Square branch (619849) and the Agouza branch (615752), which displays as Zamalek - Opera House. Frozen vegetables come from the El Teraa Road branch (662546), because the two main branches list none. Spot-checked prices were identical across branches, e.g. El Nour Onion White 1kg 36.25 and El Nour Potatoes 2kg 69.44. Every listing shows 'only 0 items in stock'. This looks like a placeholder in the server-rendered page, not real stock."
+   "notes": "Category pages could be fetched. I used the Heliopolis - Hegaz Square branch (619849) and the Agouza branch (615752), which displays as Zamalek - Opera House. Frozen vegetables come from the El Teraa Road branch (662546), because the two main branches list none. Spot-checked prices were identical across branches, e.g. El Nour Onion White 1kg 36.25 and El Nour Potatoes 2kg 69.44. Every listing shows 'only 0 items in stock'. This looks like a placeholder in the server-rendered page, not real stock.",
+   "emoji": "🛵"
   },
   {
    "key": "metro_market_eg",
@@ -110,7 +121,8 @@
    "kind": "supermarket",
    "in_comparison": 1,
    "website": "https://www.metro-markets.com",
-   "notes": "Search pages (metro-markets.com/search?key=...) are server-rendered and show the shelf price and any promo price. The online catalog search turned up no cooking oil, fresh beef, dry fava or dry chickpeas. Prices are for the site's default branch on 2026-10-24."
+   "notes": "Search pages (metro-markets.com/search?key=...) are server-rendered and show the shelf price and any promo price. The online catalog search turned up no cooking oil, fresh beef, dry fava or dry chickpeas. Prices are for the site's default branch on 2026-10-24.",
+   "emoji": "🛒"
   },
   {
    "key": "spinneys_eg",
@@ -119,7 +131,8 @@
    "kind": "supermarket",
    "in_comparison": 1,
    "website": "https://spinneys-egypt.com",
-   "notes": "Prices come from the site's public catalog API (Magento GraphQL), cross-checked against product pages (HTTP 200, titles match). Many produce items are listed more than once at different prices; explicit '- KG' or per-kg listings were chosen. Value is Spinneys' budget brand."
+   "notes": "Prices come from the site's public catalog API (Magento GraphQL), cross-checked against product pages (HTTP 200, titles match). Many produce items are listed more than once at different prices; explicit '- KG' or per-kg listings were chosen. Value is Spinneys' budget brand.",
+   "emoji": "🛒"
   },
   {
    "key": "gourmet_eg",
@@ -128,7 +141,8 @@
    "kind": "supermarket",
    "in_comparison": 1,
    "website": "https://gourmetegypt.com",
-   "notes": "Premium chain. Prices come from the public GraphQL catalog plus product pages. For items sold by weight (meat, chicken, some produce) the catalog gives a per-kg list price, while the product page shows the price of the default weight option."
+   "notes": "Premium chain. Prices come from the public GraphQL catalog plus product pages. For items sold by weight (meat, chicken, some produce) the catalog gives a per-kg list price, while the product page shows the price of the default weight option.",
+   "emoji": "🛍️"
   },
   {
    "key": "tamween_ration",
@@ -137,7 +151,8 @@
    "kind": "government",
    "in_comparison": 0,
    "website": null,
-   "notes": "Ministry of Supply ration-card prices as reported in the press (banker.news). No official ministry page was fetched."
+   "notes": "Ministry of Supply ration-card prices as reported in the press (banker.news). No official ministry page was fetched.",
+   "emoji": "🎟️"
   },
   {
    "key": "moe_outlets",
@@ -146,7 +161,8 @@
    "kind": "government",
    "in_comparison": 0,
    "website": null,
-   "notes": "Ministry outlet prices open to everyone, separate from ration-card allocations. Reported by banker.news on 2026-10-20."
+   "notes": "Ministry outlet prices open to everyone, separate from ration-card allocations. Reported by banker.news on 2026-10-20.",
+   "emoji": "🏛️"
   },
   {
    "key": "idsc_market_avg",
@@ -155,7 +171,8 @@
    "kind": "government",
    "in_comparison": 0,
    "website": null,
-   "notes": "Daily average retail prices per kg from the Cabinet IDSC, republished by Arab Finance."
+   "notes": "Daily average retail prices per kg from the Cabinet IDSC, republished by Arab Finance.",
+   "emoji": "📊"
   },
   {
    "key": "obour_market",
@@ -164,7 +181,8 @@
    "kind": "wholesale_market",
    "in_comparison": 0,
    "website": "https://www.oboormarket.org.eg",
-   "notes": "The official site refused the connection (ECONNREFUSED). Daily wholesale ranges come from banker.news reports dated 2026-10-23. price_egp is the low end of each range; the full range is in each note."
+   "notes": "The official site refused the connection (ECONNREFUSED). Daily wholesale ranges come from banker.news reports dated 2026-10-23. price_egp is the low end of each range; the full range is in each note.",
+   "emoji": "🥬"
   },
   {
    "key": "kazyon_eg",
@@ -173,7 +191,8 @@
    "kind": "discounter",
    "website": "https://kazyon.com",
    "notes": "Discount chain with no online prices; record prices by shop visit.",
-   "in_comparison": 1
+   "in_comparison": 1,
+   "emoji": "🛍️"
   },
   {
    "key": "local_baqala",
@@ -181,7 +200,8 @@
    "name_en": "Neighborhood grocer",
    "kind": "independent",
    "notes": "Record prices by shop visit.",
-   "in_comparison": 1
+   "in_comparison": 1,
+   "emoji": "🏪"
   },
   {
    "key": "local_souq",
@@ -189,7 +209,8 @@
    "name_en": "Vegetable market",
    "kind": "market",
    "notes": "Record produce prices by visit; prices are often negotiated, so note the asking price.",
-   "in_comparison": 1
+   "in_comparison": 1,
+   "emoji": "🥬"
   }
  ],
  "staples": [
@@ -210,7 +231,8 @@
     "fiber_g": 1.4,
     "iron_mg": 0.8
    },
-   "nutrition_source": "USDA FDC SR Legacy 169760 'Rice, white, medium-grain, raw, unenriched' https://fdc.nal.usda.gov/food-details/169760/nutrients (fiber from FDC 168879 'Rice, white, medium-grain, raw, enriched' https://fdc.nal.usda.gov/food-details/168879/nutrients because 169760 has no fiber value)"
+   "nutrition_source": "USDA FDC SR Legacy 169760 'Rice, white, medium-grain, raw, unenriched' https://fdc.nal.usda.gov/food-details/169760/nutrients (fiber from FDC 168879 'Rice, white, medium-grain, raw, enriched' https://fdc.nal.usda.gov/food-details/168879/nutrients because 169760 has no fiber value)",
+   "emoji": "🍚"
   },
   {
    "key": "pasta",
@@ -229,7 +251,8 @@
     "fiber_g": 3.2,
     "iron_mg": 1.3
    },
-   "nutrition_source": "USDA FDC SR Legacy 168927 'Pasta, dry, unenriched' https://fdc.nal.usda.gov/food-details/168927/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 168927 'Pasta, dry, unenriched' https://fdc.nal.usda.gov/food-details/168927/nutrients",
+   "emoji": "🍝"
   },
   {
    "key": "vermicelli",
@@ -248,7 +271,8 @@
     "fiber_g": 3.2,
     "iron_mg": 1.3
    },
-   "nutrition_source": "USDA FDC SR Legacy 168927 'Pasta, dry, unenriched' (used for wheat vermicelli/sha'reya) https://fdc.nal.usda.gov/food-details/168927/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 168927 'Pasta, dry, unenriched' (used for wheat vermicelli/sha'reya) https://fdc.nal.usda.gov/food-details/168927/nutrients",
+   "emoji": "🍜"
   },
   {
    "key": "flour",
@@ -267,7 +291,8 @@
     "fiber_g": 2.7,
     "iron_mg": 1.17
    },
-   "nutrition_source": "USDA FDC SR Legacy 169761 'Wheat flour, white, all-purpose, unenriched' https://fdc.nal.usda.gov/food-details/169761/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 169761 'Wheat flour, white, all-purpose, unenriched' https://fdc.nal.usda.gov/food-details/169761/nutrients",
+   "emoji": "🌾"
   },
   {
    "key": "bread_baladi",
@@ -286,7 +311,8 @@
     "fiber_g": 6.1,
     "iron_mg": 3.06
    },
-   "nutrition_source": "USDA FDC SR Legacy 174916 'Bread, pita, whole-wheat' (closest to baladi bread) https://fdc.nal.usda.gov/food-details/174916/nutrients ; loaf weight 80 g = largest unsubsidized 'سياحي حر' size (max 2 EGP) under Ministerial Directive 5/2026, Masrawy 12 Mar 2026 https://www.masrawy.com/news/news_egypt/details/2026/3/12/2956354"
+   "nutrition_source": "USDA FDC SR Legacy 174916 'Bread, pita, whole-wheat' (closest to baladi bread) https://fdc.nal.usda.gov/food-details/174916/nutrients ; loaf weight 80 g = largest unsubsidized 'سياحي حر' size (max 2 EGP) under Ministerial Directive 5/2026, Masrawy 12 Mar 2026 https://www.masrawy.com/news/news_egypt/details/2026/3/12/2956354",
+   "emoji": "🫓"
   },
   {
    "key": "bread_subsidized",
@@ -305,7 +331,8 @@
     "fiber_g": 6.1,
     "iron_mg": 3.06
    },
-   "nutrition_source": "USDA FDC SR Legacy 174916 'Bread, pita, whole-wheat' https://fdc.nal.usda.gov/food-details/174916/nutrients ; official subsidized loaf weight 90 g at 20 piasters ('يبلغ سعر الرغيف 20 قرشًا بوزن 90 جرامًا'), Banker.news 28 Jun 2026 https://www.banker.news/142003 (90 g standard set when the loaf was cut from 110 g: https://almalnews.com/818843/)"
+   "nutrition_source": "USDA FDC SR Legacy 174916 'Bread, pita, whole-wheat' https://fdc.nal.usda.gov/food-details/174916/nutrients ; official subsidized loaf weight 90 g at 20 piasters ('يبلغ سعر الرغيف 20 قرشًا بوزن 90 جرامًا'), Banker.news 28 Jun 2026 https://www.banker.news/142003 (90 g standard set when the loaf was cut from 110 g: https://almalnews.com/818843/)",
+   "emoji": "🫓"
   },
   {
    "key": "fava_dry",
@@ -324,7 +351,8 @@
     "fiber_g": 25,
     "iron_mg": 6.7
    },
-   "nutrition_source": "USDA FDC SR Legacy 175205 'Broadbeans (fava beans), mature seeds, raw' https://fdc.nal.usda.gov/food-details/175205/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 175205 'Broadbeans (fava beans), mature seeds, raw' https://fdc.nal.usda.gov/food-details/175205/nutrients",
+   "emoji": "🫘"
   },
   {
    "key": "fava_canned",
@@ -343,7 +371,8 @@
     "fiber_g": 3.7,
     "iron_mg": 1
    },
-   "nutrition_source": "USDA FDC SR Legacy 173754 'Broadbeans (fava beans), mature seeds, canned' https://fdc.nal.usda.gov/food-details/173754/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 173754 'Broadbeans (fava beans), mature seeds, canned' https://fdc.nal.usda.gov/food-details/173754/nutrients",
+   "emoji": "🫘"
   },
   {
    "key": "lentils_yellow",
@@ -362,7 +391,8 @@
     "fiber_g": 10.8,
     "iron_mg": 7.39
    },
-   "nutrition_source": "USDA FDC SR Legacy 174284 'Lentils, pink or red, raw' (split red lentils sold in Egypt as عدس أصفر) https://fdc.nal.usda.gov/food-details/174284/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 174284 'Lentils, pink or red, raw' (split red lentils sold in Egypt as عدس أصفر) https://fdc.nal.usda.gov/food-details/174284/nutrients",
+   "emoji": "🫘"
   },
   {
    "key": "lentils_brown",
@@ -381,7 +411,8 @@
     "fiber_g": 10.7,
     "iron_mg": 6.51
    },
-   "nutrition_source": "USDA FDC SR Legacy 172420 'Lentils, raw' https://fdc.nal.usda.gov/food-details/172420/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 172420 'Lentils, raw' https://fdc.nal.usda.gov/food-details/172420/nutrients",
+   "emoji": "🫘"
   },
   {
    "key": "chickpeas",
@@ -400,7 +431,8 @@
     "fiber_g": 12.2,
     "iron_mg": 4.31
    },
-   "nutrition_source": "USDA FDC SR Legacy 173756 'Chickpeas (garbanzo beans, bengal gram), mature seeds, raw' https://fdc.nal.usda.gov/food-details/173756/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 173756 'Chickpeas (garbanzo beans, bengal gram), mature seeds, raw' https://fdc.nal.usda.gov/food-details/173756/nutrients",
+   "emoji": "🫘"
   },
   {
    "key": "tomatoes",
@@ -419,7 +451,8 @@
     "fiber_g": 1.2,
     "iron_mg": 0.27
    },
-   "nutrition_source": "USDA FDC SR Legacy 170457 'Tomatoes, red, ripe, raw, year round average' https://fdc.nal.usda.gov/food-details/170457/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 170457 'Tomatoes, red, ripe, raw, year round average' https://fdc.nal.usda.gov/food-details/170457/nutrients",
+   "emoji": "🍅"
   },
   {
    "key": "onions",
@@ -438,7 +471,8 @@
     "fiber_g": 1.7,
     "iron_mg": 0.21
    },
-   "nutrition_source": "USDA FDC SR Legacy 170000 'Onions, raw' https://fdc.nal.usda.gov/food-details/170000/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 170000 'Onions, raw' https://fdc.nal.usda.gov/food-details/170000/nutrients",
+   "emoji": "🧅"
   },
   {
    "key": "potatoes",
@@ -457,7 +491,8 @@
     "fiber_g": 2.1,
     "iron_mg": 0.81
    },
-   "nutrition_source": "USDA FDC SR Legacy 170026 'Potatoes, flesh and skin, raw' https://fdc.nal.usda.gov/food-details/170026/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 170026 'Potatoes, flesh and skin, raw' https://fdc.nal.usda.gov/food-details/170026/nutrients",
+   "emoji": "🥔"
   },
   {
    "key": "garlic",
@@ -476,7 +511,8 @@
     "fiber_g": 2.1,
     "iron_mg": 1.7
    },
-   "nutrition_source": "USDA FDC SR Legacy 169230 'Garlic, raw' https://fdc.nal.usda.gov/food-details/169230/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 169230 'Garlic, raw' https://fdc.nal.usda.gov/food-details/169230/nutrients",
+   "emoji": "🧄"
   },
   {
    "key": "cucumbers",
@@ -495,7 +531,8 @@
     "fiber_g": 0.5,
     "iron_mg": 0.28
    },
-   "nutrition_source": "USDA FDC SR Legacy 168409 'Cucumber, with peel, raw' https://fdc.nal.usda.gov/food-details/168409/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 168409 'Cucumber, with peel, raw' https://fdc.nal.usda.gov/food-details/168409/nutrients",
+   "emoji": "🥒"
   },
   {
    "key": "bell_peppers",
@@ -514,7 +551,8 @@
     "fiber_g": 1.7,
     "iron_mg": 0.34
    },
-   "nutrition_source": "USDA FDC SR Legacy 170427 'Peppers, sweet, green, raw' https://fdc.nal.usda.gov/food-details/170427/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 170427 'Peppers, sweet, green, raw' https://fdc.nal.usda.gov/food-details/170427/nutrients",
+   "emoji": "🫑"
   },
   {
    "key": "eggplant",
@@ -533,7 +571,8 @@
     "fiber_g": 3,
     "iron_mg": 0.23
    },
-   "nutrition_source": "USDA FDC SR Legacy 169228 'Eggplant, raw' https://fdc.nal.usda.gov/food-details/169228/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 169228 'Eggplant, raw' https://fdc.nal.usda.gov/food-details/169228/nutrients",
+   "emoji": "🍆"
   },
   {
    "key": "zucchini",
@@ -552,7 +591,8 @@
     "fiber_g": 1,
     "iron_mg": 0.37
    },
-   "nutrition_source": "USDA FDC SR Legacy 169291 'Squash, summer, zucchini, includes skin, raw' https://fdc.nal.usda.gov/food-details/169291/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 169291 'Squash, summer, zucchini, includes skin, raw' https://fdc.nal.usda.gov/food-details/169291/nutrients",
+   "emoji": "🥒"
   },
   {
    "key": "okra_frozen",
@@ -571,7 +611,8 @@
     "fiber_g": 2.2,
     "iron_mg": 0.57
    },
-   "nutrition_source": "USDA FDC SR Legacy 169262 'Okra, frozen, unprepared' https://fdc.nal.usda.gov/food-details/169262/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 169262 'Okra, frozen, unprepared' https://fdc.nal.usda.gov/food-details/169262/nutrients",
+   "emoji": "🌱"
   },
   {
    "key": "molokhia_frozen",
@@ -590,7 +631,8 @@
     "fiber_g": 5.9,
     "iron_mg": 1
    },
-   "nutrition_source": "Standard Tables of Food Composition in Japan (MEXT, 8th rev. 2023 suppl.) item 06293 'モロヘイヤ 茎葉 生' (molokhia leaves, raw) https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06293_7 ; USDA FDC 168419 'Jute, potherb, raw' has no fiber value (34 kcal, 4.65 g protein, 4.76 mg iron)"
+   "nutrition_source": "Standard Tables of Food Composition in Japan (MEXT, 8th rev. 2023 suppl.) item 06293 'モロヘイヤ 茎葉 生' (molokhia leaves, raw) https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06293_7 ; USDA FDC 168419 'Jute, potherb, raw' has no fiber value (34 kcal, 4.65 g protein, 4.76 mg iron)",
+   "emoji": "🥬"
   },
   {
    "key": "peas_carrots_frozen",
@@ -609,7 +651,8 @@
     "fiber_g": 3.4,
     "iron_mg": 1.09
    },
-   "nutrition_source": "USDA FDC SR Legacy 170425 'Peas and carrots, frozen, unprepared' https://fdc.nal.usda.gov/food-details/170425/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 170425 'Peas and carrots, frozen, unprepared' https://fdc.nal.usda.gov/food-details/170425/nutrients",
+   "emoji": "🥕"
   },
   {
    "key": "green_beans_frozen",
@@ -628,7 +671,8 @@
     "fiber_g": 2.6,
     "iron_mg": 0.85
    },
-   "nutrition_source": "USDA FDC SR Legacy 169962 'Beans, snap, green, frozen, all styles, unprepared' https://fdc.nal.usda.gov/food-details/169962/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 169962 'Beans, snap, green, frozen, all styles, unprepared' https://fdc.nal.usda.gov/food-details/169962/nutrients",
+   "emoji": "🫛"
   },
   {
    "key": "carrots",
@@ -647,7 +691,8 @@
     "fiber_g": 2.8,
     "iron_mg": 0.3
    },
-   "nutrition_source": "USDA FDC SR Legacy 170393 'Carrots, raw' https://fdc.nal.usda.gov/food-details/170393/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 170393 'Carrots, raw' https://fdc.nal.usda.gov/food-details/170393/nutrients",
+   "emoji": "🥕"
   },
   {
    "key": "lemons",
@@ -666,7 +711,8 @@
     "fiber_g": 2.8,
     "iron_mg": 0.6
    },
-   "nutrition_source": "USDA FDC SR Legacy 167746 'Lemons, raw, without peel' https://fdc.nal.usda.gov/food-details/167746/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 167746 'Lemons, raw, without peel' https://fdc.nal.usda.gov/food-details/167746/nutrients",
+   "emoji": "🍋"
   },
   {
    "key": "bananas",
@@ -685,7 +731,8 @@
     "fiber_g": 2.6,
     "iron_mg": 0.26
    },
-   "nutrition_source": "USDA FDC SR Legacy 173944 'Bananas, raw' https://fdc.nal.usda.gov/food-details/173944/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 173944 'Bananas, raw' https://fdc.nal.usda.gov/food-details/173944/nutrients",
+   "emoji": "🍌"
   },
   {
    "key": "oranges",
@@ -704,7 +751,8 @@
     "fiber_g": 2.4,
     "iron_mg": 0.1
    },
-   "nutrition_source": "USDA FDC SR Legacy 169097 'Oranges, raw, all commercial varieties' https://fdc.nal.usda.gov/food-details/169097/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 169097 'Oranges, raw, all commercial varieties' https://fdc.nal.usda.gov/food-details/169097/nutrients",
+   "emoji": "🍊"
   },
   {
    "key": "eggs",
@@ -723,7 +771,8 @@
     "fiber_g": 0,
     "iron_mg": 1.75
    },
-   "nutrition_source": "USDA FDC SR Legacy 171287 'Egg, whole, raw, fresh' https://fdc.nal.usda.gov/food-details/171287/nutrients ; piece weight = FDC portion '1 large = 50 g' (medium 44 g, extra large 56 g)"
+   "nutrition_source": "USDA FDC SR Legacy 171287 'Egg, whole, raw, fresh' https://fdc.nal.usda.gov/food-details/171287/nutrients ; piece weight = FDC portion '1 large = 50 g' (medium 44 g, extra large 56 g)",
+   "emoji": "🥚"
   },
   {
    "key": "chicken",
@@ -742,7 +791,8 @@
     "fiber_g": 0,
     "iron_mg": 0.9
    },
-   "nutrition_source": "USDA FDC SR Legacy 171447 'Chicken, broilers or fryers, meat and skin, raw' https://fdc.nal.usda.gov/food-details/171447/nutrients Nutrition counts about 680 g of meat and skin per kg of whole chicken (bones excluded, approximate)."
+   "nutrition_source": "USDA FDC SR Legacy 171447 'Chicken, broilers or fryers, meat and skin, raw' https://fdc.nal.usda.gov/food-details/171447/nutrients Nutrition counts about 680 g of meat and skin per kg of whole chicken (bones excluded, approximate).",
+   "emoji": "🍗"
   },
   {
    "key": "beef",
@@ -761,7 +811,8 @@
     "fiber_g": 0,
     "iron_mg": 2.04
    },
-   "nutrition_source": "USDA FDC SR Legacy 174757 'Beef, composite of trimmed retail cuts, separable lean and fat, trimmed to 0\" fat, all grades, raw' https://fdc.nal.usda.gov/food-details/174757/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 174757 'Beef, composite of trimmed retail cuts, separable lean and fat, trimmed to 0\" fat, all grades, raw' https://fdc.nal.usda.gov/food-details/174757/nutrients",
+   "emoji": "🥩"
   },
   {
    "key": "minced_beef",
@@ -780,7 +831,8 @@
     "fiber_g": 0,
     "iron_mg": 1.94
    },
-   "nutrition_source": "USDA FDC SR Legacy 174036 'Beef, ground, 80% lean meat / 20% fat, raw' https://fdc.nal.usda.gov/food-details/174036/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 174036 'Beef, ground, 80% lean meat / 20% fat, raw' https://fdc.nal.usda.gov/food-details/174036/nutrients",
+   "emoji": "🥩"
   },
   {
    "key": "tilapia",
@@ -799,7 +851,8 @@
     "fiber_g": 0,
     "iron_mg": 0.56
    },
-   "nutrition_source": "USDA FDC SR Legacy 175176 'Fish, tilapia, raw' https://fdc.nal.usda.gov/food-details/175176/nutrients Nutrition counts about 450 g of flesh per kg of whole tilapia (head, bones and skin excluded, approximate)."
+   "nutrition_source": "USDA FDC SR Legacy 175176 'Fish, tilapia, raw' https://fdc.nal.usda.gov/food-details/175176/nutrients Nutrition counts about 450 g of flesh per kg of whole tilapia (head, bones and skin excluded, approximate).",
+   "emoji": "🐟"
   },
   {
    "key": "tuna_canned",
@@ -818,7 +871,8 @@
     "fiber_g": 0,
     "iron_mg": 1.39
    },
-   "nutrition_source": "USDA FDC SR Legacy 173708 'Fish, tuna, light, canned in oil, drained solids' https://fdc.nal.usda.gov/food-details/173708/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 173708 'Fish, tuna, light, canned in oil, drained solids' https://fdc.nal.usda.gov/food-details/173708/nutrients",
+   "emoji": "🐟"
   },
   {
    "key": "white_cheese",
@@ -837,7 +891,8 @@
     "fiber_g": 0,
     "iron_mg": 0.65
    },
-   "nutrition_source": "USDA FDC SR Legacy 173420 'Cheese, feta' (closest to Domiati-type white cheese) https://fdc.nal.usda.gov/food-details/173420/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 173420 'Cheese, feta' (closest to Domiati-type white cheese) https://fdc.nal.usda.gov/food-details/173420/nutrients",
+   "emoji": "🧀"
   },
   {
    "key": "milk",
@@ -856,7 +911,8 @@
     "fiber_g": 0,
     "iron_mg": 0.03
    },
-   "nutrition_source": "USDA FDC SR Legacy 171265 'Milk, whole, 3.25% milkfat, with added vitamin D' https://fdc.nal.usda.gov/food-details/171265/nutrients (per 100 g; 1 cup = 244 g)"
+   "nutrition_source": "USDA FDC SR Legacy 171265 'Milk, whole, 3.25% milkfat, with added vitamin D' https://fdc.nal.usda.gov/food-details/171265/nutrients (per 100 g; 1 cup = 244 g)",
+   "emoji": "🥛"
   },
   {
    "key": "yogurt",
@@ -875,7 +931,8 @@
     "fiber_g": 0,
     "iron_mg": 0.05
    },
-   "nutrition_source": "USDA FDC SR Legacy 171284 'Yogurt, plain, whole milk' https://fdc.nal.usda.gov/food-details/171284/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 171284 'Yogurt, plain, whole milk' https://fdc.nal.usda.gov/food-details/171284/nutrients",
+   "emoji": "🥣"
   },
   {
    "key": "oil",
@@ -894,7 +951,8 @@
     "fiber_g": 0,
     "iron_mg": 0
    },
-   "nutrition_source": "USDA FDC SR Legacy 171025 'Oil, sunflower, linoleic, (approx. 65%)' https://fdc.nal.usda.gov/food-details/171025/nutrients (per 100 g; 1 tbsp = 13.6 g, 1 cup = 218 g)"
+   "nutrition_source": "USDA FDC SR Legacy 171025 'Oil, sunflower, linoleic, (approx. 65%)' https://fdc.nal.usda.gov/food-details/171025/nutrients (per 100 g; 1 tbsp = 13.6 g, 1 cup = 218 g)",
+   "emoji": "🫒"
   },
   {
    "key": "ghee",
@@ -913,7 +971,8 @@
     "fiber_g": 0,
     "iron_mg": 0
    },
-   "nutrition_source": "USDA FDC SR Legacy 173412 'Butter oil, anhydrous' (ghee/samna) https://fdc.nal.usda.gov/food-details/173412/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 173412 'Butter oil, anhydrous' (ghee/samna) https://fdc.nal.usda.gov/food-details/173412/nutrients",
+   "emoji": "🧈"
   },
   {
    "key": "sugar",
@@ -932,7 +991,8 @@
     "fiber_g": 0,
     "iron_mg": 0.05
    },
-   "nutrition_source": "USDA FDC SR Legacy 169655 'Sugars, granulated' https://fdc.nal.usda.gov/food-details/169655/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 169655 'Sugars, granulated' https://fdc.nal.usda.gov/food-details/169655/nutrients",
+   "emoji": "🍬"
   },
   {
    "key": "salt",
@@ -951,7 +1011,8 @@
     "fiber_g": 0,
     "iron_mg": 0.33
    },
-   "nutrition_source": "USDA FDC SR Legacy 173468 'Salt, table' https://fdc.nal.usda.gov/food-details/173468/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 173468 'Salt, table' https://fdc.nal.usda.gov/food-details/173468/nutrients",
+   "emoji": "🧂"
   },
   {
    "key": "tea",
@@ -970,7 +1031,8 @@
     "fiber_g": 0,
     "iron_mg": 0
    },
-   "nutrition_source": "Set to zero: the leaves are brewed, not eaten, so brewed tea adds almost nothing."
+   "nutrition_source": "Set to zero: the leaves are brewed, not eaten, so brewed tea adds almost nothing.",
+   "emoji": "🍵"
   },
   {
    "key": "tomato_paste",
@@ -989,7 +1051,8 @@
     "fiber_g": 4.1,
     "iron_mg": 2.98
    },
-   "nutrition_source": "USDA FDC SR Legacy 170459 'Tomato products, canned, paste, without salt added' https://fdc.nal.usda.gov/food-details/170459/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 170459 'Tomato products, canned, paste, without salt added' https://fdc.nal.usda.gov/food-details/170459/nutrients",
+   "emoji": "🍅"
   },
   {
    "key": "tahini",
@@ -1008,7 +1071,8 @@
     "fiber_g": 9.3,
     "iron_mg": 8.95
    },
-   "nutrition_source": "USDA FDC SR Legacy 170189 'Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)' https://fdc.nal.usda.gov/food-details/170189/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 170189 'Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)' https://fdc.nal.usda.gov/food-details/170189/nutrients",
+   "emoji": "🥣"
   },
   {
    "key": "cumin",
@@ -1027,7 +1091,8 @@
     "fiber_g": 10.5,
     "iron_mg": 66.4
    },
-   "nutrition_source": "USDA FDC SR Legacy 170923 'Spices, cumin seed' https://fdc.nal.usda.gov/food-details/170923/nutrients"
+   "nutrition_source": "USDA FDC SR Legacy 170923 'Spices, cumin seed' https://fdc.nal.usda.gov/food-details/170923/nutrients",
+   "emoji": "🌿"
   }
  ],
  "meals": [
@@ -1066,7 +1131,8 @@
      "staple": "bread_baladi",
      "qty": 1
     }
-   ]
+   ],
+   "emoji": "🫘"
   },
   {
    "key": "ful_tomato_onion",
@@ -1077,7 +1143,7 @@
    "ingredients": [
     {
      "staple": "fava_canned",
-     "qty": 0.113
+     "qty": 0.25
     },
     {
      "staple": "onions",
@@ -1091,7 +1157,8 @@
      "staple": "bread_baladi",
      "qty": 1
     }
-   ]
+   ],
+   "emoji": "🫘"
   },
   {
    "key": "ful_tahini",
@@ -1120,7 +1187,8 @@
      "staple": "bread_baladi",
      "qty": 1
     }
-   ]
+   ],
+   "emoji": "🫘"
   },
   {
    "key": "taameya",
@@ -1149,7 +1217,8 @@
      "staple": "bread_baladi",
      "qty": 1
     }
-   ]
+   ],
+   "emoji": "🧆"
   },
   {
    "key": "shakshuka",
@@ -1160,7 +1229,7 @@
    "ingredients": [
     {
      "staple": "eggs",
-     "qty": 1.67
+     "qty": 2
     },
     {
      "staple": "bell_peppers",
@@ -1168,7 +1237,7 @@
     },
     {
      "staple": "tomatoes",
-     "qty": 0.041
+     "qty": 0.12
     },
     {
      "staple": "onions",
@@ -1182,7 +1251,8 @@
      "staple": "bread_baladi",
      "qty": 1
     }
-   ]
+   ],
+   "emoji": "🍳"
   },
   {
    "key": "cheese_stuffed_tomatoes",
@@ -1193,7 +1263,7 @@
    "ingredients": [
     {
      "staple": "tomatoes",
-     "qty": 0.123
+     "qty": 0.25
     },
     {
      "staple": "garlic",
@@ -1201,7 +1271,7 @@
     },
     {
      "staple": "white_cheese",
-     "qty": 0.025
+     "qty": 0.06
     },
     {
      "staple": "ghee",
@@ -1215,7 +1285,8 @@
      "staple": "bread_baladi",
      "qty": 1
     }
-   ]
+   ],
+   "emoji": "🧀"
   },
   {
    "key": "koshari",
@@ -1284,7 +1355,8 @@
      "staple": "salt",
      "qty": 0.0008
     }
-   ]
+   ],
+   "emoji": "🍛"
   },
   {
    "key": "molokhia_chicken_rice",
@@ -1325,7 +1397,8 @@
      "staple": "ghee",
      "qty": 0.0064
     }
-   ]
+   ],
+   "emoji": "🍗"
   },
   {
    "key": "bamia_beef_rice",
@@ -1378,7 +1451,8 @@
      "staple": "vermicelli",
      "qty": 0.0057
     }
-   ]
+   ],
+   "emoji": "🥘"
   },
   {
    "key": "fasolia_beef_rice",
@@ -1431,7 +1505,8 @@
      "staple": "salt",
      "qty": 0.0008
     }
-   ]
+   ],
+   "emoji": "🥘"
   },
   {
    "key": "mesaqaa",
@@ -1460,7 +1535,8 @@
      "staple": "bread_baladi",
      "qty": 1
     }
-   ]
+   ],
+   "emoji": "🍆"
   },
   {
    "key": "macarona_bechamel",
@@ -1517,7 +1593,8 @@
      "staple": "salt",
      "qty": 0.0009
     }
-   ]
+   ],
+   "emoji": "🍝"
   },
   {
    "key": "bisella_carrots_rice",
@@ -1570,7 +1647,8 @@
      "staple": "salt",
      "qty": 0.0008
     }
-   ]
+   ],
+   "emoji": "🥘"
   },
   {
    "key": "fried_tilapia_rice",
@@ -1581,7 +1659,7 @@
    "ingredients": [
     {
      "staple": "tilapia",
-     "qty": 0.145
+     "qty": 0.35
     },
     {
      "staple": "flour",
@@ -1607,7 +1685,8 @@
      "staple": "vermicelli",
      "qty": 0.0057
     }
-   ]
+   ],
+   "emoji": "🐟"
   },
   {
    "key": "potato_beef_tray_rice",
@@ -1660,7 +1739,8 @@
      "staple": "oil",
      "qty": 0.0038
     }
-   ]
+   ],
+   "emoji": "🥘"
   },
   {
    "key": "mahshi_kousa",
@@ -1671,19 +1751,19 @@
    "ingredients": [
     {
      "staple": "zucchini",
-     "qty": 0.197
+     "qty": 0.35
     },
     {
      "staple": "rice",
-     "qty": 0.033
+     "qty": 0.06
     },
     {
      "staple": "minced_beef",
-     "qty": 0.042
+     "qty": 0.07
     },
     {
      "staple": "tomatoes",
-     "qty": 0.02
+     "qty": 0.08
     },
     {
      "staple": "tomato_paste",
@@ -1705,7 +1785,8 @@
      "staple": "oil",
      "qty": 0.005
     }
-   ]
+   ],
+   "emoji": "🥘"
   },
   {
    "key": "hawawshi",
@@ -1750,18 +1831,19 @@
      "staple": "cumin",
      "qty": 0.0012
     }
-   ]
+   ],
+   "emoji": "🥪"
   },
   {
    "key": "lentil_soup",
-   "name_ar": "شوربة عدس بالخضار",
-   "name_en": "Lentil soup with carrots and potatoes",
+   "name_ar": "شوربة عدس بالخضار مع عيش بلدي",
+   "name_en": "Lentil soup with carrots, potatoes and baladi bread",
    "slot": "dinner",
    "source_url": "https://www.webteb.com/diet/recipes/شوربة%20عدس%20بالبطاطس_1091",
    "ingredients": [
     {
      "staple": "lentils_yellow",
-     "qty": 0.048
+     "qty": 0.06
     },
     {
      "staple": "potatoes",
@@ -1786,8 +1868,13 @@
     {
      "staple": "salt",
      "qty": 0.0015
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
     }
-   ]
+   ],
+   "emoji": "🍲"
   },
   {
    "key": "bessara",
@@ -1820,7 +1907,8 @@
      "staple": "bread_baladi",
      "qty": 1
     }
-   ]
+   ],
+   "emoji": "🫘"
   },
   {
    "key": "baba_ghanoug",
@@ -1857,7 +1945,8 @@
      "staple": "bread_baladi",
      "qty": 1
     }
-   ]
+   ],
+   "emoji": "🍆"
   },
   {
    "key": "eggah",
@@ -1868,7 +1957,7 @@
    "ingredients": [
     {
      "staple": "eggs",
-     "qty": 1.67
+     "qty": 2
     },
     {
      "staple": "onions",
@@ -1886,7 +1975,8 @@
      "staple": "bread_baladi",
      "qty": 1
     }
-   ]
+   ],
+   "emoji": "🍳"
   },
   {
    "key": "eggs_cheese_plate",
@@ -1911,7 +2001,8 @@
      "staple": "bread_baladi",
      "qty": 1
     }
-   ]
+   ],
+   "emoji": "🍳"
   },
   {
    "key": "cheese_salad",
@@ -1940,7 +2031,8 @@
      "staple": "bread_baladi",
      "qty": 1
     }
-   ]
+   ],
+   "emoji": "🥗"
   },
   {
    "key": "yogurt_banana",
@@ -1951,13 +2043,14 @@
    "ingredients": [
     {
      "staple": "yogurt",
-     "qty": 0.17
+     "qty": 0.25
     },
     {
      "staple": "bananas",
-     "qty": 0.12
+     "qty": 0.24
     }
-   ]
+   ],
+   "emoji": "🍌"
   },
   {
    "key": "tuna_sandwich",
@@ -1986,7 +2079,8 @@
      "staple": "bread_baladi",
      "qty": 1
     }
-   ]
+   ],
+   "emoji": "🥪"
   },
   {
    "key": "keto_eggs_cheese",
@@ -2011,7 +2105,8 @@
      "staple": "oil",
      "qty": 0.015
     }
-   ]
+   ],
+   "emoji": "🍳"
   },
   {
    "key": "keto_shakshuka",
@@ -2040,7 +2135,8 @@
      "staple": "ghee",
      "qty": 0.02
     }
-   ]
+   ],
+   "emoji": "🍳"
   },
   {
    "key": "keto_cheese_omelette",
@@ -2065,7 +2161,8 @@
      "staple": "ghee",
      "qty": 0.015
     }
-   ]
+   ],
+   "emoji": "🍳"
   },
   {
    "key": "grilled_chicken_salad",
@@ -2094,7 +2191,8 @@
      "staple": "oil",
      "qty": 0.02
     }
-   ]
+   ],
+   "emoji": "🥗"
   },
   {
    "key": "kofta_salad",
@@ -2127,7 +2225,8 @@
      "staple": "oil",
      "qty": 0.01
     }
-   ]
+   ],
+   "emoji": "🥗"
   },
   {
    "key": "grilled_tilapia_salad",
@@ -2138,7 +2237,7 @@
    "ingredients": [
     {
      "staple": "tilapia",
-     "qty": 0.35
+     "qty": 0.4
     },
     {
      "staple": "lemons",
@@ -2160,7 +2259,8 @@
      "staple": "cucumbers",
      "qty": 0.08
     }
-   ]
+   ],
+   "emoji": "🥗"
   },
   {
    "key": "bamia_beef_no_rice",
@@ -2193,7 +2293,8 @@
      "staple": "oil",
      "qty": 0.02
     }
-   ]
+   ],
+   "emoji": "🌱"
   },
   {
    "key": "molokhia_chicken_no_rice",
@@ -2218,7 +2319,8 @@
      "staple": "ghee",
      "qty": 0.02
     }
-   ]
+   ],
+   "emoji": "🍗"
   },
   {
    "key": "keto_cheese_salad",
@@ -2243,7 +2345,8 @@
      "staple": "oil",
      "qty": 0.015
     }
-   ]
+   ],
+   "emoji": "🥗"
   },
   {
    "key": "keto_tuna_salad",
@@ -2276,7 +2379,8 @@
      "staple": "oil",
      "qty": 0.015
     }
-   ]
+   ],
+   "emoji": "🥗"
   },
   {
    "key": "keto_baba_ghanoug",
@@ -2305,18 +2409,19 @@
      "staple": "oil",
      "qty": 0.015
     }
-   ]
+   ],
+   "emoji": "🍽️"
   },
   {
    "key": "yogurt_cucumber",
-   "name_ar": "زبادي بالخيار",
-   "name_en": "Yogurt with cucumber",
+   "name_ar": "سلطة زبادي وخيار مع جبنة بيضاء",
+   "name_en": "Yogurt and cucumber salad with white cheese",
    "slot": "dinner",
    "source_url": null,
    "ingredients": [
     {
      "staple": "yogurt",
-     "qty": 0.2
+     "qty": 0.15
     },
     {
      "staple": "cucumbers",
@@ -2325,8 +2430,17 @@
     {
      "staple": "garlic",
      "qty": 0.002
+    },
+    {
+     "staple": "white_cheese",
+     "qty": 0.06
+    },
+    {
+     "staple": "oil",
+     "qty": 0.01
     }
-   ]
+   ],
+   "emoji": "🥗"
   },
   {
    "key": "pasta_tomato_sauce",
@@ -2359,7 +2473,8 @@
      "staple": "oil",
      "qty": 0.01
     }
-   ]
+   ],
+   "emoji": "🍝"
   },
   {
    "key": "rice_lentils",
@@ -2388,7 +2503,8 @@
      "staple": "cumin",
      "qty": 0.001
     }
-   ]
+   ],
+   "emoji": "🫘"
   },
   {
    "key": "potato_tray_veg_rice",
@@ -2429,7 +2545,8 @@
      "staple": "vermicelli",
      "qty": 0.006
     }
-   ]
+   ],
+   "emoji": "🥘"
   },
   {
    "key": "fasolia_veg_rice",
@@ -2470,7 +2587,8 @@
      "staple": "vermicelli",
      "qty": 0.006
     }
-   ]
+   ],
+   "emoji": "🫘"
   },
   {
    "key": "tayyibat_potatoes_ghee",
@@ -2491,7 +2609,8 @@
      "staple": "salt",
      "qty": 0.001
     }
-   ]
+   ],
+   "emoji": "🥔"
   },
   {
    "key": "tayyibat_fried_potatoes",
@@ -2512,7 +2631,8 @@
      "staple": "salt",
      "qty": 0.001
     }
-   ]
+   ],
+   "emoji": "🥔"
   },
   {
    "key": "banana_tahini",
@@ -2533,7 +2653,8 @@
      "staple": "sugar",
      "qty": 0.01
     }
-   ]
+   ],
+   "emoji": "🍌"
   },
   {
    "key": "rice_boiled_beef",
@@ -2562,7 +2683,8 @@
      "staple": "salt",
      "qty": 0.002
     }
-   ]
+   ],
+   "emoji": "🥘"
   },
   {
    "key": "rice_minced_beef",
@@ -2591,7 +2713,8 @@
      "staple": "salt",
      "qty": 0.002
     }
-   ]
+   ],
+   "emoji": "🥘"
   },
   {
    "key": "potato_beef_plain",
@@ -2616,7 +2739,8 @@
      "staple": "salt",
      "qty": 0.002
     }
-   ]
+   ],
+   "emoji": "🥘"
   },
   {
    "key": "mashed_potatoes_ghee",
@@ -2637,7 +2761,8 @@
      "staple": "salt",
      "qty": 0.001
     }
-   ]
+   ],
+   "emoji": "🥔"
   },
   {
    "key": "potatoes_minced_beef",
@@ -2662,20 +2787,38 @@
      "staple": "salt",
      "qty": 0.001
     }
-   ]
+   ],
+   "emoji": "🥘"
   },
   {
    "key": "bananas_plate",
-   "name_ar": "طبق موز",
-   "name_en": "Bananas",
+   "name_ar": "أرز بالشعرية مع موزة",
+   "name_en": "Vermicelli rice with a banana",
    "slot": "dinner",
    "source_url": null,
    "ingredients": [
     {
+     "staple": "rice",
+     "qty": 0.07
+    },
+    {
+     "staple": "vermicelli",
+     "qty": 0.008
+    },
+    {
+     "staple": "oil",
+     "qty": 0.01
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    },
+    {
      "staple": "bananas",
-     "qty": 0.25
+     "qty": 0.12
     }
-   ]
+   ],
+   "emoji": "🍌"
   },
   {
    "key": "eggs_tuna_plate",
@@ -2700,7 +2843,8 @@
      "staple": "bread_baladi",
      "qty": 1
     }
-   ]
+   ],
+   "emoji": "🐟"
   },
   {
    "key": "chicken_rice_big",
@@ -2729,7 +2873,8 @@
      "staple": "tomatoes",
      "qty": 0.05
     }
-   ]
+   ],
+   "emoji": "🍗"
   },
   {
    "key": "kofta_yogurt",
@@ -2754,7 +2899,8 @@
      "staple": "bread_baladi",
      "qty": 1
     }
-   ]
+   ],
+   "emoji": "🥘"
   },
   {
    "key": "fasting_koshari",
@@ -2819,7 +2965,8 @@
      "staple": "salt",
      "qty": 0.0008
     }
-   ]
+   ],
+   "emoji": "🍛"
   },
   {
    "key": "fasting_bamia_rice",
@@ -2864,7 +3011,8 @@
      "staple": "vermicelli",
      "qty": 0.006
     }
-   ]
+   ],
+   "emoji": "🥘"
   },
   {
    "key": "fasting_molokhia_rice",
@@ -2905,7 +3053,8 @@
      "staple": "salt",
      "qty": 0.001
     }
-   ]
+   ],
+   "emoji": "🥬"
   },
   {
    "key": "fasting_mahshi_kousa",
@@ -2946,7 +3095,8 @@
      "staple": "salt",
      "qty": 0.001
     }
-   ]
+   ],
+   "emoji": "🥘"
   },
   {
    "key": "fasting_bisella_rice",
@@ -2995,7 +3145,8 @@
      "staple": "salt",
      "qty": 0.0008
     }
-   ]
+   ],
+   "emoji": "🥘"
   },
   {
    "key": "fasting_hummus_tahini",
@@ -3036,7 +3187,4946 @@
      "staple": "bread_baladi",
      "qty": 1
     }
-   ]
+   ],
+   "emoji": "🫘"
+  },
+  {
+   "key": "ful_boiled_eggs",
+   "name_ar": "فول مدمس مع بيضة مسلوقة",
+   "name_en": "Ful medames with a boiled egg",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "fava_canned",
+     "qty": 0.25
+    },
+    {
+     "staple": "eggs",
+     "qty": 1
+    },
+    {
+     "staple": "oil",
+     "qty": 0.007
+    },
+    {
+     "staple": "cumin",
+     "qty": 0.001
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🫘"
+  },
+  {
+   "key": "ful_alexandrian",
+   "name_ar": "فول إسكندراني بالفلفل والليمون",
+   "name_en": "Alexandrian ful with peppers and lemon",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "fava_canned",
+     "qty": 0.3
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.05
+    },
+    {
+     "staple": "onions",
+     "qty": 0.02
+    },
+    {
+     "staple": "bell_peppers",
+     "qty": 0.03
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "lemons",
+     "qty": 0.01
+    },
+    {
+     "staple": "oil",
+     "qty": 0.007
+    },
+    {
+     "staple": "cumin",
+     "qty": 0.001
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🫘"
+  },
+  {
+   "key": "ful_ghee",
+   "name_ar": "فول مدمس بالسمن",
+   "name_en": "Ful medames with ghee",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "fava_canned",
+     "qty": 0.3
+    },
+    {
+     "staple": "ghee",
+     "qty": 0.01
+    },
+    {
+     "staple": "cumin",
+     "qty": 0.001
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🫘"
+  },
+  {
+   "key": "ful_white_cheese",
+   "name_ar": "فول مدمس بالجبنة البيضاء",
+   "name_en": "Ful medames with white cheese",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "fava_canned",
+     "qty": 0.25
+    },
+    {
+     "staple": "white_cheese",
+     "qty": 0.04
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.05
+    },
+    {
+     "staple": "oil",
+     "qty": 0.005
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🫘"
+  },
+  {
+   "key": "ful_fatta_yogurt",
+   "name_ar": "فتة فول بالزبادي",
+   "name_en": "Ful fatta with yogurt",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "fava_canned",
+     "qty": 0.25
+    },
+    {
+     "staple": "yogurt",
+     "qty": 0.1
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "oil",
+     "qty": 0.007
+    },
+    {
+     "staple": "cumin",
+     "qty": 0.001
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🫘"
+  },
+  {
+   "key": "taameya_tahini_sandwich",
+   "name_ar": "سندوتش طعمية بالطحينة والسلطة",
+   "name_en": "Taameya sandwich with tahini and salad",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "fava_dry",
+     "qty": 0.05
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.0015
+    },
+    {
+     "staple": "cumin",
+     "qty": 0.001
+    },
+    {
+     "staple": "oil",
+     "qty": 0.02
+    },
+    {
+     "staple": "tahini",
+     "qty": 0.01
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.05
+    },
+    {
+     "staple": "cucumbers",
+     "qty": 0.05
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🥗"
+  },
+  {
+   "key": "taameya_boiled_egg",
+   "name_ar": "طعمية مع بيضة مسلوقة",
+   "name_en": "Taameya with a boiled egg",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "fava_dry",
+     "qty": 0.05
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.0015
+    },
+    {
+     "staple": "cumin",
+     "qty": 0.001
+    },
+    {
+     "staple": "onions",
+     "qty": 0.01
+    },
+    {
+     "staple": "oil",
+     "qty": 0.02
+    },
+    {
+     "staple": "eggs",
+     "qty": 1
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🧆"
+  },
+  {
+   "key": "taameya_fries_sandwich",
+   "name_ar": "سندوتش طعمية وبطاطس محمرة",
+   "name_en": "Taameya and fried potato sandwich",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "fava_dry",
+     "qty": 0.04
+    },
+    {
+     "staple": "potatoes",
+     "qty": 0.12
+    },
+    {
+     "staple": "cumin",
+     "qty": 0.001
+    },
+    {
+     "staple": "oil",
+     "qty": 0.025
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.04
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🥪"
+  },
+  {
+   "key": "fried_potato_sandwich",
+   "name_ar": "سندوتش بطاطس محمرة",
+   "name_en": "Fried potato sandwich",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "potatoes",
+     "qty": 0.2
+    },
+    {
+     "staple": "oil",
+     "qty": 0.018
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.04
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🥪"
+  },
+  {
+   "key": "fried_eggplant_sandwich",
+   "name_ar": "سندوتش باذنجان مقلي بالثوم",
+   "name_en": "Fried eggplant sandwich with garlic",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "eggplant",
+     "qty": 0.2
+    },
+    {
+     "staple": "oil",
+     "qty": 0.018
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "lemons",
+     "qty": 0.005
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🥪"
+  },
+  {
+   "key": "boiled_eggs_potatoes",
+   "name_ar": "بيض وبطاطس مسلوقين",
+   "name_en": "Boiled eggs and potatoes",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "eggs",
+     "qty": 2
+    },
+    {
+     "staple": "potatoes",
+     "qty": 0.25
+    },
+    {
+     "staple": "oil",
+     "qty": 0.007
+    },
+    {
+     "staple": "cumin",
+     "qty": 0.0005
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    }
+   ],
+   "emoji": "🍳"
+  },
+  {
+   "key": "fried_eggs_ghee",
+   "name_ar": "بيض مقلي بالسمن مع عيش",
+   "name_en": "Fried eggs in ghee with bread",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "eggs",
+     "qty": 2
+    },
+    {
+     "staple": "ghee",
+     "qty": 0.01
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🍳"
+  },
+  {
+   "key": "potato_omelette",
+   "name_ar": "أومليت بالبطاطس",
+   "name_en": "Potato omelette",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "eggs",
+     "qty": 2
+    },
+    {
+     "staple": "potatoes",
+     "qty": 0.15
+    },
+    {
+     "staple": "onions",
+     "qty": 0.03
+    },
+    {
+     "staple": "oil",
+     "qty": 0.01
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 0.5
+    }
+   ],
+   "emoji": "🍳"
+  },
+  {
+   "key": "zucchini_eggah",
+   "name_ar": "عجة كوسة",
+   "name_en": "Zucchini eggah",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "eggs",
+     "qty": 2
+    },
+    {
+     "staple": "zucchini",
+     "qty": 0.15
+    },
+    {
+     "staple": "onions",
+     "qty": 0.03
+    },
+    {
+     "staple": "flour",
+     "qty": 0.01
+    },
+    {
+     "staple": "oil",
+     "qty": 0.01
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 0.5
+    }
+   ],
+   "emoji": "🍳"
+  },
+  {
+   "key": "eggs_minced_beef",
+   "name_ar": "بيض باللحمة المفرومة مع عيش",
+   "name_en": "Eggs with minced beef and bread",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "eggs",
+     "qty": 2
+    },
+    {
+     "staple": "minced_beef",
+     "qty": 0.06
+    },
+    {
+     "staple": "onions",
+     "qty": 0.02
+    },
+    {
+     "staple": "oil",
+     "qty": 0.004
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🍳"
+  },
+  {
+   "key": "eggs_cheese_sandwich",
+   "name_ar": "سندوتش بيض بالجبنة البيضاء",
+   "name_en": "Scrambled egg and white cheese sandwich",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "eggs",
+     "qty": 2
+    },
+    {
+     "staple": "white_cheese",
+     "qty": 0.04
+    },
+    {
+     "staple": "ghee",
+     "qty": 0.005
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🥪"
+  },
+  {
+   "key": "eggs_bell_peppers",
+   "name_ar": "بيض بالفلفل الرومي",
+   "name_en": "Eggs with bell peppers",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "eggs",
+     "qty": 2
+    },
+    {
+     "staple": "bell_peppers",
+     "qty": 0.1
+    },
+    {
+     "staple": "oil",
+     "qty": 0.008
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🍳"
+  },
+  {
+   "key": "boiled_eggs_orange",
+   "name_ar": "بيض مسلوق مع عيش وبرتقالة",
+   "name_en": "Boiled eggs with bread and an orange",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "eggs",
+     "qty": 2
+    },
+    {
+     "staple": "oranges",
+     "qty": 0.2
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🍳"
+  },
+  {
+   "key": "cheese_peppers_oil",
+   "name_ar": "جبنة بيضاء بالفلفل والزيت",
+   "name_en": "White cheese with peppers and oil",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "white_cheese",
+     "qty": 0.06
+    },
+    {
+     "staple": "bell_peppers",
+     "qty": 0.05
+    },
+    {
+     "staple": "oil",
+     "qty": 0.005
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🧀"
+  },
+  {
+   "key": "cheese_tahini",
+   "name_ar": "جبنة بيضاء بالطحينة",
+   "name_en": "White cheese with tahini",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "white_cheese",
+     "qty": 0.05
+    },
+    {
+     "staple": "tahini",
+     "qty": 0.01
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.03
+    },
+    {
+     "staple": "lemons",
+     "qty": 0.005
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🧀"
+  },
+  {
+   "key": "cheese_fried_eggplant",
+   "name_ar": "جبنة بيضاء مع باذنجان مقلي",
+   "name_en": "White cheese with fried eggplant",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "white_cheese",
+     "qty": 0.05
+    },
+    {
+     "staple": "eggplant",
+     "qty": 0.15
+    },
+    {
+     "staple": "oil",
+     "qty": 0.012
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.002
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🍆"
+  },
+  {
+   "key": "yogurt_cucumber_bread",
+   "name_ar": "زبادي بالخيار مع عيش",
+   "name_en": "Yogurt with cucumber and bread",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "yogurt",
+     "qty": 0.25
+    },
+    {
+     "staple": "cucumbers",
+     "qty": 0.1
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.001
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🥣"
+  },
+  {
+   "key": "yogurt_fruit",
+   "name_ar": "زبادي بالموز والبرتقال",
+   "name_en": "Yogurt with banana and orange",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "yogurt",
+     "qty": 0.25
+    },
+    {
+     "staple": "oranges",
+     "qty": 0.2
+    },
+    {
+     "staple": "bananas",
+     "qty": 0.15
+    }
+   ],
+   "emoji": "🍌"
+  },
+  {
+   "key": "rice_pudding",
+   "name_ar": "أرز باللبن",
+   "name_en": "Rice pudding (roz bel laban)",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "rice",
+     "qty": 0.05
+    },
+    {
+     "staple": "milk",
+     "qty": 0.35
+    },
+    {
+     "staple": "sugar",
+     "qty": 0.02
+    }
+   ],
+   "emoji": "🍮"
+  },
+  {
+   "key": "vermicelli_milk",
+   "name_ar": "شعرية باللبن",
+   "name_en": "Vermicelli with milk",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "vermicelli",
+     "qty": 0.05
+    },
+    {
+     "staple": "milk",
+     "qty": 0.3
+    },
+    {
+     "staple": "sugar",
+     "qty": 0.015
+    }
+   ],
+   "emoji": "🍮"
+  },
+  {
+   "key": "sweet_vermicelli",
+   "name_ar": "شعرية بالسمن والسكر",
+   "name_en": "Sweet vermicelli with ghee",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "vermicelli",
+     "qty": 0.08
+    },
+    {
+     "staple": "ghee",
+     "qty": 0.01
+    },
+    {
+     "staple": "sugar",
+     "qty": 0.015
+    }
+   ],
+   "emoji": "🍮"
+  },
+  {
+   "key": "banana_milk_bread",
+   "name_ar": "موز باللبن مع عيش",
+   "name_en": "Banana milk with bread",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "bananas",
+     "qty": 0.15
+    },
+    {
+     "staple": "milk",
+     "qty": 0.25
+    },
+    {
+     "staple": "sugar",
+     "qty": 0.01
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🍌"
+  },
+  {
+   "key": "banana_crepe",
+   "name_ar": "كريب بالموز",
+   "name_en": "Banana crepe",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "flour",
+     "qty": 0.05
+    },
+    {
+     "staple": "eggs",
+     "qty": 1
+    },
+    {
+     "staple": "milk",
+     "qty": 0.12
+    },
+    {
+     "staple": "bananas",
+     "qty": 0.1
+    },
+    {
+     "staple": "oil",
+     "qty": 0.007
+    },
+    {
+     "staple": "sugar",
+     "qty": 0.005
+    }
+   ],
+   "emoji": "🥞"
+  },
+  {
+   "key": "cheese_crepe",
+   "name_ar": "كريب بالجبنة البيضاء",
+   "name_en": "White cheese crepe",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "flour",
+     "qty": 0.05
+    },
+    {
+     "staple": "eggs",
+     "qty": 1
+    },
+    {
+     "staple": "milk",
+     "qty": 0.12
+    },
+    {
+     "staple": "white_cheese",
+     "qty": 0.05
+    },
+    {
+     "staple": "oil",
+     "qty": 0.007
+    }
+   ],
+   "emoji": "🥞"
+  },
+  {
+   "key": "feteer_cheese",
+   "name_ar": "فطير بيتي بالجبنة البيضاء",
+   "name_en": "Homemade feteer with white cheese",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "flour",
+     "qty": 0.08
+    },
+    {
+     "staple": "ghee",
+     "qty": 0.015
+    },
+    {
+     "staple": "milk",
+     "qty": 0.03
+    },
+    {
+     "staple": "white_cheese",
+     "qty": 0.04
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    }
+   ],
+   "emoji": "🥞"
+  },
+  {
+   "key": "feteer_sugar",
+   "name_ar": "فطير بيتي بالسكر",
+   "name_en": "Homemade feteer with sugar",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "flour",
+     "qty": 0.08
+    },
+    {
+     "staple": "ghee",
+     "qty": 0.015
+    },
+    {
+     "staple": "milk",
+     "qty": 0.03
+    },
+    {
+     "staple": "sugar",
+     "qty": 0.012
+    },
+    {
+     "staple": "salt",
+     "qty": 0.0005
+    }
+   ],
+   "emoji": "🥞"
+  },
+  {
+   "key": "tahini_sugar_bread",
+   "name_ar": "طحينة بالسكر مع عيش",
+   "name_en": "Tahini and sugar with bread",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "tahini",
+     "qty": 0.025
+    },
+    {
+     "staple": "sugar",
+     "qty": 0.015
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🍽️"
+  },
+  {
+   "key": "bread_hot_milk",
+   "name_ar": "عيش باللبن الدافي والسكر",
+   "name_en": "Bread in hot sweet milk",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "milk",
+     "qty": 0.3
+    },
+    {
+     "staple": "sugar",
+     "qty": 0.01
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🥣"
+  },
+  {
+   "key": "potatoes_white_cheese",
+   "name_ar": "بطاطس مسلوقة بالجبنة البيضاء",
+   "name_en": "Boiled potatoes with white cheese",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "potatoes",
+     "qty": 0.25
+    },
+    {
+     "staple": "white_cheese",
+     "qty": 0.06
+    },
+    {
+     "staple": "oil",
+     "qty": 0.005
+    }
+   ],
+   "emoji": "🧀"
+  },
+  {
+   "key": "keto_eggs_beef",
+   "name_ar": "بيض باللحمة المفرومة (من غير عيش)",
+   "name_en": "Eggs with minced beef (no bread)",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "eggs",
+     "qty": 2
+    },
+    {
+     "staple": "minced_beef",
+     "qty": 0.08
+    },
+    {
+     "staple": "onions",
+     "qty": 0.02
+    },
+    {
+     "staple": "oil",
+     "qty": 0.005
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    }
+   ],
+   "emoji": "🍳"
+  },
+  {
+   "key": "keto_pepper_cheese_omelette",
+   "name_ar": "أومليت بالفلفل والجبنة البيضاء",
+   "name_en": "Omelette with peppers and white cheese",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "eggs",
+     "qty": 3
+    },
+    {
+     "staple": "bell_peppers",
+     "qty": 0.06
+    },
+    {
+     "staple": "white_cheese",
+     "qty": 0.04
+    },
+    {
+     "staple": "oil",
+     "qty": 0.007
+    }
+   ],
+   "emoji": "🍳"
+  },
+  {
+   "key": "keto_eggs_tuna",
+   "name_ar": "بيض بالتونة والطماطم (من غير عيش)",
+   "name_en": "Eggs with tuna and tomato (no bread)",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "eggs",
+     "qty": 2
+    },
+    {
+     "staple": "tuna_canned",
+     "qty": 0.08
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.05
+    },
+    {
+     "staple": "oil",
+     "qty": 0.007
+    }
+   ],
+   "emoji": "🐟"
+  },
+  {
+   "key": "keto_zucchini_eggs",
+   "name_ar": "كوسة بالبيض",
+   "name_en": "Zucchini with eggs",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "zucchini",
+     "qty": 0.2
+    },
+    {
+     "staple": "eggs",
+     "qty": 3
+    },
+    {
+     "staple": "ghee",
+     "qty": 0.013
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    }
+   ],
+   "emoji": "🍳"
+  },
+  {
+   "key": "keto_eggplant_cheese",
+   "name_ar": "باذنجان مشوي بالجبنة البيضاء (من غير عيش)",
+   "name_en": "Grilled eggplant with white cheese (no bread)",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "eggplant",
+     "qty": 0.2
+    },
+    {
+     "staple": "white_cheese",
+     "qty": 0.08
+    },
+    {
+     "staple": "oil",
+     "qty": 0.015
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🍆"
+  },
+  {
+   "key": "potatoes_tahini",
+   "name_ar": "بطاطس مسلوقة بالطحينة",
+   "name_en": "Boiled potatoes with tahini",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "potatoes",
+     "qty": 0.3
+    },
+    {
+     "staple": "tahini",
+     "qty": 0.025
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    }
+   ],
+   "emoji": "🥔"
+  },
+  {
+   "key": "sweet_rice_ghee",
+   "name_ar": "أرز حلو بالسمن",
+   "name_en": "Sweet rice with ghee",
+   "slot": "breakfast",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "rice",
+     "qty": 0.08
+    },
+    {
+     "staple": "ghee",
+     "qty": 0.012
+    },
+    {
+     "staple": "sugar",
+     "qty": 0.015
+    }
+   ],
+   "emoji": "🍮"
+  },
+  {
+   "key": "chicken_potato_tray",
+   "name_ar": "صينية بطاطس بالفراخ",
+   "name_en": "Chicken and potato tray",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "chicken",
+     "qty": 0.25
+    },
+    {
+     "staple": "potatoes",
+     "qty": 0.25
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.1
+    },
+    {
+     "staple": "onions",
+     "qty": 0.04
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.004
+    },
+    {
+     "staple": "oil",
+     "qty": 0.008
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🥘"
+  },
+  {
+   "key": "breaded_chicken_pasta",
+   "name_ar": "فراخ بانيه مع مكرونة",
+   "name_en": "Breaded chicken with pasta",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "chicken",
+     "qty": 0.2
+    },
+    {
+     "staple": "flour",
+     "qty": 0.025
+    },
+    {
+     "staple": "eggs",
+     "qty": 0.5
+    },
+    {
+     "staple": "oil",
+     "qty": 0.02
+    },
+    {
+     "staple": "pasta",
+     "qty": 0.07
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.08
+    },
+    {
+     "staple": "tomato_paste",
+     "qty": 0.01
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🍝"
+  },
+  {
+   "key": "chicken_fatta",
+   "name_ar": "فتة فراخ",
+   "name_en": "Chicken fatta",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "chicken",
+     "qty": 0.22
+    },
+    {
+     "staple": "rice",
+     "qty": 0.06
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.004
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.05
+    },
+    {
+     "staple": "tomato_paste",
+     "qty": 0.01
+    },
+    {
+     "staple": "ghee",
+     "qty": 0.008
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 0.5
+    }
+   ],
+   "emoji": "🍗"
+  },
+  {
+   "key": "beef_fatta",
+   "name_ar": "فتة لحمة",
+   "name_en": "Beef fatta",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "beef",
+     "qty": 0.13
+    },
+    {
+     "staple": "rice",
+     "qty": 0.06
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.005
+    },
+    {
+     "staple": "tomato_paste",
+     "qty": 0.015
+    },
+    {
+     "staple": "ghee",
+     "qty": 0.01
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 0.5
+    }
+   ],
+   "emoji": "🥘"
+  },
+  {
+   "key": "yogurt_chicken_rice",
+   "name_ar": "فراخ مشوية بتتبيلة الزبادي مع أرز",
+   "name_en": "Yogurt-marinated grilled chicken with rice",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "chicken",
+     "qty": 0.25
+    },
+    {
+     "staple": "yogurt",
+     "qty": 0.05
+    },
+    {
+     "staple": "lemons",
+     "qty": 0.01
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "rice",
+     "qty": 0.07
+    },
+    {
+     "staple": "vermicelli",
+     "qty": 0.006
+    },
+    {
+     "staple": "oil",
+     "qty": 0.007
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🍗"
+  },
+  {
+   "key": "bamia_chicken_rice",
+   "name_ar": "بامية بالفراخ مع أرز",
+   "name_en": "Okra stew with chicken and rice",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "okra_frozen",
+     "qty": 0.15
+    },
+    {
+     "staple": "chicken",
+     "qty": 0.22
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.15
+    },
+    {
+     "staple": "onions",
+     "qty": 0.04
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.004
+    },
+    {
+     "staple": "rice",
+     "qty": 0.06
+    },
+    {
+     "staple": "oil",
+     "qty": 0.008
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🥘"
+  },
+  {
+   "key": "bisella_chicken_rice",
+   "name_ar": "بسلة بالجزر والفراخ مع أرز",
+   "name_en": "Peas and carrots with chicken and rice",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "peas_carrots_frozen",
+     "qty": 0.18
+    },
+    {
+     "staple": "chicken",
+     "qty": 0.22
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.12
+    },
+    {
+     "staple": "tomato_paste",
+     "qty": 0.008
+    },
+    {
+     "staple": "onions",
+     "qty": 0.03
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.002
+    },
+    {
+     "staple": "rice",
+     "qty": 0.06
+    },
+    {
+     "staple": "oil",
+     "qty": 0.006
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🥘"
+  },
+  {
+   "key": "fasolia_chicken_rice",
+   "name_ar": "فاصوليا خضراء بالفراخ مع أرز",
+   "name_en": "Green bean stew with chicken and rice",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "green_beans_frozen",
+     "qty": 0.18
+    },
+    {
+     "staple": "chicken",
+     "qty": 0.22
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.12
+    },
+    {
+     "staple": "tomato_paste",
+     "qty": 0.01
+    },
+    {
+     "staple": "onions",
+     "qty": 0.03
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "rice",
+     "qty": 0.06
+    },
+    {
+     "staple": "oil",
+     "qty": 0.006
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🥘"
+  },
+  {
+   "key": "zucchini_chicken_rice",
+   "name_ar": "كوسة بالصلصة والفراخ مع أرز",
+   "name_en": "Zucchini stew with chicken and rice",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "zucchini",
+     "qty": 0.25
+    },
+    {
+     "staple": "chicken",
+     "qty": 0.22
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.12
+    },
+    {
+     "staple": "tomato_paste",
+     "qty": 0.01
+    },
+    {
+     "staple": "onions",
+     "qty": 0.04
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "rice",
+     "qty": 0.06
+    },
+    {
+     "staple": "oil",
+     "qty": 0.006
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🥘"
+  },
+  {
+   "key": "chicken_vegetable_rice",
+   "name_ar": "فراخ مع أرز بالبسلة والجزر",
+   "name_en": "Chicken with pea and carrot rice",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "chicken",
+     "qty": 0.2
+    },
+    {
+     "staple": "rice",
+     "qty": 0.08
+    },
+    {
+     "staple": "peas_carrots_frozen",
+     "qty": 0.08
+    },
+    {
+     "staple": "onions",
+     "qty": 0.02
+    },
+    {
+     "staple": "ghee",
+     "qty": 0.008
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🥘"
+  },
+  {
+   "key": "chicken_pasta_tomato",
+   "name_ar": "مكرونة بالفراخ والصلصة",
+   "name_en": "Pasta with chicken in tomato sauce",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "chicken",
+     "qty": 0.2
+    },
+    {
+     "staple": "pasta",
+     "qty": 0.085
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.12
+    },
+    {
+     "staple": "tomato_paste",
+     "qty": 0.012
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.004
+    },
+    {
+     "staple": "oil",
+     "qty": 0.008
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🍝"
+  },
+  {
+   "key": "chicken_bechamel",
+   "name_ar": "مكرونة بالبشاميل والفراخ",
+   "name_en": "Chicken macarona bechamel",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "pasta",
+     "qty": 0.07
+    },
+    {
+     "staple": "chicken",
+     "qty": 0.18
+    },
+    {
+     "staple": "milk",
+     "qty": 0.15
+    },
+    {
+     "staple": "flour",
+     "qty": 0.01
+    },
+    {
+     "staple": "ghee",
+     "qty": 0.008
+    },
+    {
+     "staple": "onions",
+     "qty": 0.02
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🍝"
+  },
+  {
+   "key": "bisella_beef_rice",
+   "name_ar": "بسلة بالجزر واللحمة مع أرز",
+   "name_en": "Peas and carrots with beef and rice",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "peas_carrots_frozen",
+     "qty": 0.18
+    },
+    {
+     "staple": "beef",
+     "qty": 0.12
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.12
+    },
+    {
+     "staple": "tomato_paste",
+     "qty": 0.008
+    },
+    {
+     "staple": "onions",
+     "qty": 0.03
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.002
+    },
+    {
+     "staple": "rice",
+     "qty": 0.06
+    },
+    {
+     "staple": "oil",
+     "qty": 0.008
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🥘"
+  },
+  {
+   "key": "zucchini_beef_rice",
+   "name_ar": "كوسة باللحمة مع أرز",
+   "name_en": "Zucchini stew with beef and rice",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "zucchini",
+     "qty": 0.25
+    },
+    {
+     "staple": "beef",
+     "qty": 0.12
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.12
+    },
+    {
+     "staple": "tomato_paste",
+     "qty": 0.01
+    },
+    {
+     "staple": "onions",
+     "qty": 0.04
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "rice",
+     "qty": 0.06
+    },
+    {
+     "staple": "oil",
+     "qty": 0.008
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🥘"
+  },
+  {
+   "key": "molokhia_beef_rice",
+   "name_ar": "ملوخية باللحمة مع أرز",
+   "name_en": "Molokhia with beef and rice",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "molokhia_frozen",
+     "qty": 0.15
+    },
+    {
+     "staple": "beef",
+     "qty": 0.13
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.0075
+    },
+    {
+     "staple": "rice",
+     "qty": 0.08
+    },
+    {
+     "staple": "ghee",
+     "qty": 0.01
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🥘"
+  },
+  {
+   "key": "beef_potato_carrot_stew",
+   "name_ar": "يخني لحمة بالبطاطس والجزر",
+   "name_en": "Beef stew with potatoes and carrots",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "beef",
+     "qty": 0.13
+    },
+    {
+     "staple": "potatoes",
+     "qty": 0.2
+    },
+    {
+     "staple": "carrots",
+     "qty": 0.1
+    },
+    {
+     "staple": "onions",
+     "qty": 0.05
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.08
+    },
+    {
+     "staple": "tomato_paste",
+     "qty": 0.01
+    },
+    {
+     "staple": "oil",
+     "qty": 0.008
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 0.5
+    }
+   ],
+   "emoji": "🥘"
+  },
+  {
+   "key": "beef_onion_rice",
+   "name_ar": "بصلية باللحمة مع أرز",
+   "name_en": "Beef cooked with onions (basaleya) and rice",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "beef",
+     "qty": 0.13
+    },
+    {
+     "staple": "onions",
+     "qty": 0.2
+    },
+    {
+     "staple": "tomato_paste",
+     "qty": 0.01
+    },
+    {
+     "staple": "oil",
+     "qty": 0.01
+    },
+    {
+     "staple": "rice",
+     "qty": 0.07
+    },
+    {
+     "staple": "vermicelli",
+     "qty": 0.006
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🥘"
+  },
+  {
+   "key": "mesaqaa_minced_beef",
+   "name_ar": "مسقعة باللحمة المفرومة",
+   "name_en": "Mesaqaa with minced beef",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "eggplant",
+     "qty": 0.25
+    },
+    {
+     "staple": "minced_beef",
+     "qty": 0.08
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.12
+    },
+    {
+     "staple": "tomato_paste",
+     "qty": 0.01
+    },
+    {
+     "staple": "onions",
+     "qty": 0.03
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "oil",
+     "qty": 0.02
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🍆"
+  },
+  {
+   "key": "pasta_minced_beef",
+   "name_ar": "مكرونة باللحمة المفرومة",
+   "name_en": "Pasta with minced beef sauce",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "pasta",
+     "qty": 0.09
+    },
+    {
+     "staple": "minced_beef",
+     "qty": 0.08
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.12
+    },
+    {
+     "staple": "tomato_paste",
+     "qty": 0.015
+    },
+    {
+     "staple": "onions",
+     "qty": 0.03
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "oil",
+     "qty": 0.004
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🍝"
+  },
+  {
+   "key": "kofta_potato_tray",
+   "name_ar": "صينية كفتة بالبطاطس",
+   "name_en": "Kofta and potato tray",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "minced_beef",
+     "qty": 0.11
+    },
+    {
+     "staple": "potatoes",
+     "qty": 0.22
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.12
+    },
+    {
+     "staple": "onions",
+     "qty": 0.04
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "oil",
+     "qty": 0.008
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 0.5
+    }
+   ],
+   "emoji": "🥘"
+  },
+  {
+   "key": "dawood_basha_rice",
+   "name_ar": "كفتة داود باشا بالصلصة مع أرز",
+   "name_en": "Dawood basha (meatballs in tomato sauce) with rice",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "minced_beef",
+     "qty": 0.11
+    },
+    {
+     "staple": "onions",
+     "qty": 0.04
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.15
+    },
+    {
+     "staple": "tomato_paste",
+     "qty": 0.015
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "oil",
+     "qty": 0.005
+    },
+    {
+     "staple": "rice",
+     "qty": 0.07
+    },
+    {
+     "staple": "vermicelli",
+     "qty": 0.006
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🥘"
+  },
+  {
+   "key": "rice_kofta",
+   "name_ar": "كفتة الأرز بالصلصة",
+   "name_en": "Rice kofta in tomato sauce",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "minced_beef",
+     "qty": 0.09
+    },
+    {
+     "staple": "rice",
+     "qty": 0.07
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.12
+    },
+    {
+     "staple": "tomato_paste",
+     "qty": 0.015
+    },
+    {
+     "staple": "onions",
+     "qty": 0.02
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "oil",
+     "qty": 0.012
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🥘"
+  },
+  {
+   "key": "mahshi_peppers",
+   "name_ar": "محشي فلفل بالأرز واللحمة المفرومة",
+   "name_en": "Stuffed peppers with rice and minced beef",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "bell_peppers",
+     "qty": 0.25
+    },
+    {
+     "staple": "rice",
+     "qty": 0.07
+    },
+    {
+     "staple": "minced_beef",
+     "qty": 0.06
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.08
+    },
+    {
+     "staple": "tomato_paste",
+     "qty": 0.01
+    },
+    {
+     "staple": "onions",
+     "qty": 0.03
+    },
+    {
+     "staple": "oil",
+     "qty": 0.008
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🫑"
+  },
+  {
+   "key": "mahshi_eggplant",
+   "name_ar": "محشي باذنجان بالأرز واللحمة المفرومة",
+   "name_en": "Stuffed eggplant with rice and minced beef",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "eggplant",
+     "qty": 0.3
+    },
+    {
+     "staple": "rice",
+     "qty": 0.07
+    },
+    {
+     "staple": "minced_beef",
+     "qty": 0.06
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.08
+    },
+    {
+     "staple": "tomato_paste",
+     "qty": 0.01
+    },
+    {
+     "staple": "onions",
+     "qty": 0.03
+    },
+    {
+     "staple": "oil",
+     "qty": 0.01
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🍆"
+  },
+  {
+   "key": "fasting_mixed_mahshi",
+   "name_ar": "محشي مشكل صيامي",
+   "name_en": "Mixed stuffed vegetables with rice (no meat)",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "zucchini",
+     "qty": 0.12
+    },
+    {
+     "staple": "eggplant",
+     "qty": 0.12
+    },
+    {
+     "staple": "bell_peppers",
+     "qty": 0.1
+    },
+    {
+     "staple": "rice",
+     "qty": 0.08
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.1
+    },
+    {
+     "staple": "tomato_paste",
+     "qty": 0.01
+    },
+    {
+     "staple": "onions",
+     "qty": 0.03
+    },
+    {
+     "staple": "oil",
+     "qty": 0.015
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🥘"
+  },
+  {
+   "key": "stuffed_potatoes_beef",
+   "name_ar": "بطاطس محشية باللحمة المفرومة",
+   "name_en": "Potatoes stuffed with minced beef",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "potatoes",
+     "qty": 0.3
+    },
+    {
+     "staple": "minced_beef",
+     "qty": 0.09
+    },
+    {
+     "staple": "onions",
+     "qty": 0.04
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.08
+    },
+    {
+     "staple": "tomato_paste",
+     "qty": 0.008
+    },
+    {
+     "staple": "oil",
+     "qty": 0.01
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🥘"
+  },
+  {
+   "key": "tilapia_potato_tray",
+   "name_ar": "صينية سمك بلطي بالبطاطس مع أرز",
+   "name_en": "Baked tilapia with potatoes and rice",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "tilapia",
+     "qty": 0.4
+    },
+    {
+     "staple": "potatoes",
+     "qty": 0.2
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.12
+    },
+    {
+     "staple": "onions",
+     "qty": 0.05
+    },
+    {
+     "staple": "bell_peppers",
+     "qty": 0.04
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.004
+    },
+    {
+     "staple": "lemons",
+     "qty": 0.01
+    },
+    {
+     "staple": "oil",
+     "qty": 0.012
+    },
+    {
+     "staple": "rice",
+     "qty": 0.04
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🐟"
+  },
+  {
+   "key": "tilapia_sayadeya",
+   "name_ar": "صيادية سمك بلطي",
+   "name_en": "Sayadeya (tilapia with browned-onion rice)",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "tilapia",
+     "qty": 0.4
+    },
+    {
+     "staple": "rice",
+     "qty": 0.08
+    },
+    {
+     "staple": "onions",
+     "qty": 0.1
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.06
+    },
+    {
+     "staple": "tomato_paste",
+     "qty": 0.008
+    },
+    {
+     "staple": "oil",
+     "qty": 0.012
+    },
+    {
+     "staple": "cumin",
+     "qty": 0.001
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🐟"
+  },
+  {
+   "key": "tilapia_singari",
+   "name_ar": "سمك بلطي سنجاري مع عيش",
+   "name_en": "Singari tilapia with bread",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "tilapia",
+     "qty": 0.45
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.08
+    },
+    {
+     "staple": "onions",
+     "qty": 0.05
+    },
+    {
+     "staple": "bell_peppers",
+     "qty": 0.05
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.004
+    },
+    {
+     "staple": "lemons",
+     "qty": 0.015
+    },
+    {
+     "staple": "oil",
+     "qty": 0.012
+    },
+    {
+     "staple": "cumin",
+     "qty": 0.001
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🐟"
+  },
+  {
+   "key": "fried_tilapia_tahini",
+   "name_ar": "سمك بلطي مقلي بالطحينة مع عيش",
+   "name_en": "Fried tilapia with tahini and bread",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "tilapia",
+     "qty": 0.35
+    },
+    {
+     "staple": "flour",
+     "qty": 0.02
+    },
+    {
+     "staple": "oil",
+     "qty": 0.02
+    },
+    {
+     "staple": "tahini",
+     "qty": 0.015
+    },
+    {
+     "staple": "lemons",
+     "qty": 0.01
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.002
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🐟"
+  },
+  {
+   "key": "tuna_pasta",
+   "name_ar": "مكرونة بالتونة والطماطم",
+   "name_en": "Pasta with tuna and tomato",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "pasta",
+     "qty": 0.09
+    },
+    {
+     "staple": "tuna_canned",
+     "qty": 0.08
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.1
+    },
+    {
+     "staple": "tomato_paste",
+     "qty": 0.01
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "oil",
+     "qty": 0.005
+    }
+   ],
+   "emoji": "🍝"
+  },
+  {
+   "key": "tuna_rice",
+   "name_ar": "أرز بالتونة والبصل",
+   "name_en": "Rice with tuna and onion",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "rice",
+     "qty": 0.08
+    },
+    {
+     "staple": "tuna_canned",
+     "qty": 0.08
+    },
+    {
+     "staple": "onions",
+     "qty": 0.04
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.08
+    },
+    {
+     "staple": "oil",
+     "qty": 0.005
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    }
+   ],
+   "emoji": "🐟"
+  },
+  {
+   "key": "yellow_lentil_rice",
+   "name_ar": "أرز بالعدس الأصفر",
+   "name_en": "Rice with yellow lentils",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "rice",
+     "qty": 0.06
+    },
+    {
+     "staple": "lentils_yellow",
+     "qty": 0.06
+    },
+    {
+     "staple": "onions",
+     "qty": 0.06
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.002
+    },
+    {
+     "staple": "cumin",
+     "qty": 0.001
+    },
+    {
+     "staple": "oil",
+     "qty": 0.012
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🫘"
+  },
+  {
+   "key": "lentil_pasta",
+   "name_ar": "مكرونة بالعدس والبصل",
+   "name_en": "Pasta with brown lentils and onions",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "pasta",
+     "qty": 0.06
+    },
+    {
+     "staple": "lentils_brown",
+     "qty": 0.05
+    },
+    {
+     "staple": "onions",
+     "qty": 0.06
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.06
+    },
+    {
+     "staple": "oil",
+     "qty": 0.01
+    },
+    {
+     "staple": "cumin",
+     "qty": 0.0005
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🍝"
+  },
+  {
+   "key": "chickpea_rice",
+   "name_ar": "أرز بالحمص",
+   "name_en": "Rice with chickpeas",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "rice",
+     "qty": 0.08
+    },
+    {
+     "staple": "chickpeas",
+     "qty": 0.04
+    },
+    {
+     "staple": "onions",
+     "qty": 0.04
+    },
+    {
+     "staple": "ghee",
+     "qty": 0.008
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🫘"
+  },
+  {
+   "key": "chickpea_tomato_stew",
+   "name_ar": "حمص بالصلصة مع عيش",
+   "name_en": "Chickpeas in tomato sauce with bread",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "chickpeas",
+     "qty": 0.07
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.15
+    },
+    {
+     "staple": "tomato_paste",
+     "qty": 0.015
+    },
+    {
+     "staple": "onions",
+     "qty": 0.04
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "cumin",
+     "qty": 0.001
+    },
+    {
+     "staple": "oil",
+     "qty": 0.01
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🫘"
+  },
+  {
+   "key": "eggplant_chickpeas",
+   "name_ar": "باذنجان بالحمص والصلصة",
+   "name_en": "Eggplant with chickpeas in tomato sauce",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "eggplant",
+     "qty": 0.25
+    },
+    {
+     "staple": "chickpeas",
+     "qty": 0.04
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.15
+    },
+    {
+     "staple": "onions",
+     "qty": 0.03
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "oil",
+     "qty": 0.015
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🍆"
+  },
+  {
+   "key": "zucchini_tomato_rice",
+   "name_ar": "كوسة بالصلصة مع أرز (من غير لحمة)",
+   "name_en": "Zucchini in tomato sauce with rice (no meat)",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "zucchini",
+     "qty": 0.3
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.12
+    },
+    {
+     "staple": "tomato_paste",
+     "qty": 0.01
+    },
+    {
+     "staple": "onions",
+     "qty": 0.04
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "oil",
+     "qty": 0.012
+    },
+    {
+     "staple": "rice",
+     "qty": 0.075
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🥒"
+  },
+  {
+   "key": "turli_rice",
+   "name_ar": "تورلي خضار مع أرز",
+   "name_en": "Mixed vegetable stew (turli) with rice",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "potatoes",
+     "qty": 0.12
+    },
+    {
+     "staple": "zucchini",
+     "qty": 0.1
+    },
+    {
+     "staple": "green_beans_frozen",
+     "qty": 0.08
+    },
+    {
+     "staple": "carrots",
+     "qty": 0.06
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.12
+    },
+    {
+     "staple": "onions",
+     "qty": 0.03
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "oil",
+     "qty": 0.012
+    },
+    {
+     "staple": "rice",
+     "qty": 0.06
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🍚"
+  },
+  {
+   "key": "turli_beef",
+   "name_ar": "تورلي باللحمة مع أرز",
+   "name_en": "Mixed vegetable stew (turli) with beef and rice",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "beef",
+     "qty": 0.12
+    },
+    {
+     "staple": "potatoes",
+     "qty": 0.12
+    },
+    {
+     "staple": "zucchini",
+     "qty": 0.1
+    },
+    {
+     "staple": "green_beans_frozen",
+     "qty": 0.08
+    },
+    {
+     "staple": "carrots",
+     "qty": 0.06
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.12
+    },
+    {
+     "staple": "onions",
+     "qty": 0.03
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "oil",
+     "qty": 0.008
+    },
+    {
+     "staple": "rice",
+     "qty": 0.05
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🥘"
+  },
+  {
+   "key": "pasta_white_sauce",
+   "name_ar": "مكرونة بالصوص الأبيض",
+   "name_en": "Pasta in white sauce",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "pasta",
+     "qty": 0.085
+    },
+    {
+     "staple": "milk",
+     "qty": 0.2
+    },
+    {
+     "staple": "flour",
+     "qty": 0.01
+    },
+    {
+     "staple": "ghee",
+     "qty": 0.01
+    },
+    {
+     "staple": "white_cheese",
+     "qty": 0.03
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🍝"
+  },
+  {
+   "key": "pasta_eggplant",
+   "name_ar": "مكرونة بالباذنجان والطماطم",
+   "name_en": "Pasta with eggplant and tomato",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "pasta",
+     "qty": 0.09
+    },
+    {
+     "staple": "eggplant",
+     "qty": 0.15
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.12
+    },
+    {
+     "staple": "tomato_paste",
+     "qty": 0.01
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.004
+    },
+    {
+     "staple": "oil",
+     "qty": 0.015
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🍝"
+  },
+  {
+   "key": "pasta_zucchini_cheese",
+   "name_ar": "مكرونة بالكوسة والجبنة البيضاء",
+   "name_en": "Pasta with zucchini and white cheese",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "pasta",
+     "qty": 0.085
+    },
+    {
+     "staple": "zucchini",
+     "qty": 0.15
+    },
+    {
+     "staple": "white_cheese",
+     "qty": 0.04
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "oil",
+     "qty": 0.007
+    }
+   ],
+   "emoji": "🍝"
+  },
+  {
+   "key": "pasta_peas",
+   "name_ar": "مكرونة بالبسلة والجزر",
+   "name_en": "Pasta with peas and carrots",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "pasta",
+     "qty": 0.085
+    },
+    {
+     "staple": "peas_carrots_frozen",
+     "qty": 0.12
+    },
+    {
+     "staple": "onions",
+     "qty": 0.03
+    },
+    {
+     "staple": "ghee",
+     "qty": 0.008
+    },
+    {
+     "staple": "white_cheese",
+     "qty": 0.03
+    }
+   ],
+   "emoji": "🍝"
+  },
+  {
+   "key": "keto_chicken_zucchini",
+   "name_ar": "فراخ مشوية مع كوسة سوتيه (من غير رز)",
+   "name_en": "Grilled chicken with sauteed zucchini (no rice)",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "chicken",
+     "qty": 0.3
+    },
+    {
+     "staple": "zucchini",
+     "qty": 0.2
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "lemons",
+     "qty": 0.01
+    },
+    {
+     "staple": "oil",
+     "qty": 0.01
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🍗"
+  },
+  {
+   "key": "keto_beef_eggplant",
+   "name_ar": "لحمة بالباذنجان (من غير عيش)",
+   "name_en": "Beef with eggplant (no bread)",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "beef",
+     "qty": 0.15
+    },
+    {
+     "staple": "eggplant",
+     "qty": 0.2
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.08
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "oil",
+     "qty": 0.015
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🍆"
+  },
+  {
+   "key": "keto_kofta_tahini",
+   "name_ar": "كفتة بالطحينة (من غير عيش)",
+   "name_en": "Kofta with tahini sauce (no bread)",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "minced_beef",
+     "qty": 0.16
+    },
+    {
+     "staple": "tahini",
+     "qty": 0.02
+    },
+    {
+     "staple": "lemons",
+     "qty": 0.01
+    },
+    {
+     "staple": "onions",
+     "qty": 0.02
+    },
+    {
+     "staple": "cucumbers",
+     "qty": 0.08
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🥘"
+  },
+  {
+   "key": "keto_tilapia_zucchini",
+   "name_ar": "بلطي في الفرن مع كوسة (من غير رز)",
+   "name_en": "Baked tilapia with zucchini (no rice)",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "tilapia",
+     "qty": 0.45
+    },
+    {
+     "staple": "zucchini",
+     "qty": 0.15
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.08
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "lemons",
+     "qty": 0.01
+    },
+    {
+     "staple": "oil",
+     "qty": 0.018
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🐟"
+  },
+  {
+   "key": "keto_chicken_green_beans",
+   "name_ar": "فراخ مع فاصوليا خضراء سوتيه (من غير رز)",
+   "name_en": "Chicken with sauteed green beans (no rice)",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "chicken",
+     "qty": 0.28
+    },
+    {
+     "staple": "green_beans_frozen",
+     "qty": 0.15
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "oil",
+     "qty": 0.01
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🍗"
+  },
+  {
+   "key": "tayyibat_beef_fries",
+   "name_ar": "لحمة مسلوقة مع بطاطس محمرة",
+   "name_en": "Boiled beef with fried potatoes",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "beef",
+     "qty": 0.18
+    },
+    {
+     "staple": "potatoes",
+     "qty": 0.3
+    },
+    {
+     "staple": "oil",
+     "qty": 0.02
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🥩"
+  },
+  {
+   "key": "tayyibat_kofta_tahini_rice",
+   "name_ar": "كفتة بالطحينة مع أرز بالشعرية",
+   "name_en": "Kofta with tahini and vermicelli rice",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "minced_beef",
+     "qty": 0.14
+    },
+    {
+     "staple": "tahini",
+     "qty": 0.015
+    },
+    {
+     "staple": "rice",
+     "qty": 0.08
+    },
+    {
+     "staple": "vermicelli",
+     "qty": 0.008
+    },
+    {
+     "staple": "ghee",
+     "qty": 0.005
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🥘"
+  },
+  {
+   "key": "tayyibat_beef_rice_potato",
+   "name_ar": "لحمة مسلوقة مع أرز وبطاطس",
+   "name_en": "Boiled beef with rice and potatoes",
+   "slot": "lunch",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "beef",
+     "qty": 0.15
+    },
+    {
+     "staple": "rice",
+     "qty": 0.07
+    },
+    {
+     "staple": "potatoes",
+     "qty": 0.15
+    },
+    {
+     "staple": "ghee",
+     "qty": 0.01
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🥘"
+  },
+  {
+   "key": "chicken_sandwich",
+   "name_ar": "سندوتش فراخ مشوية",
+   "name_en": "Grilled chicken sandwich",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "chicken",
+     "qty": 0.18
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.04
+    },
+    {
+     "staple": "cucumbers",
+     "qty": 0.04
+    },
+    {
+     "staple": "lemons",
+     "qty": 0.005
+    },
+    {
+     "staple": "oil",
+     "qty": 0.004
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🥪"
+  },
+  {
+   "key": "chicken_shawarma",
+   "name_ar": "شاورما فراخ بيتي",
+   "name_en": "Homemade chicken shawarma",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "chicken",
+     "qty": 0.18
+    },
+    {
+     "staple": "yogurt",
+     "qty": 0.03
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.004
+    },
+    {
+     "staple": "onions",
+     "qty": 0.02
+    },
+    {
+     "staple": "lemons",
+     "qty": 0.005
+    },
+    {
+     "staple": "oil",
+     "qty": 0.004
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🍗"
+  },
+  {
+   "key": "beef_shawarma",
+   "name_ar": "شاورما لحمة بيتي",
+   "name_en": "Homemade beef shawarma",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "beef",
+     "qty": 0.11
+    },
+    {
+     "staple": "tahini",
+     "qty": 0.012
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.04
+    },
+    {
+     "staple": "onions",
+     "qty": 0.03
+    },
+    {
+     "staple": "oil",
+     "qty": 0.005
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🥩"
+  },
+  {
+   "key": "kofta_sandwich",
+   "name_ar": "سندوتش كفتة بالطحينة",
+   "name_en": "Kofta sandwich with tahini",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "minced_beef",
+     "qty": 0.1
+    },
+    {
+     "staple": "tahini",
+     "qty": 0.01
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.04
+    },
+    {
+     "staple": "onions",
+     "qty": 0.02
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🥪"
+  },
+  {
+   "key": "minced_beef_peppers",
+   "name_ar": "لحمة مفرومة بالفلفل مع عيش",
+   "name_en": "Minced beef with peppers and bread",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "minced_beef",
+     "qty": 0.1
+    },
+    {
+     "staple": "bell_peppers",
+     "qty": 0.08
+    },
+    {
+     "staple": "onions",
+     "qty": 0.04
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.06
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.002
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🥩"
+  },
+  {
+   "key": "tuna_potato_salad",
+   "name_ar": "سلطة بطاطس بالتونة",
+   "name_en": "Potato salad with tuna",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "potatoes",
+     "qty": 0.25
+    },
+    {
+     "staple": "tuna_canned",
+     "qty": 0.08
+    },
+    {
+     "staple": "onions",
+     "qty": 0.02
+    },
+    {
+     "staple": "lemons",
+     "qty": 0.01
+    },
+    {
+     "staple": "oil",
+     "qty": 0.007
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    }
+   ],
+   "emoji": "🥗"
+  },
+  {
+   "key": "tuna_pasta_salad",
+   "name_ar": "سلطة مكرونة بالتونة",
+   "name_en": "Cold pasta salad with tuna",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "pasta",
+     "qty": 0.07
+    },
+    {
+     "staple": "tuna_canned",
+     "qty": 0.07
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.05
+    },
+    {
+     "staple": "cucumbers",
+     "qty": 0.05
+    },
+    {
+     "staple": "lemons",
+     "qty": 0.01
+    },
+    {
+     "staple": "oil",
+     "qty": 0.006
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    }
+   ],
+   "emoji": "🥗"
+  },
+  {
+   "key": "tuna_chickpea_salad",
+   "name_ar": "سلطة حمص بالتونة",
+   "name_en": "Chickpea salad with tuna",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "chickpeas",
+     "qty": 0.05
+    },
+    {
+     "staple": "tuna_canned",
+     "qty": 0.06
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.06
+    },
+    {
+     "staple": "onions",
+     "qty": 0.02
+    },
+    {
+     "staple": "lemons",
+     "qty": 0.01
+    },
+    {
+     "staple": "oil",
+     "qty": 0.006
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    }
+   ],
+   "emoji": "🥗"
+  },
+  {
+   "key": "chicken_vermicelli_soup",
+   "name_ar": "شوربة فراخ بالشعرية",
+   "name_en": "Chicken soup with vermicelli",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "chicken",
+     "qty": 0.15
+    },
+    {
+     "staple": "vermicelli",
+     "qty": 0.04
+    },
+    {
+     "staple": "carrots",
+     "qty": 0.04
+    },
+    {
+     "staple": "onions",
+     "qty": 0.02
+    },
+    {
+     "staple": "lemons",
+     "qty": 0.005
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 0.5
+    }
+   ],
+   "emoji": "🍲"
+  },
+  {
+   "key": "chicken_rice_soup",
+   "name_ar": "شوربة فراخ بالأرز",
+   "name_en": "Chicken soup with rice",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "chicken",
+     "qty": 0.18
+    },
+    {
+     "staple": "rice",
+     "qty": 0.04
+    },
+    {
+     "staple": "carrots",
+     "qty": 0.04
+    },
+    {
+     "staple": "onions",
+     "qty": 0.02
+    },
+    {
+     "staple": "lemons",
+     "qty": 0.005
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🍲"
+  },
+  {
+   "key": "vegetable_soup",
+   "name_ar": "شوربة خضار مع عيش",
+   "name_en": "Vegetable soup with bread",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "potatoes",
+     "qty": 0.15
+    },
+    {
+     "staple": "carrots",
+     "qty": 0.08
+    },
+    {
+     "staple": "zucchini",
+     "qty": 0.1
+    },
+    {
+     "staple": "peas_carrots_frozen",
+     "qty": 0.05
+    },
+    {
+     "staple": "onions",
+     "qty": 0.03
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.05
+    },
+    {
+     "staple": "oil",
+     "qty": 0.008
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🍲"
+  },
+  {
+   "key": "beef_vegetable_soup",
+   "name_ar": "شوربة خضار باللحمة",
+   "name_en": "Beef and vegetable soup",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "beef",
+     "qty": 0.1
+    },
+    {
+     "staple": "potatoes",
+     "qty": 0.15
+    },
+    {
+     "staple": "carrots",
+     "qty": 0.06
+    },
+    {
+     "staple": "zucchini",
+     "qty": 0.08
+    },
+    {
+     "staple": "onions",
+     "qty": 0.03
+    },
+    {
+     "staple": "oil",
+     "qty": 0.004
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 0.5
+    }
+   ],
+   "emoji": "🍲"
+  },
+  {
+   "key": "tomato_soup",
+   "name_ar": "شوربة طماطم مع عيش",
+   "name_en": "Tomato soup with bread",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "tomatoes",
+     "qty": 0.3
+    },
+    {
+     "staple": "tomato_paste",
+     "qty": 0.015
+    },
+    {
+     "staple": "flour",
+     "qty": 0.01
+    },
+    {
+     "staple": "milk",
+     "qty": 0.05
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "ghee",
+     "qty": 0.008
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🍲"
+  },
+  {
+   "key": "lentil_vermicelli_soup",
+   "name_ar": "شوربة عدس بالشعرية",
+   "name_en": "Lentil soup with vermicelli",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "lentils_yellow",
+     "qty": 0.06
+    },
+    {
+     "staple": "vermicelli",
+     "qty": 0.025
+    },
+    {
+     "staple": "onions",
+     "qty": 0.03
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "cumin",
+     "qty": 0.001
+    },
+    {
+     "staple": "oil",
+     "qty": 0.007
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🍲"
+  },
+  {
+   "key": "lentil_fatta",
+   "name_ar": "فتة عدس",
+   "name_en": "Lentil fatta",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "lentils_yellow",
+     "qty": 0.07
+    },
+    {
+     "staple": "onions",
+     "qty": 0.03
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.004
+    },
+    {
+     "staple": "lemons",
+     "qty": 0.01
+    },
+    {
+     "staple": "cumin",
+     "qty": 0.001
+    },
+    {
+     "staple": "ghee",
+     "qty": 0.007
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🫘"
+  },
+  {
+   "key": "brown_lentil_stew",
+   "name_ar": "عدس بجبة بالثوم والطماطم",
+   "name_en": "Brown lentils with garlic and tomato",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "lentils_brown",
+     "qty": 0.08
+    },
+    {
+     "staple": "onions",
+     "qty": 0.04
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.004
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.08
+    },
+    {
+     "staple": "cumin",
+     "qty": 0.001
+    },
+    {
+     "staple": "oil",
+     "qty": 0.008
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 0.5
+    }
+   ],
+   "emoji": "🫘"
+  },
+  {
+   "key": "halabessa",
+   "name_ar": "حمص الشام مع عيش",
+   "name_en": "Halabessa (spiced chickpea soup) with bread",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "chickpeas",
+     "qty": 0.07
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.08
+    },
+    {
+     "staple": "lemons",
+     "qty": 0.015
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "cumin",
+     "qty": 0.001
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 0.5
+    }
+   ],
+   "emoji": "🍲"
+  },
+  {
+   "key": "chickpea_salad",
+   "name_ar": "سلطة حمص",
+   "name_en": "Chickpea salad",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "chickpeas",
+     "qty": 0.07
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.08
+    },
+    {
+     "staple": "cucumbers",
+     "qty": 0.08
+    },
+    {
+     "staple": "onions",
+     "qty": 0.02
+    },
+    {
+     "staple": "lemons",
+     "qty": 0.01
+    },
+    {
+     "staple": "oil",
+     "qty": 0.01
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    }
+   ],
+   "emoji": "🥗"
+  },
+  {
+   "key": "hummus_minced_beef",
+   "name_ar": "حمص بالطحينة واللحمة المفرومة",
+   "name_en": "Hummus with minced beef",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "chickpeas",
+     "qty": 0.05
+    },
+    {
+     "staple": "tahini",
+     "qty": 0.015
+    },
+    {
+     "staple": "minced_beef",
+     "qty": 0.06
+    },
+    {
+     "staple": "lemons",
+     "qty": 0.01
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.002
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 0.5
+    }
+   ],
+   "emoji": "🫘"
+  },
+  {
+   "key": "eggplant_yogurt",
+   "name_ar": "باذنجان مقلي بالزبادي مع عيش",
+   "name_en": "Fried eggplant with yogurt and bread",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "eggplant",
+     "qty": 0.25
+    },
+    {
+     "staple": "yogurt",
+     "qty": 0.12
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "oil",
+     "qty": 0.015
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🍆"
+  },
+  {
+   "key": "zucchini_yogurt",
+   "name_ar": "كوسة بالزبادي مع عيش",
+   "name_en": "Zucchini with yogurt and bread",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "zucchini",
+     "qty": 0.25
+    },
+    {
+     "staple": "yogurt",
+     "qty": 0.15
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "ghee",
+     "qty": 0.01
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🥒"
+  },
+  {
+   "key": "potato_salad",
+   "name_ar": "سلطة بطاطس بالليمون والكمون",
+   "name_en": "Potato salad with lemon and cumin",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "potatoes",
+     "qty": 0.35
+    },
+    {
+     "staple": "onions",
+     "qty": 0.02
+    },
+    {
+     "staple": "lemons",
+     "qty": 0.01
+    },
+    {
+     "staple": "oil",
+     "qty": 0.012
+    },
+    {
+     "staple": "cumin",
+     "qty": 0.001
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🥗"
+  },
+  {
+   "key": "potatoes_yogurt",
+   "name_ar": "بطاطس مسلوقة بالزبادي والثوم",
+   "name_en": "Boiled potatoes with garlic yogurt",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "potatoes",
+     "qty": 0.3
+    },
+    {
+     "staple": "yogurt",
+     "qty": 0.15
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "oil",
+     "qty": 0.008
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🥔"
+  },
+  {
+   "key": "chicken_mashed_potatoes",
+   "name_ar": "فراخ مع بطاطس بوريه",
+   "name_en": "Chicken with mashed potatoes",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "chicken",
+     "qty": 0.17
+    },
+    {
+     "staple": "potatoes",
+     "qty": 0.25
+    },
+    {
+     "staple": "milk",
+     "qty": 0.05
+    },
+    {
+     "staple": "ghee",
+     "qty": 0.006
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🍗"
+  },
+  {
+   "key": "potato_kofta",
+   "name_ar": "كفتة بطاطس",
+   "name_en": "Potato kofta (fried potato patties)",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "potatoes",
+     "qty": 0.25
+    },
+    {
+     "staple": "flour",
+     "qty": 0.015
+    },
+    {
+     "staple": "eggs",
+     "qty": 0.5
+    },
+    {
+     "staple": "onions",
+     "qty": 0.02
+    },
+    {
+     "staple": "oil",
+     "qty": 0.015
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🥘"
+  },
+  {
+   "key": "rice_yogurt",
+   "name_ar": "أرز بالزبادي",
+   "name_en": "Rice with yogurt",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "rice",
+     "qty": 0.065
+    },
+    {
+     "staple": "yogurt",
+     "qty": 0.2
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.002
+    },
+    {
+     "staple": "ghee",
+     "qty": 0.004
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    }
+   ],
+   "emoji": "🥣"
+  },
+  {
+   "key": "egg_pea_rice",
+   "name_ar": "أرز بالبيض والبسلة والجزر",
+   "name_en": "Rice with egg, peas and carrots",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "rice",
+     "qty": 0.07
+    },
+    {
+     "staple": "eggs",
+     "qty": 1
+    },
+    {
+     "staple": "peas_carrots_frozen",
+     "qty": 0.06
+    },
+    {
+     "staple": "onions",
+     "qty": 0.02
+    },
+    {
+     "staple": "oil",
+     "qty": 0.006
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🍳"
+  },
+  {
+   "key": "pasta_white_cheese",
+   "name_ar": "مكرونة بالجبنة البيضاء",
+   "name_en": "Pasta with white cheese",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "pasta",
+     "qty": 0.08
+    },
+    {
+     "staple": "white_cheese",
+     "qty": 0.05
+    },
+    {
+     "staple": "ghee",
+     "qty": 0.003
+    }
+   ],
+   "emoji": "🍝"
+  },
+  {
+   "key": "pasta_garlic_oil",
+   "name_ar": "مكرونة بالزيت والثوم",
+   "name_en": "Pasta with garlic and oil",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "pasta",
+     "qty": 0.085
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.006
+    },
+    {
+     "staple": "lemons",
+     "qty": 0.005
+    },
+    {
+     "staple": "oil",
+     "qty": 0.01
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🍝"
+  },
+  {
+   "key": "vermicelli_tomato",
+   "name_ar": "شعرية بالصلصة",
+   "name_en": "Vermicelli in tomato sauce",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "vermicelli",
+     "qty": 0.085
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.1
+    },
+    {
+     "staple": "tomato_paste",
+     "qty": 0.01
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "oil",
+     "qty": 0.008
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🍚"
+  },
+  {
+   "key": "tilapia_sandwich",
+   "name_ar": "سندوتش سمك مقلي",
+   "name_en": "Fried fish sandwich",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "tilapia",
+     "qty": 0.25
+    },
+    {
+     "staple": "flour",
+     "qty": 0.015
+    },
+    {
+     "staple": "oil",
+     "qty": 0.015
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.04
+    },
+    {
+     "staple": "lemons",
+     "qty": 0.01
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🥪"
+  },
+  {
+   "key": "tilapia_rice_soup",
+   "name_ar": "شوربة سمك بالأرز",
+   "name_en": "Fish soup with rice",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "tilapia",
+     "qty": 0.3
+    },
+    {
+     "staple": "rice",
+     "qty": 0.05
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.08
+    },
+    {
+     "staple": "onions",
+     "qty": 0.03
+    },
+    {
+     "staple": "carrots",
+     "qty": 0.04
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.003
+    },
+    {
+     "staple": "lemons",
+     "qty": 0.01
+    },
+    {
+     "staple": "oil",
+     "qty": 0.007
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🍲"
+  },
+  {
+   "key": "cheese_stuffed_bread",
+   "name_ar": "عيش بلدي محشي جبنة وفلفل في الفرن",
+   "name_en": "Baked bread stuffed with cheese and peppers",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "white_cheese",
+     "qty": 0.07
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.04
+    },
+    {
+     "staple": "bell_peppers",
+     "qty": 0.03
+    },
+    {
+     "staple": "oil",
+     "qty": 0.003
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🧀"
+  },
+  {
+   "key": "vegetable_eggah",
+   "name_ar": "عجة بالبسلة والجزر",
+   "name_en": "Eggah with peas and carrots",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "eggs",
+     "qty": 2
+    },
+    {
+     "staple": "peas_carrots_frozen",
+     "qty": 0.06
+    },
+    {
+     "staple": "onions",
+     "qty": 0.03
+    },
+    {
+     "staple": "flour",
+     "qty": 0.01
+    },
+    {
+     "staple": "oil",
+     "qty": 0.01
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 0.5
+    }
+   ],
+   "emoji": "🍳"
+  },
+  {
+   "key": "eggplant_eggs",
+   "name_ar": "باذنجان بالبيض",
+   "name_en": "Eggplant with eggs",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "eggplant",
+     "qty": 0.2
+    },
+    {
+     "staple": "eggs",
+     "qty": 2
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.06
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.002
+    },
+    {
+     "staple": "oil",
+     "qty": 0.012
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 0.5
+    }
+   ],
+   "emoji": "🍳"
+  },
+  {
+   "key": "weika_bread",
+   "name_ar": "ويكا بالعيش",
+   "name_en": "Weika (mashed okra) with bread",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "okra_frozen",
+     "qty": 0.25
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.12
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.006
+    },
+    {
+     "staple": "oil",
+     "qty": 0.012
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🌱"
+  },
+  {
+   "key": "molokhia_bread",
+   "name_ar": "ملوخية مع عيش",
+   "name_en": "Molokhia with bread",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "molokhia_frozen",
+     "qty": 0.2
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.008
+    },
+    {
+     "staple": "ghee",
+     "qty": 0.01
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 1
+    }
+   ],
+   "emoji": "🥬"
+  },
+  {
+   "key": "peas_potato_stew",
+   "name_ar": "بسلة بالجزر والبطاطس",
+   "name_en": "Pea, carrot and potato stew",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "peas_carrots_frozen",
+     "qty": 0.18
+    },
+    {
+     "staple": "potatoes",
+     "qty": 0.12
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.1
+    },
+    {
+     "staple": "tomato_paste",
+     "qty": 0.01
+    },
+    {
+     "staple": "onions",
+     "qty": 0.03
+    },
+    {
+     "staple": "oil",
+     "qty": 0.01
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    },
+    {
+     "staple": "bread_baladi",
+     "qty": 0.5
+    }
+   ],
+   "emoji": "🥘"
+  },
+  {
+   "key": "chickpea_cheese_salad",
+   "name_ar": "سلطة حمص بالجبنة البيضاء",
+   "name_en": "Chickpea salad with white cheese",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "chickpeas",
+     "qty": 0.05
+    },
+    {
+     "staple": "white_cheese",
+     "qty": 0.05
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.08
+    },
+    {
+     "staple": "cucumbers",
+     "qty": 0.08
+    },
+    {
+     "staple": "lemons",
+     "qty": 0.01
+    },
+    {
+     "staple": "oil",
+     "qty": 0.006
+    }
+   ],
+   "emoji": "🥗"
+  },
+  {
+   "key": "keto_chicken_yogurt",
+   "name_ar": "فراخ بصوص الزبادي والخيار (من غير عيش)",
+   "name_en": "Chicken with yogurt sauce and cucumber (no bread)",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "chicken",
+     "qty": 0.25
+    },
+    {
+     "staple": "yogurt",
+     "qty": 0.06
+    },
+    {
+     "staple": "cucumbers",
+     "qty": 0.08
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.002
+    },
+    {
+     "staple": "oil",
+     "qty": 0.004
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    }
+   ],
+   "emoji": "🍗"
+  },
+  {
+   "key": "keto_beef_peppers",
+   "name_ar": "لحمة بالفلفل والبصل (من غير عيش)",
+   "name_en": "Beef with peppers and onion (no bread)",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "beef",
+     "qty": 0.16
+    },
+    {
+     "staple": "bell_peppers",
+     "qty": 0.1
+    },
+    {
+     "staple": "onions",
+     "qty": 0.03
+    },
+    {
+     "staple": "oil",
+     "qty": 0.012
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    }
+   ],
+   "emoji": "🥩"
+  },
+  {
+   "key": "keto_tuna_cheese",
+   "name_ar": "تونة بالجبنة البيضاء والخيار (من غير عيش)",
+   "name_en": "Tuna with white cheese and cucumber (no bread)",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "tuna_canned",
+     "qty": 0.09
+    },
+    {
+     "staple": "white_cheese",
+     "qty": 0.06
+    },
+    {
+     "staple": "cucumbers",
+     "qty": 0.08
+    },
+    {
+     "staple": "oil",
+     "qty": 0.004
+    }
+   ],
+   "emoji": "🐟"
+  },
+  {
+   "key": "keto_kofta_yogurt",
+   "name_ar": "كفتة بالزبادي والخيار (من غير عيش)",
+   "name_en": "Kofta with yogurt and cucumber (no bread)",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "minced_beef",
+     "qty": 0.15
+    },
+    {
+     "staple": "yogurt",
+     "qty": 0.08
+    },
+    {
+     "staple": "cucumbers",
+     "qty": 0.08
+    },
+    {
+     "staple": "onions",
+     "qty": 0.02
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    }
+   ],
+   "emoji": "🥘"
+  },
+  {
+   "key": "keto_tilapia_tahini",
+   "name_ar": "بلطي مشوي بالطحينة (من غير عيش)",
+   "name_en": "Grilled tilapia with tahini (no bread)",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "tilapia",
+     "qty": 0.4
+    },
+    {
+     "staple": "tahini",
+     "qty": 0.025
+    },
+    {
+     "staple": "lemons",
+     "qty": 0.01
+    },
+    {
+     "staple": "cucumbers",
+     "qty": 0.08
+    },
+    {
+     "staple": "oil",
+     "qty": 0.008
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    }
+   ],
+   "emoji": "🐟"
+  },
+  {
+   "key": "keto_zucchini_minced_beef",
+   "name_ar": "كوسة باللحمة المفرومة (من غير رز)",
+   "name_en": "Zucchini with minced beef (no rice)",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "zucchini",
+     "qty": 0.2
+    },
+    {
+     "staple": "minced_beef",
+     "qty": 0.12
+    },
+    {
+     "staple": "tomatoes",
+     "qty": 0.05
+    },
+    {
+     "staple": "garlic",
+     "qty": 0.002
+    },
+    {
+     "staple": "oil",
+     "qty": 0.005
+    },
+    {
+     "staple": "salt",
+     "qty": 0.001
+    }
+   ],
+   "emoji": "🥒"
+  },
+  {
+   "key": "tayyibat_beef_tahini_potatoes",
+   "name_ar": "لحمة بالطحينة مع بطاطس مسلوقة",
+   "name_en": "Beef with tahini and boiled potatoes",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "beef",
+     "qty": 0.13
+    },
+    {
+     "staple": "potatoes",
+     "qty": 0.2
+    },
+    {
+     "staple": "tahini",
+     "qty": 0.015
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🥘"
+  },
+  {
+   "key": "tayyibat_beef_rice_soup",
+   "name_ar": "شوربة لحمة بالأرز",
+   "name_en": "Beef soup with rice",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "beef",
+     "qty": 0.12
+    },
+    {
+     "staple": "rice",
+     "qty": 0.05
+    },
+    {
+     "staple": "ghee",
+     "qty": 0.004
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🍲"
+  },
+  {
+   "key": "tayyibat_vermicelli_beef",
+   "name_ar": "شعرية باللحمة المفرومة",
+   "name_en": "Vermicelli with minced beef",
+   "slot": "dinner",
+   "source_url": null,
+   "ingredients": [
+    {
+     "staple": "vermicelli",
+     "qty": 0.07
+    },
+    {
+     "staple": "minced_beef",
+     "qty": 0.07
+    },
+    {
+     "staple": "oil",
+     "qty": 0.003
+    },
+    {
+     "staple": "salt",
+     "qty": 0.002
+    }
+   ],
+   "emoji": "🥩"
   }
  ],
  "targets": [
@@ -3047,7 +8137,8 @@
    "unit": "kcal",
    "min": 1700,
    "max": 2500,
-   "source": "WHO EMRO (2012) healthy diet guide for the Eastern Mediterranean uses 2,000 kcal/day as its reference (applications.emro.who.int/dsaf/emropub_2011_1274.pdf). The 1,700–2,500 range is Basketna's allowance for snacks and different needs."
+   "source": "WHO EMRO (2012) healthy diet guide for the Eastern Mediterranean uses 2,000 kcal/day as its reference (applications.emro.who.int/dsaf/emropub_2011_1274.pdf). The 1,700–2,500 range is Basketna's allowance for snacks and different needs.",
+   "emoji": "🔥"
   },
   {
    "key": "protein_g",
@@ -3055,7 +8146,8 @@
    "label_en": "Protein",
    "unit": "g",
    "min": 58,
-   "source": "WHO/FAO/UNU (2007) safe level of 0.83 g per kg body weight per day; 58 g for a 70 kg adult."
+   "source": "WHO/FAO/UNU (2007) safe level of 0.83 g per kg body weight per day; 58 g for a 70 kg adult.",
+   "emoji": "💪"
   },
   {
    "key": "fiber_g",
@@ -3063,7 +8155,8 @@
    "label_en": "Fiber",
    "unit": "g",
    "min": 25,
-   "source": "EFSA adequate intake for adults: 25 g per day."
+   "source": "EFSA adequate intake for adults: 25 g per day.",
+   "emoji": "🌾"
   },
   {
    "key": "veg_fruit_g",
@@ -3071,7 +8164,8 @@
    "label_en": "Vegetables and fruit",
    "unit": "g",
    "min": 400,
-   "source": "WHO healthy diet fact sheet: at least 400 g of fruit and vegetables a day, not counting potatoes."
+   "source": "WHO healthy diet fact sheet: at least 400 g of fruit and vegetables a day, not counting potatoes.",
+   "emoji": "🥗"
   },
   {
    "key": "iron_mg",
@@ -3079,7 +8173,8 @@
    "label_en": "Iron",
    "unit": "mg",
    "min": 11,
-   "source": "EFSA population reference intake: 11 mg/day for men and post-menopausal women (16 mg for women of reproductive age)."
+   "source": "EFSA population reference intake: 11 mg/day for men and post-menopausal women (16 mg for women of reproductive age).",
+   "emoji": "🩸"
   }
  ],
  "observations": [
