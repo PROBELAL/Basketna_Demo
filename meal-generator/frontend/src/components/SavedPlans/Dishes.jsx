@@ -116,7 +116,7 @@ export default function Dishes({ lang }) {
             <div key={i} className="actions">
               <select aria-label={tr('products')} value={item.staple} onChange={(e) => updateIngredient(i, 'staple', e.target.value)} required>
                 <option value="" />
-                {products.map((p) => <option key={p.key} value={p.key}>{nameOf(p, lang)}</option>)}
+                {products.map((p) => <option key={p.key} value={p.key}>{p.emoji || '🥗'} {nameOf(p, lang)}</option>)}
               </select>
               <input type="number" aria-label={tr('quantity')} placeholder={tr('quantity')} min="0" step="any" value={item.qty} onChange={(e) => updateIngredient(i, 'qty', e.target.value)} required />
               <span>{unit(item.staple)}</span>
@@ -150,7 +150,7 @@ export default function Dishes({ lang }) {
                 </td></tr>
               ) : shown.map((dish) => (
                 <tr key={dish._id}>
-                  <td>{mealEmoji(dish.key, dish.type)} {name(dish)}</td>
+                  <td>{mealEmoji(dish.key, dish.type, dish.emoji)} {name(dish)}</td>
                   <td><span className={`chip ${dish.type}`}>{tr(dish.type)}</span></td>
                   <td className="num">{fixed(dish.price)}</td>
                   <td>
