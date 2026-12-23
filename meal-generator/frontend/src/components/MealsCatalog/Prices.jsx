@@ -44,7 +44,7 @@ export default function Prices({ lang }) {
 
   if (error) return <p className="flash warn">{error}</p>;
   if (!data) return <p className="muted">{tr('loading')}</p>;
-  const shopName = (key) => nameOf(meta.shops.find((s) => s.key === key), lang);
+  const shopName = (key) => { const shop = meta.shops.find((s) => s.key === key); return `${shop?.emoji || '🏪'} ${nameOf(shop, lang) || key}`; };
 
   if (history) {
     const { staple, rows, chart } = history;
