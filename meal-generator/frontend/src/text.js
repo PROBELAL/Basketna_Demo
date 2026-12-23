@@ -526,5 +526,5 @@ const groupEmojis = {
   dairy: '🥛', fats: '🧈', sugars: '🍬', other: '🧂',
 };
 
-export const mealEmoji = (key, type) => mealEmojis[key] || typeEmojis[type];
+export const mealEmoji = (key, type, emoji) => emoji || mealEmojis[key] || typeEmojis[type];
 export const groupEmoji = (group) => groupEmojis[group] || '🛒';
