@@ -60,8 +60,8 @@ export default function WeekList({ lang, week, diet, openPlanner, userId }) {
   if (!list || !meta) return <p className="muted">{tr('loading')}</p>;
   if (!list.shop) return <p className="card muted">{tr('no_prices')}</p>;
 
-  const shopName = (key) => nameOf(meta.shops.find((item) => item.key === key), lang) || key;
-  const stapleName = (key) => nameOf(meta.staples[key], lang) || key;
+  const shopName = (key) => { const item = meta.shops.find((shop) => shop.key === key); return `${item?.emoji || '🏪'} ${nameOf(item, lang) || key}`; };
+  const stapleName = (key) => { const item = meta.staples[key]; return `${item?.emoji || '🥗'} ${nameOf(item, lang) || key}`; };
   const unit = (key) => tr(meta.staples[key].unit);
   const formatPacks = (line) => tr('packs_of', {
     n: line.packs,
