@@ -1,6 +1,6 @@
 import { apiFetch } from '../../api.js';
 import { useEffect, useRef, useState } from 'react';
-import { fixed, messageText, text } from '../../text.js';
+import { fixed, mealEmoji, messageText, text } from '../../text.js';
 import { requestDailyPlan } from './daily-plan-request.js';
 import { sanitizeDailyPlan } from './daily-plan-state.js';
 import WeekPlanner from './WeekPlanner.jsx';
@@ -137,7 +137,7 @@ export default function PlanGenerator({ plan, setPlan, lang, week, setWeek, nutr
                 <div className="art" aria-hidden="true">{emoji[type]}</div>
                 <div className="body">
                   <span><span className={`chip ${type}`}>{tr(type)}</span></span>
-                  <h3>{mealName(meal)}</h3>
+                  <h3>{meal.emoji || mealEmoji(meal.key, type)} {mealName(meal)}</h3>
                   {meal.mine === true && <span className="badge">⭐ {tr('my_dish')}</span>}
                   <div className="cost">{fixed(meal.price)} <small>{tr('egp')}</small></div>
                   <div className="facts"><span>🔥 {meal.calories} {tr('kcal_short')}</span></div>
