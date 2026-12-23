@@ -5,9 +5,9 @@ import styles from './PlanGenerator.module.css';
 export default function WeekResults({ analysis, meta, lang }) {
   const [copied, setCopied] = useState(false);
   const tr = (key, vars) => text(key, lang, vars);
-  const shopName = (key) => nameOf(meta.shops.find((shop) => shop.key === key), lang) || key;
-  const stapleName = (key) => nameOf(meta.staples[key], lang) || key;
-  const targetName = (target) => lang === 'ar' ? target.labelAr : target.labelEn;
+  const shopName = (key) => { const shop = meta.shops.find((item) => item.key === key); return `${shop?.emoji || '🏪'} ${nameOf(shop, lang) || key}`; };
+  const stapleName = (key) => { const staple = meta.staples[key]; return `${staple?.emoji || '🥗'} ${nameOf(staple, lang) || key}`; };
+  const targetName = (target) => `${target.emoji || '🎯'} ${lang === 'ar' ? target.labelAr : target.labelEn}`;
   const { recommendation: rec, totals, checks, outside } = analysis;
   const highest = Math.max(0, ...totals.map((row) => row.total));
   const isBest = (row) => rec.kind === 'single' && rec.best?.shop === row.shop;
