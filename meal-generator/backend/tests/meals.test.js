@@ -69,7 +69,7 @@ test('FR-01 seeding synchronizes shared meals and preserves user-created dishes'
   const [meals, prices] = [await Meal.countDocuments(), await Price.countDocuments()];
   await Meal.updateOne({ key: 'ful_medames' }, { $set: { name: 'Outdated title', emoji: '❓' } });
   const counts = await seed();
-  assert.equal(counts.syncedMeals, 200);
+  assert.equal(counts.syncedMeals, 500);
   assert.equal(counts.newPrices, 0);
   assert.equal(await Meal.countDocuments(), meals);
   assert.equal(await Price.countDocuments(), prices);
@@ -92,7 +92,7 @@ test('FR-01 metadata includes bilingual products and shops plus available diets'
   assert.ok(body.shops.some((shop) => shop.key === 'carrefour_eg' && shop.nameEn && shop.nameAr && shop.emoji));
   assert.ok(body.diets.some((diet) => diet.key === 'balanced' && diet.emoji === '🥗'));
   assert.equal(body.meals.ful_medames.emoji, '🫘');
-  assert.equal(body.stats.meals, 200);
+  assert.equal(body.stats.meals, 500);
 });
 
 test('FR-01 a seeded meal has a cost at each shop, cheapest first, and diets', { skip: skipDb }, async () => {
