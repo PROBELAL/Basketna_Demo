@@ -1,10 +1,10 @@
-name: Seed production catalog data
+name: Sync production catalog data
 
 on:
   workflow_dispatch:
     inputs:
       confirm_seed:
-        description: "Confirm that missing catalog records may be added to the production MongoDB database."
+        description: "Confirm that shared catalogue records will be synchronized from the Egyptian dataset. User-created dishes and historical price observations are preserved."
         required: true
         type: boolean
         default: false
@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   seed:
-    name: Add missing production catalog data
+    name: Synchronize shared production catalog
     if: ${{ inputs.confirm_seed }}
     runs-on: ubuntu-latest
     defaults:
@@ -47,7 +47,7 @@ jobs:
       - name: Install backend dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: Seed missing catalog records
+      - name: Synchronize shared catalog records and add new price observations
         env:
           MONGO_URI: ${{ secrets.PRODUCTION_MONGO_URI }}
         run: npm run seed
