@@ -66,7 +66,7 @@ export default function WeeklyPlans({ lang, week, diet, openWeek }) {
     finally { setBusy(false); }
   }
 
-  const shopName = (key) => nameOf(meta?.shops.find((s) => s.key === key), lang);
+  const shopName = (key) => { const shop = meta?.shops.find((s) => s.key === key); return `${shop?.emoji || '🏪'} ${nameOf(shop, lang) || key}`; };
   const hasWeek = Object.keys(week.plan).length > 0;
   const budget = week.budget === '' || week.budget == null ? undefined : Number(week.budget);
 

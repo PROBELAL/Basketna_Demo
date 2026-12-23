@@ -304,7 +304,7 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition, user }) {
                           {personalChoices.map((meal) => <option key={meal.key} value={meal.key}>⭐ {nameOf({ nameEn: meal.nameEn, nameAr: meal.nameAr }, lang) || meal.name}</option>)}
                         </optgroup>}
                         <optgroup label={tr('catalog')}>
-                          {choices.map((meal) => <option key={meal.key} value={meal.key}>{mealEmoji(meal.key, slot)} {nameOf(meal, lang)}</option>)}
+                          {choices.map((meal) => <option key={meal.key} value={meal.key}>{mealEmoji(meal.key, slot, meal.emoji)} {nameOf(meal, lang)}</option>)}
                         </optgroup>
                       </select>
                     </td>

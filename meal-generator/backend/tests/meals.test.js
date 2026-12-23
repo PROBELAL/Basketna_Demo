@@ -63,16 +63,23 @@ const seed = require('../seed');
 const { Meal, Price, Retraction } = require('../schemas');
 app.locals.today = '2026-11-01';
 
-test('FR-01 seeding twice adds nothing new and keeps the meals already there', { skip: skipDb }, async () => {
+test('FR-01 seeding synchronizes shared meals and preserves user-created dishes', { skip: skipDb }, async () => {
   await seed();
   const userMeal = await Meal.findOne({ name: 'Oatmeal' });
   const [meals, prices] = [await Meal.countDocuments(), await Price.countDocuments()];
-  assert.equal((await seed()).newPrices, 0);
+  await Meal.updateOne({ key: 'ful_medames' }, { $set: { name: 'Outdated title', emoji: '❓' } });
+  const counts = await seed();
+  assert.equal(counts.syncedMeals, 200);
+  assert.equal(counts.newPrices, 0);
   assert.equal(await Meal.countDocuments(), meals);
   assert.equal(await Price.countDocuments(), prices);
   const retainedUserMeal = await Meal.findOne({ name: 'Oatmeal' });
   assert.equal(String(retainedUserMeal._id), String(userMeal._id));
   assert.equal(retainedUserMeal.price, 22);
+  const refreshedMeal = await Meal.findOne({ key: 'ful_medames' });
+  assert.equal(refreshedMeal.name, 'Ful medames with oil and cumin');
+  assert.equal(refreshedMeal.nameAr, 'فول مدمس بالزيت والكمون');
+  assert.equal(refreshedMeal.emoji, '🫘');
 });
 
 test('FR-01 metadata includes bilingual products and shops plus available diets', { skip: skipDb }, async () => {
@@ -81,9 +88,11 @@ test('FR-01 metadata includes bilingual products and shops plus available diets'
   assert.equal(status, 200);
   assert.ok(body.staples.rice.nameEn);
   assert.ok(body.staples.rice.nameAr);
-  assert.ok(body.shops.some((shop) => shop.key === 'carrefour_eg' && shop.nameEn && shop.nameAr));
-  assert.ok(body.diets.some((diet) => diet.key === 'balanced'));
-  assert.equal(body.stats.meals, 59);
+  assert.equal(body.staples.rice.emoji, '🍚');
+  assert.ok(body.shops.some((shop) => shop.key === 'carrefour_eg' && shop.nameEn && shop.nameAr && shop.emoji));
+  assert.ok(body.diets.some((diet) => diet.key === 'balanced' && diet.emoji === '🥗'));
+  assert.equal(body.meals.ful_medames.emoji, '🫘');
+  assert.equal(body.stats.meals, 200);
 });
 
 test('FR-01 a seeded meal has a cost at each shop, cheapest first, and diets', { skip: skipDb }, async () => {
@@ -93,6 +102,7 @@ test('FR-01 a seeded meal has a cost at each shop, cheapest first, and diets', {
   assert.ok(koshari.costs.length > 1);
   assert.ok(koshari.costs[0].cost <= koshari.costs[1].cost);
   assert.equal(koshari.price, Math.round(koshari.costs[0].cost * 100) / 100);
+  assert.equal(koshari.emoji, '🍛');
   assert.ok(koshari.diets.includes('vegetarian'));
   assert.ok(!koshari.diets.includes('keto'));
   assert.ok(koshari.allergens.includes('Gluten'));

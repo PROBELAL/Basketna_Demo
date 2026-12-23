@@ -150,7 +150,7 @@ export default function MealsCatalog({ lang, user, openLogin }) {
               <button aria-pressed={!diet} onClick={() => setDiet('')}>{tr('all')}</button>
               {meta.diets.filter((d) => d.key !== 'balanced').map((d) => (
                 <button key={d.key} aria-pressed={diet === d.key} onClick={() => setDiet(d.key)}>
-                  <span aria-hidden="true">{dietEmojis[d.key] || '🍽️'}</span> {tr(`diet_${d.key}`)}
+                  <span aria-hidden="true">{d.emoji || dietEmojis[d.key] || '🍽️'}</span> {tr(`diet_${d.key}`)}
                 </button>
               ))}
             </div>
@@ -177,7 +177,7 @@ export default function MealsCatalog({ lang, user, openLogin }) {
                 <div className="art" aria-hidden="true"><MealArtwork meal={{ ...meal, name: name(meal) }} /></div>
                 <div className="body">
                   <span><span className={`chip ${meal.type}`}>{tr(meal.type)}</span></span>
-                  <h3>{name(meal)}</h3>
+                  <h3>{meal.emoji || '🍽️'} {name(meal)}</h3>
                   <div className="cost">{fixed(price(meal))} <small>{tr('egp')} {meal.costs && tr('per_serving')}</small></div>
                   {meal.costs?.length > 0 && <div className="muted small">{tr('at_shop', { shop: shopName(meal.costs[0].shop) })}</div>}
                   <div className="facts">

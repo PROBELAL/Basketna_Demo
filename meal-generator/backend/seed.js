@@ -1,5 +1,5 @@
 // Loads mock-data.json (meals, ingredients, shops, prices) into MongoDB: npm run seed
-// Adds only what is missing, so it is safe to run again and never changes your own meals.
+// Synchronizes shared catalogue rows by key; key-less user-created dishes remain untouched.
 require('dotenv').config({ path: require('path').join(__dirname, '.env') });
 const mongoose = require('mongoose');
 const app = require('./server');
@@ -13,26 +13,27 @@ const ALLERGENS = {
   tilapia: 'Fish', tuna_canned: 'Fish', tahini: 'Sesame',
 };
 
-// One document per key, added only if that key is not there yet
-const addMissing = (rows) => rows.map(({ key, ...rest }) => ({
-  updateOne: { filter: { key }, update: { $setOnInsert: rest }, upsert: true },
+// Update existing shared catalogue rows and insert missing rows by stable key.
+// User-created meals have no key, so they are never matched or changed.
+const syncByKey = (rows) => rows.map(({ key, ...rest }) => ({
+  updateOne: { filter: { key }, update: { $set: rest }, upsert: true },
 }));
 
 async function seed() {
-  await Staple.bulkWrite(addMissing(data.staples.map((s) => ({
-    key: s.key, nameAr: s.name_ar, nameEn: s.name_en, unit: s.unit, foodGroup: s.food_group, freshDays: s.fresh_days,
+  await Staple.bulkWrite(syncByKey(data.staples.map((s) => ({
+    key: s.key, nameAr: s.name_ar, nameEn: s.name_en, emoji: s.emoji, unit: s.unit, foodGroup: s.food_group, freshDays: s.fresh_days,
     compare: s.compare !== false, gramsPerUnit: s.grams_per_unit, nutrition: s.nutrition, nutritionSource: s.nutrition_source,
   }))));
-  await Shop.bulkWrite(addMissing(data.shops.map((s) => ({
-    key: s.key, nameAr: s.name_ar, nameEn: s.name_en, kind: s.kind, inComparison: Boolean(s.in_comparison ?? true), website: s.website,
+  await Shop.bulkWrite(syncByKey(data.shops.map((s) => ({
+    key: s.key, nameAr: s.name_ar, nameEn: s.name_en, emoji: s.emoji, kind: s.kind, inComparison: Boolean(s.in_comparison ?? true), website: s.website ?? null,
   }))));
-  await NutritionTarget.bulkWrite(addMissing(data.targets.map((t) => ({
-    key: t.key, labelAr: t.label_ar, labelEn: t.label_en, unit: t.unit, min: t.min, max: t.max, source: t.source,
+  await NutritionTarget.bulkWrite(syncByKey(data.targets.map((t) => ({
+    key: t.key, labelAr: t.label_ar, labelEn: t.label_en, emoji: t.emoji, unit: t.unit, min: t.min, max: t.max, source: t.source,
   }))));
 
   const staples = Object.fromEntries(data.staples.map((s) => [s.key, s]));
-  await Meal.bulkWrite(addMissing(data.meals.map((m) => ({
-    key: m.key, name: m.name_en, nameAr: m.name_ar, type: m.slot, sourceUrl: m.source_url, ingredients: m.ingredients,
+  await Meal.bulkWrite(syncByKey(data.meals.map((m) => ({
+    key: m.key, name: m.name_en, nameAr: m.name_ar, type: m.slot, emoji: m.emoji, sourceUrl: m.source_url || null, ingredients: m.ingredients,
     price: 0, // set from the shop prices below
     calories: Math.round(m.ingredients.reduce((sum, { staple, qty }) => {
       const s = staples[staple];
@@ -52,7 +53,7 @@ async function seed() {
   await Price.insertMany(prices);
 
   await app.locals.refreshMealPrices();
-  return { meals: data.meals.length, staples: data.staples.length, shops: data.shops.length, newPrices: prices.length };
+  return { syncedMeals: data.meals.length, syncedStaples: data.staples.length, syncedShops: data.shops.length, syncedTargets: data.targets.length, newPrices: prices.length };
 }
 
 module.exports = seed;

@@ -44,7 +44,7 @@ export default function Prices({ lang }) {
 
   if (error) return <p className="flash warn">{error}</p>;
   if (!data) return <p className="muted">{tr('loading')}</p>;
-  const shopName = (key) => nameOf(meta.shops.find((s) => s.key === key), lang);
+  const shopName = (key) => { const shop = meta.shops.find((s) => s.key === key); return `${shop?.emoji || '🏪'} ${nameOf(shop, lang) || key}`; };
 
   if (history) {
     const { staple, rows, chart } = history;
@@ -52,7 +52,7 @@ export default function Prices({ lang }) {
     return (
       <>
         <button className="secondary" onClick={() => setHistory(null)}>{tr('back_to_prices')}</button>
-        <h3 className={styles.historyTitle}>{groupEmoji(staple.foodGroup)} {tr('history_title', { name: nameOf(staple, lang) })}</h3>
+        <h3 className={styles.historyTitle}>{staple.emoji || groupEmoji(staple.foodGroup)} {tr('history_title', { name: nameOf(staple, lang) })}</h3>
         <p className="muted">{tr('history_note')} ({tr('egp')} / {tr(staple.unit)})</p>
 
         {shops.length > 0 && (
@@ -129,7 +129,7 @@ export default function Prices({ lang }) {
                   <tr>
                     <th />
                     {shops.map((s) => (
-                      <th key={s.key}>{s.website ? <a href={s.website} target="_blank" rel="noopener noreferrer">{nameOf(s, lang)}</a> : nameOf(s, lang)}</th>
+                      <th key={s.key}>{s.emoji || '🏪'} {s.website ? <a href={s.website} target="_blank" rel="noopener noreferrer">{nameOf(s, lang)}</a> : nameOf(s, lang)}</th>
                     ))}
                   </tr>
                 </thead>
@@ -137,7 +137,7 @@ export default function Prices({ lang }) {
                   {rows.map((s) => (
                     <tr key={s.key}>
                       <th className={styles.staple}>
-                        {groupEmoji(s.foodGroup)} <button className="link" onClick={() => openHistory(s.key)}>{nameOf(s, lang)}</button>{' '}
+                        {s.emoji || groupEmoji(s.foodGroup)} <button className="link" onClick={() => openHistory(s.key)}>{nameOf(s, lang)}</button>{' '}
                         <small className="muted">/ {tr(s.unit)}</small>
                       </th>
                       {shops.map((x) => {

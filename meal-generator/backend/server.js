@@ -262,30 +262,30 @@ const DEFAULT_SETTINGS = {
 // Eating systems: which ingredients are out, and limits for one serving
 const MEAT_AND_FISH = ['chicken', 'beef', 'minced_beef', 'tilapia', 'tuna_canned'];
 const DIETS = {
-  balanced: { emoji: '??', sources: ['WHO healthy diet fact sheet', 'FAO/WHO/UNU 2007 protein report'] },
+  balanced: { emoji: '🥗', sources: ['WHO healthy diet fact sheet', 'FAO/WHO/UNU 2007 protein report'] },
   keto: {
-    emoji: '??', caution: true, maxNetCarbs: 15,
+    emoji: '🥑', caution: true, maxNetCarbs: 15,
     excluded: ['rice', 'pasta', 'vermicelli', 'flour', 'bread_baladi', 'bread_subsidized', 'fava_dry', 'fava_canned',
       'lentils_yellow', 'lentils_brown', 'chickpeas', 'potatoes', 'sugar', 'bananas', 'oranges', 'peas_carrots_frozen'],
     sources: ['ADA 2019 nutrition consensus report: very low carbohydrate, 20?50 g non-fiber carbs a day'],
   },
   tayyibat: {
-    emoji: '??', caution: true, dropTargets: ['veg_fruit_g', 'fiber_g'],
+    emoji: '🍚', caution: true, dropTargets: ['veg_fruit_g', 'fiber_g'],
     allowedOnly: ['rice', 'vermicelli', 'potatoes', 'bananas', 'beef', 'minced_beef', 'oil', 'ghee', 'sugar', 'salt', 'tahini'],
     unconfirmed: ['cumin', 'eggplant', 'green_beans_frozen', 'tuna_canned'],
     sources: ['altayebaat.com: allowed, forbidden and vegetables lists (read 30 Oct 2026)'],
   },
-  vegetarian: { emoji: '??', excluded: MEAT_AND_FISH },
+  vegetarian: { emoji: '🥦', excluded: MEAT_AND_FISH },
   christian_fasting: {
-    emoji: '??', caution: true, excluded: [...MEAT_AND_FISH, 'eggs', 'white_cheese', 'milk', 'yogurt', 'ghee'],
+    emoji: '🌿', caution: true, excluded: [...MEAT_AND_FISH, 'eggs', 'white_cheese', 'milk', 'yogurt', 'ghee'],
     sources: ['Wikipedia: Fasting and abstinence of the Coptic Orthodox Church (read 11 Dec 2026)'],
   },
   high_protein: {
-    emoji: '??', minProtein: 25, proteinPerKg: 1.6,
+    emoji: '💪', minProtein: 25, proteinPerKg: 1.6,
     sources: ['ISSN position stand on protein and exercise (2017): 1.4?2.0 g/kg a day', 'Our rule: each meal gives at least 25 g of protein'],
   },
   diabetes: {
-    emoji: '??', caution: true, excluded: ['sugar'], maxNetCarbs: 60,
+    emoji: '🍎', caution: true, excluded: ['sugar'], maxNetCarbs: 60,
     sources: ['ADA 2019 nutrition consensus report: low carbohydrate = 26?45% of calories',
       'Dietary Guidelines for Americans: 14 g fiber per 1,000 kcal', 'Our rule: each meal has at most 60 g of net carbs'],
   },
@@ -370,7 +370,7 @@ async function loadData(date = today()) {
     });
 
     meals[m.key] = {
-      key: m.key, nameAr: m.nameAr, nameEn: m.name, slot: m.type, nutrition, unknown, costs, diets, allergens: m.allergens || [],
+      key: m.key, nameAr: m.nameAr, nameEn: m.name, emoji: m.emoji || '🍽️', slot: m.type, nutrition, unknown, costs, diets, allergens: m.allergens || [],
       ingredients: Object.fromEntries(ingredients.map((i) => [i.staple, i.qty])),
     };
   }
@@ -718,7 +718,7 @@ function nutritionTargets(body, baseTargets, p = readNutritionProfile(body.profi
   for (const base of baseTargets) {
     if (rules.dropTargets?.includes(base.key)) continue;
     const t = {
-      key: base.key, labelAr: base.labelAr, labelEn: base.labelEn, unit: base.unit,
+      key: base.key, labelAr: base.labelAr, labelEn: base.labelEn, emoji: base.emoji || (base.key === 'kcal' ? '🔥' : '🎯'), unit: base.unit,
       min: base.min ?? null, max: base.max ?? null, source: base.source || '',
     };
     if (t.key === 'kcal') {
@@ -738,11 +738,11 @@ function nutritionTargets(body, baseTargets, p = readNutritionProfile(body.profi
     targets.push(t);
   }
   if (diet === 'keto') targets.push({
-    key: 'net_carbs_g', min: null, max: 50, labelAr: 'الكربوهيدرات الصافية',
+    key: 'net_carbs_g', emoji: '🌾', min: null, max: 50, labelAr: 'الكربوهيدرات الصافية',
     labelEn: 'Net carbs', unit: 'g', source: 'ADA 2019 consensus: 20–50 g non-fiber carbs a day',
   });
   if (diet === 'diabetes') targets.push({
-    key: 'carbs_g', min: null, max: Math.round((0.45 * kcal) / 4),
+    key: 'carbs_g', emoji: '🍞', min: null, max: Math.round((0.45 * kcal) / 4),
     labelAr: 'الكربوهيدرات', labelEn: 'Carbohydrates', unit: 'g',
     source: 'ADA 2019 consensus: low carbohydrate = up to 45% of calories',
   });

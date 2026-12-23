@@ -112,7 +112,7 @@ export default function Products({ lang }) {
           <p className="muted small">{tr('prices_per', { unit: tr(form.unit) })}</p>
           <div className="form-row">
             {shops.map((s) => (
-              <label key={s.key}>{nameOf(s, lang)}
+              <label key={s.key}>{s.emoji || '🏪'} {nameOf(s, lang)}
                 <input type="number" min="0.01" step="any" value={form.prices[s.key] || ''} onChange={(e) => setForm({ ...form, prices: { ...form.prices, [s.key]: e.target.value } })} />
               </label>
             ))}
@@ -137,7 +137,7 @@ export default function Products({ lang }) {
             <tbody>
               {shown.map((p) => (
                 <tr key={p.key}>
-                  <td>{groupEmoji(p.foodGroup)} {nameOf(p, lang)}</td>
+                  <td>{p.emoji || groupEmoji(p.foodGroup)} {nameOf(p, lang)}</td>
                   <td className="num">{cheapest(p) < Infinity ? `${fixed(cheapest(p))} / ${tr(p.unit)}` : '—'}</td>
                   <td>
                     <button className="danger" onClick={() => editProduct(p)}>✏️ {tr('edit')}</button>
