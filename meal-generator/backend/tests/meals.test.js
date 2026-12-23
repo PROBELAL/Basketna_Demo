@@ -60,8 +60,21 @@ test('FR-01 lists, adds and deletes meals', { skip: skipDb }, async () => {
 
 // ----- Shop prices, diets and the seeded meals -----
 const seed = require('../seed');
+const seedData = require('../mock-data.json');
 const { Meal, Price, Retraction } = require('../schemas');
-app.locals.today = '2026-11-01';
+
+// Keep seeded-price tests aligned with the dataset instead of an outdated fixed date.
+// The test clock is set one day after the newest observation so every seeded price is visible.
+const dayAfter = (date) => {
+  const value = new Date(`${date}T00:00:00.000Z`);
+  value.setUTCDate(value.getUTCDate() + 1);
+  return value.toISOString().slice(0, 10);
+};
+const latestSeedObservation = seedData.observations.reduce(
+  (latest, observation) => (observation.observed_on > latest ? observation.observed_on : latest),
+  '0000-00-00',
+);
+app.locals.today = dayAfter(latestSeedObservation);
 
 test('FR-01 seeding synchronizes shared meals and preserves user-created dishes', { skip: skipDb }, async () => {
   await seed();
@@ -115,7 +128,7 @@ test('FR-01 no meal is free because its price is unknown', { skip: skipDb }, asy
 
 test('FR-01 the newest price wins, and a retracted price is ignored', { skip: skipDb }, async () => {
   await seed();
-  const price = { staple: 'rice', shop: 'spinneys_eg', packSize: 1, packPriceEgp: 99, unitPriceEgp: 99, observedOn: '2026-10-31', source: 'shop_visit' };
+  const price = { staple: 'rice', shop: 'spinneys_eg', packSize: 1, packPriceEgp: 99, unitPriceEgp: 99, observedOn: app.locals.today, source: 'shop_visit' };
   const added = await Price.create(price);
   let { body } = await request(app).get('/api/prices');
   assert.equal(body.prices['rice|spinneys_eg'].unitPrice, 99);
@@ -138,7 +151,7 @@ test('FR-01 price history has rows and a chart, excludes future prices, and retu
   await Price.create({
     staple: 'rice', shop: 'spinneys_eg',
     packSize: 1, packPriceEgp: 100, unitPriceEgp: 100,
-    observedOn: '2026-11-02', source: 'shop_visit',
+    observedOn: dayAfter(app.locals.today), source: 'shop_visit',
   });
   const { body } = await request(app).get('/api/prices/rice');
   assert.ok(body.rows.length > 1);
