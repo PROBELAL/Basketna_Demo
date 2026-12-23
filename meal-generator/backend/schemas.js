@@ -9,6 +9,7 @@ const mealSchema = new mongoose.Schema({
   price: { type: Number, required: true, min: 0 },
   calories: { type: Number, required: true, min: 0 },
   allergens: { type: [String], default: [] },
+  emoji: { type: String, trim: true, maxlength: 12 },
   // Only on meals with ingredients, which the weekly planner uses
   key: { type: String, unique: true, sparse: true },
   nameAr: String,
@@ -21,6 +22,7 @@ const stapleSchema = new mongoose.Schema({
   key: { type: String, required: true, unique: true },
   nameAr: { type: String, required: true },
   nameEn: { type: String, required: true },
+  emoji: { type: String, trim: true, maxlength: 12 },
   unit: { type: String, enum: ['kg', 'liter', 'piece'], required: true },
   foodGroup: { type: String, required: true },
   freshDays: { type: Number, required: true, min: 1 }, // a price older than this is called old
@@ -35,6 +37,7 @@ const shopSchema = new mongoose.Schema({
   key: { type: String, required: true, unique: true },
   nameAr: { type: String, required: true },
   nameEn: { type: String, required: true },
+  emoji: { type: String, trim: true, maxlength: 12 },
   kind: String,
   inComparison: { type: Boolean, default: true }, // false: official or wholesale reference prices
   website: String,
@@ -69,6 +72,7 @@ const nutritionTargetSchema = new mongoose.Schema({
   key: { type: String, required: true, unique: true },
   labelAr: { type: String, required: true },
   labelEn: { type: String, required: true },
+  emoji: { type: String, trim: true, maxlength: 12 },
   unit: { type: String, required: true },
   min: Number,
   max: Number,
