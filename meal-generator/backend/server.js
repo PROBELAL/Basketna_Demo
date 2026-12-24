@@ -17,6 +17,10 @@ const {
   Meal, Staple, Shop, Price, Retraction, NutritionTarget, Setting,
   SavedPlan, WeeklyPlan, User, HealthCalculation, ShoppingList,
 } = require('./schemas');
+const catalog = require('./mock-data.json');
+const catalogAllergensByKey = new Map(
+  catalog.meals.map((meal) => [meal.key, Array.isArray(meal.allergens) ? meal.allergens : []]),
+);
 
 const app = express();
 
@@ -399,9 +403,12 @@ app.get('/api/meals', optionalAuth, async (req, res) => {
     const [meals, data] = await Promise.all([Meal.find(visibleMeals(req.user)).sort({ type: 1, name: 1 }).lean(), loadData()]);
     res.json(meals.map((m) => {
       const info = data.meals[m.key];
-      if (!info) return { ...m, allergens: m.allergens || [] };
+      if (!info) {
+        return { ...m, allergens: catalogAllergensByKey.get(m.key) ?? (m.allergens || []) };
+      }
       return {
         ...m,
+        allergens: catalogAllergensByKey.get(m.key) ?? (m.allergens || []),
         proteinG: info.nutrition.protein_g,
         netCarbsG: info.nutrition.net_carbs_g,
         diets: info.diets,
@@ -553,9 +560,17 @@ app.post('/api/generate-plan', optionalAuth, async (req, res) => {
     const selectedAllergens = new Set(normalizedAllergens);
     const dietData = await loadData();
 
+    const allergensForMeal = (meal) => {
+      const catalogAllergens = typeof meal.key === 'string'
+        ? catalogAllergensByKey.get(meal.key)
+        : null;
+      return Array.isArray(catalogAllergens)
+        ? catalogAllergens
+        : (Array.isArray(meal.allergens) ? meal.allergens : []);
+    };
+
     const safeMeals = (await Meal.find(visibleMeals(req.user))).filter((meal) => {
-      const mealAllergens = Array.isArray(meal.allergens) ? meal.allergens : [];
-      if (mealAllergens.some((value) => typeof value === 'string' &&
+      if (allergensForMeal(meal).some((value) => typeof value === 'string' &&
           selectedAllergens.has(value.trim().toLowerCase()))) return false;
       if (diet === 'balanced') return true;
 
@@ -599,7 +614,7 @@ app.post('/api/generate-plan', optionalAuth, async (req, res) => {
     const pick = (ownCombos.length ? ownCombos : combos)[Math.floor(Math.random() * (ownCombos.length ? ownCombos : combos).length)];
     const dailyMeal = (meal) => ({
       ...meal.toObject(),
-      allergens: meal.allergens || [],
+      allergens: allergensForMeal(meal),
       diets: meal.key ? (dietData.meals[meal.key]?.diets || ['balanced']) : ['balanced'],
       mine: !meal.key,
     });
@@ -618,10 +633,10 @@ app.post('/api/generate-plan', optionalAuth, async (req, res) => {
 // FR-02 - Weekly planner (F-04)
 // Day 0 is Saturday. Plans use d0_breakfast ... d6_dinner keys.
 // ---------------------------------------------------------------
-const ALLERGENS = ['eggs', 'fish', 'gluten', 'milk', 'peanuts', 'sesame', 'shellfish', 'soy', 'tree nuts'];
+const ALLERGENS = ['eggs', 'fish', 'gluten', 'milk', 'peanuts', 'soy'];
 const ALLERGEN_ERROR = {
-  message: 'Unknown allergen. Allowed allergens: Eggs, Fish, Gluten, Milk, Peanuts, Sesame, Shellfish, Soy, Tree nuts',
-  allowed: ['Eggs', 'Fish', 'Gluten', 'Milk', 'Peanuts', 'Sesame', 'Shellfish', 'Soy', 'Tree nuts'],
+  message: 'Unknown allergen. Allowed allergens: Eggs, Fish, Gluten, Milk, Peanuts, Soy',
+  allowed: ['Eggs', 'Fish', 'Gluten', 'Milk', 'Peanuts', 'Soy'],
 };
 function readAllergens(body) {
   if (body?.allergens === undefined) return [];

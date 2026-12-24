@@ -1,9 +1,9 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { allergensForIngredients } = require('../seed');
+const { allergensForIngredients, ALLERGEN_STAPLES } = require('../seed');
 const dataset = require('../mock-data.json');
 
-test('ingredient mapping covers the supported allergen options', () => {
+test('ingredient mapping covers supported allergens and omits removed categories', () => {
   const values = allergensForIngredients([
     { staple: 'eggs' },
     { staple: 'tilapia' },
@@ -15,9 +15,8 @@ test('ingredient mapping covers the supported allergen options', () => {
     { staple: 'soy_sauce' },
     { staple: 'almonds' },
   ]);
-  assert.deepEqual(values, [
-    'Eggs', 'Fish', 'Gluten', 'Milk', 'Peanuts', 'Sesame', 'Shellfish', 'Soy', 'Tree nuts',
-  ]);
+  assert.deepEqual(values, ['Eggs', 'Fish', 'Gluten', 'Milk', 'Peanuts', 'Soy']);
+  assert.deepEqual(Object.keys(ALLERGEN_STAPLES), ['Eggs', 'Fish', 'Gluten', 'Milk', 'Peanuts', 'Soy']);
 });
 
 test('ingredient mapping includes milk-containing dairy staples beyond plain milk and cheese', () => {

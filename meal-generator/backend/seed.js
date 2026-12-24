@@ -15,10 +15,7 @@ const ALLERGEN_STAPLES = {
     'wheat', 'barley', 'rye', 'orzo'],
   Milk: ['white_cheese', 'milk', 'yogurt', 'ghee', 'butter', 'cooking_cream', 'mozzarella', 'cheddar', 'parmesan', 'cream_cheese'],
   Peanuts: ['peanuts', 'peanut_butter', 'peanut_oil'],
-  Sesame: ['tahini', 'sesame', 'sesame_seed', 'sesame_oil'],
-  Shellfish: ['shrimp', 'prawns', 'crab', 'lobster', 'crayfish', 'mussels', 'oysters', 'scallops', 'clams', 'squid', 'octopus', 'snails'],
   Soy: ['soybeans', 'soy_sauce', 'tofu', 'soy_milk', 'edamame', 'miso'],
-  'Tree nuts': ['almonds', 'walnuts', 'cashews', 'hazelnuts', 'pistachios', 'pecans', 'macadamia', 'brazil_nuts', 'pine_nuts'],
 };
 const ALLERGEN_KEYS = Object.fromEntries(
   Object.entries(ALLERGEN_STAPLES).map(([name, keys]) => [name, new Set(keys)]),

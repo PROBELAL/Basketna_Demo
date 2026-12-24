@@ -42,8 +42,8 @@ test('Part 4 weekly cheapest and budget suggestions exclude selected allergens',
 
   const invalid = await request(app).post('/api/week/cheapest')
     .send({ people: 1, allergens: ['Coconut'] }).expect(400);
-  assert.equal(invalid.body.message, 'Unknown allergen. Allowed allergens: Eggs, Fish, Gluten, Milk, Peanuts, Sesame, Shellfish, Soy, Tree nuts');
-  assert.deepEqual(invalid.body.allowed, ['Eggs', 'Fish', 'Gluten', 'Milk', 'Peanuts', 'Sesame', 'Shellfish', 'Soy', 'Tree nuts']);
+  assert.equal(invalid.body.message, 'Unknown allergen. Allowed allergens: Eggs, Fish, Gluten, Milk, Peanuts, Soy');
+  assert.deepEqual(invalid.body.allowed, ['Eggs', 'Fish', 'Gluten', 'Milk', 'Peanuts', 'Soy']);
 });
 
 test('Part 4 manual weekly analysis drops selected-allergen meals and saving rejects them', { skip: skipDb }, async () => {

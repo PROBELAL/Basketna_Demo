@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { dayNames, mealEmoji, messageText, money, nameOf, savedWeekInfo, text, weeklyAmount } from '../../text.js';
 import WeekResults from './WeekResults.jsx';
 import AllergenPicker, { hasAllergen } from './AllergenPicker.jsx';
+import { supportedAllergens } from './allergen-options.js';
 import { currentWeekEstimate, replaceWeekPlan, updateWeekAllergens, updateWeekPreferences, weeklyKnownCost } from './week-plan-state.js';
 import styles from './PlanGenerator.module.css';
 
@@ -20,7 +21,7 @@ export default function WeekPlanner({ lang, week, setWeek, nutrition, user }) {
   const tr = (key, vars) => text(key, lang, vars);
   const { diet, profile } = nutrition;
   const { plan, budget, savedTotal, todayTotal } = week;
-  const allergens = week.allergens || [];
+  const allergens = supportedAllergens(week.allergens || []);
   const allergensKey = JSON.stringify(allergens);
   const planKey = JSON.stringify(plan);
   const suggestionContextRef = useRef(null);

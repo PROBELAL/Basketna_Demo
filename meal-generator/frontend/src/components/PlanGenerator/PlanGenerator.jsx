@@ -5,6 +5,7 @@ import { requestDailyPlan } from './daily-plan-request.js';
 import { sanitizeDailyPlan } from './daily-plan-state.js';
 import WeekPlanner from './WeekPlanner.jsx';
 import AllergenPicker from './AllergenPicker.jsx';
+import { supportedAllergens } from './allergen-options.js';
 import styles from './PlanGenerator.module.css';
 
 const emoji = { breakfast: '🍳', lunch: '🍲', dinner: '🍽️' };
@@ -12,7 +13,7 @@ const emoji = { breakfast: '🍳', lunch: '🍲', dinner: '🍽️' };
 export default function PlanGenerator({ plan, setPlan, lang, week, setWeek, nutrition, user, initialView }) {
   const [view, setView] = useState(initialView ?? (Object.keys(week.plan).length > 0 ? 'week' : 'day'));
   const [budget, setBudget] = useState('');
-  const allergens = week.allergens || [];
+  const allergens = supportedAllergens(week.allergens || []);
   const allergensKey = JSON.stringify(allergens);
   const diet = nutrition?.diet || 'balanced';
   const dailyRequestId = useRef(0);
