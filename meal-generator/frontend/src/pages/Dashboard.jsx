@@ -178,7 +178,8 @@ function AccountDashboard({ user, setUser, currentPlan, setCurrentPlan, week, se
       <header className="top">
         <div className="brand">
           <span className="logo" aria-hidden="true">🧺</span>
-          <span className="word">{tr('brand')}</span>
+          <span className="word">
+وجبات على قد الميزانية برعايه البشمهندس مونير</span>
         </div>
         <nav>
           {tabs.map((tab) => (
