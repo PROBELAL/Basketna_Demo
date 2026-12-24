@@ -17,6 +17,10 @@ const {
   Meal, Staple, Shop, Price, Retraction, NutritionTarget, Setting,
   SavedPlan, WeeklyPlan, User, HealthCalculation, ShoppingList,
 } = require('./schemas');
+const catalog = require('./mock-data.json');
+const catalogAllergensByKey = new Map(
+  catalog.meals.map((meal) => [meal.key, Array.isArray(meal.allergens) ? meal.allergens : []]),
+);
 
 const app = express();
 
@@ -402,7 +406,7 @@ app.get('/api/meals', optionalAuth, async (req, res) => {
       if (!info) return { ...m, allergens: m.allergens || [] };
       return {
         ...m,
-        allergens: Array.isArray(info.allergens) ? info.allergens : (m.allergens || []),
+        allergens: catalogAllergensByKey.get(m.key) ?? (m.allergens || []),
         proteinG: info.nutrition.protein_g,
         netCarbsG: info.nutrition.net_carbs_g,
         diets: info.diets,
@@ -556,7 +560,7 @@ app.post('/api/generate-plan', optionalAuth, async (req, res) => {
 
     const allergensForMeal = (meal) => {
       const catalogAllergens = typeof meal.key === 'string'
-        ? dietData.meals[meal.key]?.allergens
+        ? catalogAllergensByKey.get(meal.key)
         : null;
       return Array.isArray(catalogAllergens)
         ? catalogAllergens
