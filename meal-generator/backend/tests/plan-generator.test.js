@@ -70,7 +70,7 @@ test('FR-02 catalog API ignores removed allergen tags in legacy MongoDB records'
 
   // Simulate old MongoDB records that still contain removed allergen categories.
   await Meal.updateOne({ key: target.key }, {
-    $set: { allergens: ['Sesame', 'Shellfish', 'Tree nuts'] },
+    $set: { allergens: ['Sesame', 'Shellfish', 'Tree nuts'], ingredients: [] },
   });
 
   const { body: meals } = await request(app).get('/api/meals').expect(200);
