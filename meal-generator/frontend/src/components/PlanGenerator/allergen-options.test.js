@@ -17,3 +17,14 @@ test('unsupported or malformed stored allergen preferences safely become an empt
   assert.deepEqual(supportedAllergens(['Sesame', 'Tree nuts', 'Shellfish']), []);
   assert.deepEqual(supportedAllergens(null), []);
 });
+
+test('daily allergen selection supports multiple choices and deselecting one choice', () => {
+  let selected = supportedAllergens(['Eggs']);
+  selected = supportedAllergens([...selected, 'Milk']);
+  selected = supportedAllergens([...selected, 'Soy']);
+  assert.deepEqual(selected, ['Eggs', 'Milk', 'Soy']);
+
+  selected = supportedAllergens(selected.filter((allergen) => allergen !== 'Milk'));
+  assert.deepEqual(selected, ['Eggs', 'Soy']);
+});
+
