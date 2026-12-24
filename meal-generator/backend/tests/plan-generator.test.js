@@ -35,6 +35,32 @@ test('FR-02 allergen filter is case-insensitive', { skip: skipDb }, async () => 
   }
 });
 
+test('FR-02 rejects removed allergen categories', { skip: skipDb }, async () => {
+  for (const allergen of ['Sesame', 'Shellfish', 'Tree nuts']) {
+    const response = await request(app).post('/api/generate-plan')
+      .send({ budget: 500, allergens: [allergen] });
+    assert.equal(response.status, 400);
+    assert.match(response.body.message, /Eggs, Fish, Gluten, Milk, Peanuts, Soy/);
+  }
+});
+
+test('FR-02 uses catalogue allergen tags when a legacy MongoDB meal is missing them', { skip: skipDb }, async () => {
+  await seed();
+  const { Meal } = require('../schemas');
+  const { body: meta } = await request(app).get('/api/meta').expect(200);
+  const onlyBreakfast = Object.values(meta.meals).find((meal) =>
+    meal.slot === 'breakfast' && meal.allergens?.includes('Gluten'));
+  assert.ok(onlyBreakfast, 'seed data should include a gluten-containing breakfast');
+
+  // Simulate an older production record that predates allergen tags.
+  await Meal.deleteMany({ type: 'breakfast', key: { $ne: onlyBreakfast.key } });
+  await Meal.updateOne({ key: onlyBreakfast.key }, { $set: { allergens: [] } });
+
+  const response = await request(app).post('/api/generate-plan')
+    .send({ budget: 1000000, allergens: ['Gluten'] });
+  assert.equal(response.status, 404, 'the only breakfast is unsafe according to the catalogue');
+});
+
 test('FR-02 budget too low returns 404', { skip: skipDb }, async () => {
   const res = await request(app).post('/api/generate-plan').send({ budget: 5 });
   assert.equal(res.status, 404);
@@ -96,7 +122,7 @@ test('FR-02 rejects malformed and unknown allergen input', { skip: skipDb }, asy
   const unknown = await request(app).post('/api/generate-plan')
     .send({ budget: 500, allergens: ['Coconut'] });
   assert.equal(unknown.status, 400);
-  assert.match(unknown.body.message, /Eggs, Fish, Gluten, Milk, Peanuts, Sesame, Shellfish, Soy, Tree nuts/);
+  assert.match(unknown.body.message, /Eggs, Fish, Gluten, Milk, Peanuts, Soy/);
   const malformedLegacy = await request(app).post('/api/generate-plan')
     .send({ budget: 500, allergen: 'Milk,,Gluten' });
   assert.equal(malformedLegacy.status, 400);
