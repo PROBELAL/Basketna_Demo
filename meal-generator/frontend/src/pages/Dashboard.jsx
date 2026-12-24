@@ -9,6 +9,7 @@ import MyNutrition from '../components/BmiCalculator/MyNutrition.jsx';
 import ShoppingList from '../components/ShoppingList/ShoppingList.jsx';
 import { text } from '../text.js';
 import { sanitizeDailyPlan } from '../components/PlanGenerator/daily-plan-state.js';
+import { supportedAllergens } from '../components/PlanGenerator/allergen-options.js';
 import { readNutrition, writeNutrition } from '../account-storage.js';
 import Login from '../components/SavedPlans/Login.jsx';
 import SignUp from '../components/Auth/SignUp.jsx';
@@ -106,9 +107,10 @@ function AccountDashboard({ user, setUser, currentPlan, setCurrentPlan, week, se
   function openWeek(saved) {
     weekDietRequestId.current += 1;
     const restoredDiet = saved.diet || 'balanced';
-    setWeek({ ...saved, diet: restoredDiet, allergens: saved.allergens || [] });
+    const restoredAllergens = supportedAllergens(saved.allergens || []);
+    setWeek({ ...saved, diet: restoredDiet, allergens: restoredAllergens });
     setNutrition((current) => ({ ...current, diet: restoredDiet }));
-    setCurrentPlan((current) => sanitizeDailyPlan(current, saved.allergens || [], restoredDiet));
+    setCurrentPlan((current) => sanitizeDailyPlan(current, restoredAllergens, restoredDiet));
     showWeeklyPlanner();
   }
 
