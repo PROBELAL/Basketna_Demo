@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ALLERGENS, supportedAllergens } from './allergen-options.js';
+import { ALLERGENS, replaceAllergenSelection, supportedAllergens } from './allergen-options.js';
 
 test('only the six supported allergen options remain available', () => {
   assert.deepEqual(ALLERGENS, ['Eggs', 'Fish', 'Gluten', 'Milk', 'Peanuts', 'Soy']);
@@ -18,13 +18,15 @@ test('unsupported or malformed stored allergen preferences safely become an empt
   assert.deepEqual(supportedAllergens(null), []);
 });
 
-test('daily allergen selection supports multiple choices and deselecting one choice', () => {
-  let selected = supportedAllergens(['Eggs']);
-  selected = supportedAllergens([...selected, 'Milk']);
-  selected = supportedAllergens([...selected, 'Soy']);
+test('daily picker changes replace the selection with all checked options', () => {
+  let selected = ['Eggs'];
+  selected = replaceAllergenSelection(selected, ['Eggs', 'Milk']);
+  assert.deepEqual(selected, ['Eggs', 'Milk']);
+
+  selected = replaceAllergenSelection(selected, ['Eggs', 'Milk', 'Soy']);
   assert.deepEqual(selected, ['Eggs', 'Milk', 'Soy']);
 
-  selected = supportedAllergens(selected.filter((allergen) => allergen !== 'Milk'));
+  selected = replaceAllergenSelection(selected, ['Eggs', 'Soy']);
   assert.deepEqual(selected, ['Eggs', 'Soy']);
 });
 
