@@ -14,7 +14,7 @@ Basketna helps users plan meals around a budget and compare estimated meal and g
 - Admin screens for managing shared meals and products.
 - English and Arabic interface support.
 
-The prepared data is a snapshot. Shop prices have observation dates and are not live inventory or price feeds.
+The prepared data is a snapshot. Shop prices have observation dates and are not live inventory or price feeds. Allergen filters currently support eggs, fish, gluten, milk, peanuts, and soy; tags are based on listed ingredients only and do not verify hidden ingredients or cross-contact.
 
 ## Project structure
 
