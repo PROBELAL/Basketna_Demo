@@ -5,7 +5,7 @@ import { requestDailyPlan } from './daily-plan-request.js';
 import { sanitizeDailyPlan } from './daily-plan-state.js';
 import WeekPlanner from './WeekPlanner.jsx';
 import AllergenPicker from './AllergenPicker.jsx';
-import { supportedAllergens } from './allergen-options.js';
+import { replaceAllergenSelection, supportedAllergens } from './allergen-options.js';
 import styles from './PlanGenerator.module.css';
 
 const emoji = { breakfast: '🍳', lunch: '🍲', dinner: '🍽️' };
@@ -58,7 +58,7 @@ export default function PlanGenerator({ plan, setPlan, lang, week, setWeek, nutr
   }
 
   function handleAllergenChange(nextAllergens) {
-    const selectedAllergens = supportedAllergens(nextAllergens);
+    const selectedAllergens = replaceAllergenSelection(allergens, nextAllergens);
     dailyRequestId.current += 1;
     setLoading(false);
     setPlan((current) => sanitizeDailyPlan(current, selectedAllergens, diet));
