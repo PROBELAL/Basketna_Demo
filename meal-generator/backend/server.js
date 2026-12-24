@@ -403,7 +403,9 @@ app.get('/api/meals', optionalAuth, async (req, res) => {
     const [meals, data] = await Promise.all([Meal.find(visibleMeals(req.user)).sort({ type: 1, name: 1 }).lean(), loadData()]);
     res.json(meals.map((m) => {
       const info = data.meals[m.key];
-      if (!info) return { ...m, allergens: m.allergens || [] };
+      if (!info) {
+        return { ...m, allergens: catalogAllergensByKey.get(m.key) ?? (m.allergens || []) };
+      }
       return {
         ...m,
         allergens: catalogAllergensByKey.get(m.key) ?? (m.allergens || []),
