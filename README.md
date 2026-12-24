@@ -32,7 +32,7 @@ The checked-in seed dataset currently contains:
 
 The price records are **dated observations**, not live connections to shop inventory or continuously refreshed prices. A displayed comparison can be out of date; check the observation date and source before using it to make a purchase decision. Some sources are reference or wholesale prices and are not included as retail shops in every comparison.
 
-Meal nutrition is calculated from the ingredient quantities and the nutrition values stored in the dataset. Allergen tags are derived from listed ingredient keys; hidden ingredients, product labels, and cross-contact are not verified. People with severe allergies should always check the original recipe and packaging. BMI and calorie results are estimates and should not be treated as medical advice.
+Meal nutrition is calculated from the ingredient quantities and the nutrition values stored in the dataset. The current allergen filters cover eggs, fish, gluten, milk, peanuts, and soy. Tags are derived from listed ingredient keys; hidden ingredients, product labels, and cross-contact are not verified. People with severe allergies should always check the original recipe and packaging. BMI and calorie results are estimates and should not be treated as medical advice.
 
 ## Technology
 
