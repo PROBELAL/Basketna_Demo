@@ -5,7 +5,7 @@ import { requestDailyPlan } from './daily-plan-request.js';
 import { sanitizeDailyPlan } from './daily-plan-state.js';
 import WeekPlanner from './WeekPlanner.jsx';
 import AllergenPicker from './AllergenPicker.jsx';
-import { supportedAllergens } from './allergen-options.js';
+import { replaceAllergenSelection, supportedAllergens } from './allergen-options.js';
 import styles from './PlanGenerator.module.css';
 
 const emoji = { breakfast: '🍳', lunch: '🍲', dinner: '🍽️' };
@@ -57,17 +57,15 @@ export default function PlanGenerator({ plan, setPlan, lang, week, setWeek, nutr
     if (requestId === dailyRequestId.current) setLoading(false);
   }
 
-  function toggleAllergen(value) {
-    const nextAllergens = allergens.includes(value)
-      ? allergens.filter((item) => item !== value)
-      : [...allergens, value];
+  function handleAllergenChange(nextAllergens) {
+    const selectedAllergens = replaceAllergenSelection(allergens, nextAllergens);
     dailyRequestId.current += 1;
     setLoading(false);
-    setPlan((current) => sanitizeDailyPlan(current, nextAllergens, diet));
+    setPlan((current) => sanitizeDailyPlan(current, selectedAllergens, diet));
     setError(null);
     setWeek((current) => ({
       ...current,
-      allergens: nextAllergens,
+      allergens: selectedAllergens,
       savedTotal: undefined,
       savedShop: undefined,
       todayTotal: undefined,
@@ -103,7 +101,7 @@ export default function PlanGenerator({ plan, setPlan, lang, week, setWeek, nutr
             <input type="number" min="0" step="any" value={budget}
               onChange={(event) => setBudget(event.target.value)} required />
           </label>
-          <AllergenPicker value={allergens} onChange={toggleAllergen} lang={lang} />
+          <AllergenPicker value={allergens} onChange={handleAllergenChange} lang={lang} />
           <button type="submit" disabled={loading}>{loading ? tr('generating') : tr('generate_plan')}</button>
           {plan && <button type="button" className="secondary" onClick={regenerate} disabled={loading}>
             {tr('regenerate')}
