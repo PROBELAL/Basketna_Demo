@@ -402,6 +402,7 @@ app.get('/api/meals', optionalAuth, async (req, res) => {
       if (!info) return { ...m, allergens: m.allergens || [] };
       return {
         ...m,
+        allergens: Array.isArray(info.allergens) ? info.allergens : (m.allergens || []),
         proteinG: info.nutrition.protein_g,
         netCarbsG: info.nutrition.net_carbs_g,
         diets: info.diets,
