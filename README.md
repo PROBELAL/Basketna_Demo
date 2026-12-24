@@ -1,43 +1,187 @@
 # Basketna
 
-Basketna is a budget-aware meal planning application. This repository is being built in five feature parts.
+Basketna is a meal-planning and grocery-cost comparison web app built around Egyptian meals and recorded prices from Egyptian shops. It helps users build meal plans around a budget, review estimated costs, and organize what they plan to buy.
 
-## Current implementation
+**Live site:** [https://probelal.github.io/Basketna_Demo/](https://probelal.github.io/Basketna_Demo/)
 
-**Part 1 — Project setup and Meals Catalog (FR-01)** is in `meal-generator/`:
+## What the app currently includes
 
-- Express backend with MongoDB persistence
-- React + Vite dashboard
-- Meals catalog: list, add, and delete meals
-- Meal seed data in `meal-generator/mock-meals.json`
-- API validation tests
+- **Meals Catalog:** browse prepared meals, review nutrition and allergens, filter by meal type or diet, and sort by estimated cost, protein, calories, or name.
+- **Shop price comparison:** view recorded product prices by shop, their observation dates, and available price history.
+- **Daily planner:** generate a breakfast, lunch, and dinner plan using a budget, diet preference, and allergen exclusions.
+- **Weekly planner:** build and analyze a weekly plan for a household size, review estimated totals across shops, and compare supported split-shopping suggestions.
+- **Saved plans:** signed-in users can save and reopen their daily and weekly plans.
+- **BMI & Calories:** calculate BMI and estimated daily calorie needs from a nutrition profile. Signed-in users can view their calculation history.
+- **Shopping List:** maintain a personal list with estimated prices, mark items as purchased, and create a list from a saved plan or weekly plan.
+- **Accounts and admin tools:** register and sign in; administrators can manage shared meals and products.
+- **Arabic and English:** switch the interface language; Arabic uses right-to-left layout.
 
-See [Part 1 setup instructions](meal-generator/PART-1-README.md) and the [application README](meal-generator/README.md).
+Some features require an account. Saved plans, calculation history, and personal shopping lists are tied to the signed-in account.
+
+## Data and pricing notes
+
+The checked-in seed dataset currently contains:
+
+| Data | Records |
+| --- | ---: |
+| Prepared meals | 500 |
+| Staples / ingredients | 72 |
+| Shops and price-reference sources | 12 |
+| Nutrition targets | 5 |
+| Dated price observations | 1,000 |
+
+The price records are **dated observations**, not live connections to shop inventory or continuously refreshed prices. A displayed comparison can be out of date; check the observation date and source before using it to make a purchase decision. Some sources are reference or wholesale prices and are not included as retail shops in every comparison.
+
+Meal nutrition is calculated from the ingredient quantities and the nutrition values stored in the dataset. BMI and calorie results are estimates and should not be treated as medical advice.
+
+## Technology
+
+- **Frontend:** React 18 and Vite 6
+- **Backend:** Node.js 20+ and Express 4
+- **Database:** MongoDB with Mongoose
+- **Weekly optimization:** HiGHS
+- **Authentication:** signed session tokens in HttpOnly cookies
+- **Hosting:** GitHub Pages for the frontend, Vercel for the API, and MongoDB Atlas for the database
+
+## Repository layout
+
+~~~text
+.
+├── .github/
+│   └── workflows/
+│       ├── ci.yml
+│       └── seed-production-catalog.yml
+├── DEPLOYMENT.md
+└── meal-generator/
+    ├── backend/
+    │   ├── server.js
+    │   ├── schemas.js
+    │   ├── seed.js
+    │   ├── mock-data.json
+    │   └── tests/
+    └── frontend/
+        └── src/
+~~~
+
+Most API endpoints are kept in meal-generator/backend/server.js, and Mongoose models are defined in meal-generator/backend/schemas.js.
 
 ## Run locally
 
-1. Install Node.js 22+ and MongoDB.
-2. Copy `meal-generator/backend/.env.example` to `meal-generator/backend/.env` and set `MONGO_URI` to your MongoDB connection string.
-3. In one terminal:
+### Requirements
 
-   ```bash
-   cd meal-generator/backend
-   npm install
-   npm start
-   ```
+- Node.js 20 or newer
+- npm
+- A MongoDB database (local MongoDB or MongoDB Atlas)
 
-4. In another terminal:
+### 1. Configure the backend
 
-   ```bash
-   cd meal-generator/frontend
-   npm install
-   npm run dev
-   ```
+Copy the example environment file:
 
-The Vite development server runs at http://localhost:5173 and proxies API calls to the backend on port 5000. Keep real credentials in `.env`; do not commit them.
+**macOS / Linux**
+~~~bash
+cp meal-generator/backend/.env.example meal-generator/backend/.env
+~~~
 
-## Checks and deployment
+**Windows PowerShell**
+~~~powershell
+Copy-Item meal-generator/backend/.env.example meal-generator/backend/.env
+~~~
 
-GitHub Actions workflows in `.github/workflows/` run backend tests, the frontend production build, and a Docker build check on pushes and pull requests. After CI succeeds on `main`, the CD workflow publishes the Docker image to GitHub Container Registry (GHCR). A Render deploy hook is optional and requires the repository secret `RENDER_DEPLOY_HOOK_URL`.
+Edit meal-generator/backend/.env and set at least:
 
-The workflows use the standard, repository-scoped `GITHUB_TOKEN`; no bot accounts or bot integrations are required.
+~~~dotenv
+MONGO_URI=mongodb://127.0.0.1:27017/meal-generator
+PORT=5000
+FRONTEND_ORIGINS=http://localhost:5173
+JWT_SECRET=replace-with-a-local-secret
+~~~
+
+Use your own MongoDB connection string if you use Atlas. For production, JWT_SECRET must be at least 32 characters. Never commit .env files, passwords, database connection strings, or other secrets.
+
+ADMIN_EMAIL and ADMIN_PASSWORD are optional. Set them together when configuring the initial administrator account; use a strong password.
+
+### 2. Install and start the backend
+
+~~~bash
+cd meal-generator/backend
+npm install
+npm run dev
+~~~
+
+The API normally listens on http://localhost:5000. Use npm start instead of npm run dev when you do not need Node's watch mode.
+
+### 3. Install and start the frontend
+
+In a second terminal:
+
+~~~bash
+cd meal-generator/frontend
+npm install
+npm run dev
+~~~
+
+Open http://localhost:5173. In local development, Vite proxies /api requests to the backend on port 5000.
+
+### 4. Load the prepared catalogue (optional)
+
+To load or synchronize the shared catalogue in the database configured by MONGO_URI:
+
+~~~bash
+cd meal-generator/backend
+npm run seed
+~~~
+
+The seed reads mock-data.json, synchronizes shared records by key, and inserts price observations that are not already present. It does not replace key-less user-created dishes. **Run it only when MONGO_URI points to the database you intend to update.** Production catalogue updates use the separate manual GitHub Actions workflow described below.
+
+## Tests and build
+
+### Backend
+
+The backend integration tests require a disposable MongoDB database supplied through MONGO_URI_TEST. The test setup clears that database between tests. **Never point MONGO_URI_TEST at production, a shared database, or a database containing data you need.**
+
+For a local MongoDB instance, run this from meal-generator/backend:
+
+**macOS / Linux**
+~~~bash
+MONGO_URI_TEST=mongodb://127.0.0.1:27017/meal-generator-test npm test
+~~~
+
+**Windows PowerShell**
+~~~powershell
+$env:MONGO_URI_TEST = "mongodb://127.0.0.1:27017/meal-generator-test"
+npm test
+~~~
+
+### Frontend
+
+Run the frontend tests and production build from meal-generator/frontend:
+
+~~~bash
+npm test
+npm run build
+~~~
+
+GitHub Actions runs the backend tests with a temporary MongoDB service, runs the frontend tests, and builds the frontend.
+
+## Deployment
+
+Deployment configuration and the required environment variables are documented in [DEPLOYMENT.md](DEPLOYMENT.md).
+
+In the current setup:
+
+- The React frontend is built and deployed to GitHub Pages.
+- The Express API runs as a Vercel project rooted at meal-generator/backend.
+- MongoDB Atlas stores application data.
+- The GitHub Actions workflow CI checks pushes and pull requests. A successful push to main also deploys the GitHub Pages frontend when the repository variable VITE_API_BASE_URL is configured.
+- The Sync production catalog data workflow is **manual**. It requires the repository secret PRODUCTION_MONGO_URI and explicit confirmation. It synchronizes the shared catalogue and adds missing price observations; it is not an automatic database migration on every merge.
+
+GitHub Pages and a default Vercel hostname are different sites. Browser third-party-cookie restrictions may affect sign-in or admin sessions in some browsers; see the cookie note in [DEPLOYMENT.md](DEPLOYMENT.md).
+
+## Contributing
+
+1. Create a feature branch from main.
+2. Make the change and run the relevant backend tests, frontend tests, and build.
+3. Open a pull request into main.
+4. Check the GitHub Actions results before merging.
+
+Please keep credentials and production database connection strings out of commits and pull request descriptions.

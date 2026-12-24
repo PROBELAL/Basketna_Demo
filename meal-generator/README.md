@@ -1,92 +1,87 @@
-# Basic Daily Budget Meal Generator
+# Basketna application
 
-React (Vite) frontend + Node/Express backend + MongoDB, built per the architecture blueprint v3.
+This directory contains the React frontend and Express API for Basketna.
 
-```
-backend/   server.js (all endpoints) + schemas.js (all models)
-frontend/  React: pages/Dashboard.jsx + feature components; API requests are routed through src/api.js
-```
+Basketna helps users plan meals around a budget and compare estimated meal and grocery costs using dated price observations from Egyptian shops.
 
-## Implemented in Part 1: Meals Catalog, Shop Prices and Arabic
+## Current application features
 
-Part 1 preserves the Meals Catalog add/list/delete operations and adds prepared Egyptian meals, shop-price comparison, dated price history, diet and meal-type filters, sorting, and English/Arabic support. See [PART-1-README.md](PART-1-README.md) for setup, seed, API, testing, and verification instructions.
+- Prepared meal catalogue with nutrition details, allergens, diet filters, and shop-cost comparisons.
+- Daily meal generation using a budget, diet preference, and allergen exclusions.
+- Weekly planning and cost analysis for a selected household size, including available shop and split-shopping comparisons.
+- User accounts, private saved daily and weekly plans, and personal shopping lists.
+- BMI and daily-calorie estimates with saved calculation history for signed-in users.
+- Admin screens for managing shared meals and products.
+- English and Arabic interface support.
 
-Run `npm run seed` from `backend/` to load the prepared meals, staples, shops, and price observations from `backend/mock-data.json`. The seed is idempotent and does not replace user-created meals.
+The prepared data is a snapshot. Shop prices have observation dates and are not live inventory or price feeds.
 
-The weekly planner and the remaining feature upgrades are not part of Part 1. Their implementation should be documented with their respective parts rather than described as completed here.
+## Project structure
 
-## Run
+~~~text
+backend/
+  server.js       Express API endpoints
+  schemas.js      Mongoose models
+  seed.js         Catalogue and price-data synchronization
+  mock-data.json  Prepared meals, staples, shops, targets, and price observations
+  tests/          Backend tests
 
-The database is MongoDB Atlas. Copy `backend/.env.example` to `backend/.env` and put the
-Atlas connection string in `MONGO_URI` (keep `/meal-generator` before the `?`).
-`.env` holds the password, so it is git-ignored: never commit it.
-Your IP must be allowed in Atlas → Network Access.
+frontend/
+  src/            React pages and feature components
+  vite.config.js  Local API proxy and GitHub Pages base path
+~~~
 
-```bash
-cd backend
-npm install
-npm run seed
-npm start          # API on http://localhost:5000
-```
+## Local setup
 
-In a second terminal:
+Requirements: Node.js 20+, npm, and a MongoDB database.
 
-```bash
-cd frontend
-npm install
-npm run dev        # app on http://localhost:5173 (proxies /api to the backend)
-```
+1. Copy backend/.env.example to backend/.env.
+2. Set MONGO_URI to a local or Atlas database, and set a local JWT_SECRET.
+3. Start the backend:
+
+   ~~~bash
+   cd backend
+   npm install
+   npm run dev
+   ~~~
+
+   The backend normally listens on http://localhost:5000.
+
+4. In a second terminal, start the frontend:
+
+   ~~~bash
+   cd frontend
+   npm install
+   npm run dev
+   ~~~
+
+   Open http://localhost:5173. Vite proxies /api requests to the local backend.
+
+To load the prepared catalogue into the database configured by MONGO_URI, run npm run seed from backend/. This synchronizes shared catalogue records by key and adds missing price observations. It does not replace key-less user-created dishes. Check the target database before running it.
 
 ## Tests
 
-Run backend tests:
+Backend tests use MONGO_URI_TEST and clear the configured test database. Use a dedicated disposable database only; never use production or shared application data.
 
-```bash
-cd backend
+From backend/:
+
+~~~bash
 npm test
-```
+~~~
 
-Validation tests run without a database. The full API tests need a **throwaway** MongoDB
-(never the Atlas production or shared database, because the test database is cleared):
+The test suite needs a reachable MongoDB at MONGO_URI_TEST for database-backed tests. GitHub Actions provides a temporary MongoDB service.
 
-```bash
-MONGO_URI_TEST=mongodb://localhost:27017/meal-generator-test npm test
-```
+From frontend/:
 
-Check the frontend build separately:
-
-```bash
-cd frontend
+~~~bash
+npm test
 npm run build
-```
+~~~
 
-There is no `npm test` script in `frontend/package.json` at this stage.
+## Deployment
 
-## CI/CD (GitHub Actions + GitHub Pages)
+The deployment target and required settings are maintained in the repository-root [DEPLOYMENT.md](../DEPLOYMENT.md). The frontend is deployed to GitHub Pages, the API runs on Vercel, and the database is MongoDB Atlas.
 
-The `.github/workflows/ci.yml` workflow runs backend tests against a temporary MongoDB
-service and builds the Vite frontend on pushes and pull requests. A push to `main` (or a
-manual run on `main`) also uploads the frontend build and deploys it to GitHub Pages,
-but only after both checks pass.
+Production catalogue synchronization is a separate manual GitHub Actions workflow. It requires PRODUCTION_MONGO_URI and explicit confirmation; it is not run automatically by a normal code merge.
 
-See the repository-root `DEPLOYMENT.md` for the one-time GitHub Pages, Vercel, MongoDB
-Atlas, and `VITE_API_BASE_URL` configuration steps.
-
-## Issues
-
-Issue forms (bug, feature, task) and a PR checklist are in the repo-root `.github/`.
-To create the labels and one starter issue per part (FR-01 to FR-05 + CI/CD),
-install the GitHub CLI, run `gh auth login`, then once, from the repo root:
-
-```bash
-bash .github/create-issues.sh
-```
-
-## Agreed assumptions (SRS gaps)
-
-- **TDEE**: Mifflin-St Jeor using the average of the male/female constants
-  (`10·kg + 6.25·cm − 5·age − 78`) × 1.2 (sedentary). No extra input fields.
-- **Shopping list**: one active list (the latest). Items are entered by name and
-  estimated price, or added from a saved plan's three meals.
-- **Allergen match** is case-insensitive.
-- One currency unit is used for all prices.
+For the complete project overview, current seed-data counts, and contribution steps, see the repository-root [README](../README.md).
