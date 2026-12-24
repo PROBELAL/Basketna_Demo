@@ -61,6 +61,23 @@ test('FR-02 uses catalogue allergen tags when a legacy MongoDB meal is missing t
   assert.equal(response.status, 404, 'the only breakfast is unsafe according to the catalogue');
 });
 
+test('FR-02 catalog API ignores removed allergen tags in legacy MongoDB records', { skip: skipDb }, async () => {
+  await seed();
+  const { Meal } = require('../schemas');
+  const { body: meta } = await request(app).get('/api/meta').expect(200);
+  const target = Object.values(meta.meals)[0];
+  assert.ok(target);
+
+  // Simulate old MongoDB records that still contain removed allergen categories.
+  await Meal.updateOne({ key: target.key }, {
+    $set: { allergens: ['Sesame', 'Shellfish', 'Tree nuts'] },
+  });
+
+  const { body: meals } = await request(app).get('/api/meals').expect(200);
+  const listed = meals.find((meal) => meal.key === target.key);
+  assert.deepEqual(listed.allergens, target.allergens);
+});
+
 test('FR-02 budget too low returns 404', { skip: skipDb }, async () => {
   const res = await request(app).post('/api/generate-plan').send({ budget: 5 });
   assert.equal(res.status, 404);
