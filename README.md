@@ -24,7 +24,7 @@ The checked-in seed dataset currently contains:
 
 | Data | Records |
 | --- | ---: |
-| Prepared meals | 250 |
+| Prepared meals | 222 |
 | Staples / ingredients | 72 |
 | Shops and price-reference sources | 12 |
 | Nutrition targets | 5 |
