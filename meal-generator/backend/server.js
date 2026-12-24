@@ -553,9 +553,17 @@ app.post('/api/generate-plan', optionalAuth, async (req, res) => {
     const selectedAllergens = new Set(normalizedAllergens);
     const dietData = await loadData();
 
+    const allergensForMeal = (meal) => {
+      const catalogAllergens = typeof meal.key === 'string'
+        ? dietData.meals[meal.key]?.allergens
+        : null;
+      return Array.isArray(catalogAllergens)
+        ? catalogAllergens
+        : (Array.isArray(meal.allergens) ? meal.allergens : []);
+    };
+
     const safeMeals = (await Meal.find(visibleMeals(req.user))).filter((meal) => {
-      const mealAllergens = Array.isArray(meal.allergens) ? meal.allergens : [];
-      if (mealAllergens.some((value) => typeof value === 'string' &&
+      if (allergensForMeal(meal).some((value) => typeof value === 'string' &&
           selectedAllergens.has(value.trim().toLowerCase()))) return false;
       if (diet === 'balanced') return true;
 
@@ -599,7 +607,7 @@ app.post('/api/generate-plan', optionalAuth, async (req, res) => {
     const pick = (ownCombos.length ? ownCombos : combos)[Math.floor(Math.random() * (ownCombos.length ? ownCombos : combos).length)];
     const dailyMeal = (meal) => ({
       ...meal.toObject(),
-      allergens: meal.allergens || [],
+      allergens: allergensForMeal(meal),
       diets: meal.key ? (dietData.meals[meal.key]?.diets || ['balanced']) : ['balanced'],
       mine: !meal.key,
     });
