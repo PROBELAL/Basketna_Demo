@@ -626,10 +626,10 @@ app.post('/api/generate-plan', optionalAuth, async (req, res) => {
 // FR-02 - Weekly planner (F-04)
 // Day 0 is Saturday. Plans use d0_breakfast ... d6_dinner keys.
 // ---------------------------------------------------------------
-const ALLERGENS = ['eggs', 'fish', 'gluten', 'milk', 'peanuts', 'sesame', 'shellfish', 'soy', 'tree nuts'];
+const ALLERGENS = ['eggs', 'fish', 'gluten', 'milk', 'peanuts', 'soy'];
 const ALLERGEN_ERROR = {
-  message: 'Unknown allergen. Allowed allergens: Eggs, Fish, Gluten, Milk, Peanuts, Sesame, Shellfish, Soy, Tree nuts',
-  allowed: ['Eggs', 'Fish', 'Gluten', 'Milk', 'Peanuts', 'Sesame', 'Shellfish', 'Soy', 'Tree nuts'],
+  message: 'Unknown allergen. Allowed allergens: Eggs, Fish, Gluten, Milk, Peanuts, Soy',
+  allowed: ['Eggs', 'Fish', 'Gluten', 'Milk', 'Peanuts', 'Soy'],
 };
 function readAllergens(body) {
   if (body?.allergens === undefined) return [];
