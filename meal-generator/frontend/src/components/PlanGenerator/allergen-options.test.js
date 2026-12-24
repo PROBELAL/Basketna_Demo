@@ -29,4 +29,3 @@ test('daily picker changes replace the selection with all checked options', () =
   selected = replaceAllergenSelection(selected, ['Eggs', 'Soy']);
   assert.deepEqual(selected, ['Eggs', 'Soy']);
 });
-
