@@ -3,9 +3,10 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
 const app = require('../server');
-const { skipDb, useTestDb, signIn } = require('./helpers');
+const { skipDb, useTestDb, signIn, setSeedDate } = require('./helpers');
 
 useTestDb();
+setSeedDate(app);
 
 test('FR-02 rejects a zero, missing or text budget', async () => {
   assert.equal((await request(app).post('/api/generate-plan').send({ budget: 0 })).status, 400);
@@ -93,9 +94,9 @@ test('FR-02 rejects malformed and unknown allergen input', { skip: skipDb }, asy
     .send({ budget: 500, allergens: 'Milk' });
   assert.equal(malformed.status, 400);
   const unknown = await request(app).post('/api/generate-plan')
-    .send({ budget: 500, allergens: ['Peanuts'] });
+    .send({ budget: 500, allergens: ['Coconut'] });
   assert.equal(unknown.status, 400);
-  assert.match(unknown.body.message, /Eggs, Fish, Gluten, Milk, Sesame/);
+  assert.match(unknown.body.message, /Eggs, Fish, Gluten, Milk, Peanuts, Sesame, Shellfish, Soy, Tree nuts/);
   const malformedLegacy = await request(app).post('/api/generate-plan')
     .send({ budget: 500, allergen: 'Milk,,Gluten' });
   assert.equal(malformedLegacy.status, 400);
@@ -181,7 +182,7 @@ test('FR-02 own meals are accepted only for Balanced when diet compatibility is 
 
 const { Price } = require('../schemas');
 const seed = require('../seed');
-app.locals.today = '2026-11-01';
+setSeedDate(app);
 
 // F-04 weekly planner coverage. Day 0 is Saturday; the plan uses 7 x 3 named slots.
 test('F-04 rejects invalid weekly request data', async () => {

@@ -1,10 +1,10 @@
-name: Sync production catalog data
+name: Replace production catalog data
 
 on:
   workflow_dispatch:
     inputs:
-      confirm_seed:
-        description: "Confirm that shared catalogue records will be synchronized from the Egyptian dataset. User-created dishes and historical price observations are preserved."
+      confirm_replace:
+        description: "Confirm replacing shared meals, staples, shops, nutrition targets and seed-owned price observations. Personal dishes, accounts, saved-plan records, shopping lists, settings and manually recorded prices are preserved. Weekly plan slots that reference removed shared meals may no longer resolve."
         required: true
         type: boolean
         default: false
@@ -13,13 +13,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: basketna-production-catalog-seed
+  group: basketna-production-catalog-replace
   cancel-in-progress: false
 
 jobs:
-  seed:
-    name: Synchronize shared production catalog
-    if: ${{ inputs.confirm_seed }}
+  replace:
+    name: Replace shared production catalog
+    if: ${{ inputs.confirm_replace }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -47,7 +47,7 @@ jobs:
       - name: Install backend dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: Synchronize shared catalog records and add new price observations
+      - name: Replace shared catalog data
         env:
           MONGO_URI: ${{ secrets.PRODUCTION_MONGO_URI }}
-        run: npm run seed
+        run: npm run seed:replace

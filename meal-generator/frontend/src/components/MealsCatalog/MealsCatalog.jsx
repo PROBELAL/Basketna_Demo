@@ -2,6 +2,8 @@ import { apiFetch } from '../../api.js';
 import { useEffect, useState } from 'react';
 import { dateText, fixed, messageText, nameOf, text } from '../../text.js';
 import MealArtwork from './MealArtwork.jsx';
+import AllergenPicker from '../PlanGenerator/AllergenPicker.jsx';
+import { filterMeals } from './meal-filtering.js';
 import Prices from './Prices.jsx';
 import styles from './MealsCatalog.module.css';
 
@@ -23,6 +25,7 @@ export default function MealsCatalog({ lang, user, openLogin }) {
   const [view, setView] = useState('meals');
   const [diet, setDiet] = useState('');
   const [type, setType] = useState('');
+  const [allergens, setAllergens] = useState([]);
   const [sort, setSort] = useState('cheapest');
   const [form, setForm] = useState(emptyForm);
   const [loading, setLoading] = useState(false);
@@ -92,8 +95,7 @@ export default function MealsCatalog({ lang, user, openLogin }) {
 
   const price = (m) => m.costs?.[0]?.cost ?? m.price;
   const name = (m) => (lang === 'ar' && m.nameAr) || m.name;
-  const shown = meals
-    .filter((m) => (!type || m.type === type) && (!diet || m.diets?.includes(diet)))
+  const shown = filterMeals(meals, { type, diet, allergens })
     .sort((a, b) => {
       if (sort === 'protein') return (b.proteinG ?? -1) - (a.proteinG ?? -1);
       if (sort === 'light') return a.calories - b.calories;
@@ -155,6 +157,9 @@ export default function MealsCatalog({ lang, user, openLogin }) {
               ))}
             </div>
           )}
+          <div className="card">
+            <AllergenPicker value={allergens} onChange={setAllergens} lang={lang} />
+          </div>
           <div className="pills">
             <button aria-pressed={!type} onClick={() => setType('')}>{tr('all')}</button>
             {['breakfast', 'lunch', 'dinner'].map((t) => (

@@ -4,6 +4,18 @@
 // the test database is wiped before every test.
 const { before, after, beforeEach } = require('node:test');
 const mongoose = require('mongoose');
+const seedData = require('../mock-data.json');
+
+const latestSeedObservation = seedData.observations.reduce(
+  (latest, observation) => (observation.observed_on > latest ? observation.observed_on : latest),
+  '0000-00-00',
+);
+function setSeedDate(app) {
+  const date = new Date(`${latestSeedObservation}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + 1);
+  app.locals.today = date.toISOString().slice(0, 10);
+  return app.locals.today;
+}
 
 const uri = process.env.MONGO_URI_TEST;
 const skipDb = uri ? false : 'MONGO_URI_TEST not set';
@@ -58,4 +70,4 @@ function userRequest() {
   return signedInAgent;
 }
 
-module.exports = { skipDb, sampleMeals, useTestDb, signIn, userRequest };
+module.exports = { skipDb, sampleMeals, useTestDb, signIn, userRequest, setSeedDate };

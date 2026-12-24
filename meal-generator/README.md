@@ -6,7 +6,7 @@ Basketna helps users plan meals around a budget and compare estimated meal and g
 
 ## Current application features
 
-- Prepared meal catalogue with nutrition details, allergens, diet filters, and shop-cost comparisons.
+- Prepared meal catalogue with nutrition details, ingredient-based allergen tags and filters, diet filters, and shop-cost comparisons.
 - Daily meal generation using a budget, diet preference, and allergen exclusions.
 - Weekly planning and cost analysis for a selected household size, including available shop and split-shopping comparisons.
 - User accounts, private saved daily and weekly plans, and personal shopping lists.
@@ -22,7 +22,7 @@ The prepared data is a snapshot. Shop prices have observation dates and are not 
 backend/
   server.js       Express API endpoints
   schemas.js      Mongoose models
-  seed.js         Catalogue and price-data synchronization
+  seed.js         Catalogue synchronization and controlled replacement
   mock-data.json  Prepared meals, staples, shops, targets, and price observations
   tests/          Backend tests
 
@@ -57,7 +57,7 @@ Requirements: Node.js 20+, npm, and a MongoDB database.
 
    Open http://localhost:5173. Vite proxies /api requests to the local backend.
 
-To load the prepared catalogue into the database configured by MONGO_URI, run npm run seed from backend/. This synchronizes shared catalogue records by key and adds missing price observations. It does not replace key-less user-created dishes. Check the target database before running it.
+To add or synchronize the prepared catalogue in the database configured by MONGO_URI, run npm run seed from backend/. This updates shared records by key and adds missing price observations without deleting old shared records. For an intentional full replacement of the shared catalogue, run npm run seed:replace. Replacement removes shared meals, staples, shops, and nutrition targets not present in mock-data.json, replaces seed-owned price observations, and preserves key-less user-created dishes, manually recorded prices, accounts, saved-plan records, shopping lists, and settings. A saved weekly plan that points to a removed shared meal may reopen with that slot missing. Check the target database before running either command; never use a production connection string for local development.
 
 ## Tests
 
@@ -82,6 +82,6 @@ npm run build
 
 The deployment target and required settings are maintained in the repository-root [DEPLOYMENT.md](../DEPLOYMENT.md). The frontend is deployed to GitHub Pages, the API runs on Vercel, and the database is MongoDB Atlas.
 
-Production catalogue synchronization is a separate manual GitHub Actions workflow. It requires PRODUCTION_MONGO_URI and explicit confirmation; it is not run automatically by a normal code merge.
+Production catalogue replacement is a separate manual GitHub Actions workflow. It requires PRODUCTION_MONGO_URI and an explicit confirmation; it is not run automatically by a normal code merge.
 
 For the complete project overview, current seed-data counts, and contribution steps, see the repository-root [README](../README.md).

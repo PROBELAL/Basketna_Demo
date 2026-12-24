@@ -11,10 +11,10 @@ const request = require('supertest');
 const app = require('../server');
 const seed = require('../seed');
 const { WeeklyPlan } = require('../schemas');
-const { skipDb, useTestDb, signIn } = require('./helpers');
+const { skipDb, useTestDb, signIn, setSeedDate } = require('./helpers');
 
 useTestDb();
-app.locals.today = '2026-11-01';
+setSeedDate(app);
 
 function sharedMeal(meta, slot, predicate = () => true) {
   return Object.values(meta.meals).find((meal) =>
@@ -41,9 +41,9 @@ test('Part 4 weekly cheapest and budget suggestions exclude selected allergens',
   }
 
   const invalid = await request(app).post('/api/week/cheapest')
-    .send({ people: 1, allergens: ['Peanuts'] }).expect(400);
-  assert.equal(invalid.body.message, 'Unknown allergen. Allowed allergens: Eggs, Fish, Gluten, Milk, Sesame');
-  assert.deepEqual(invalid.body.allowed, ['Eggs', 'Fish', 'Gluten', 'Milk', 'Sesame']);
+    .send({ people: 1, allergens: ['Coconut'] }).expect(400);
+  assert.equal(invalid.body.message, 'Unknown allergen. Allowed allergens: Eggs, Fish, Gluten, Milk, Peanuts, Sesame, Shellfish, Soy, Tree nuts');
+  assert.deepEqual(invalid.body.allowed, ['Eggs', 'Fish', 'Gluten', 'Milk', 'Peanuts', 'Sesame', 'Shellfish', 'Soy', 'Tree nuts']);
 });
 
 test('Part 4 manual weekly analysis drops selected-allergen meals and saving rejects them', { skip: skipDb }, async () => {

@@ -3,9 +3,10 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
 const app = require('../server');
-const { skipDb, useTestDb, userRequest } = require('./helpers');
+const { skipDb, useTestDb, userRequest, setSeedDate } = require('./helpers');
 
 useTestDb({ authenticate: true });
+setSeedDate(app);
 
 test('FR-05 rejects an empty shopping list', { skip: skipDb }, async () => {
   const res = await userRequest(app).post('/api/shopping-lists').send({ items: [] });
@@ -78,7 +79,6 @@ test('F-10 rejects a complete plan containing an unknown or wrong-slot meal', { 
 
 test('F-10 aggregates the 21 meals, selects one shop, rounds whole packs and reports leftovers', { skip: skipDb }, async () => {
   await seed();
-  app.locals.today = '2026-12-13';
   const plan = fullWeekPlan();
   const people = 2;
   const response = await request(app).post('/api/shopping-lists/week')
