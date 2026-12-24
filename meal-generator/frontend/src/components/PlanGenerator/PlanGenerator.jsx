@@ -4,6 +4,7 @@ import { fixed, mealEmoji, messageText, text } from '../../text.js';
 import { requestDailyPlan } from './daily-plan-request.js';
 import { sanitizeDailyPlan } from './daily-plan-state.js';
 import WeekPlanner from './WeekPlanner.jsx';
+import AllergenPicker from './AllergenPicker.jsx';
 import styles from './PlanGenerator.module.css';
 
 const emoji = { breakfast: '🍳', lunch: '🍲', dinner: '🍽️' };
@@ -101,22 +102,7 @@ export default function PlanGenerator({ plan, setPlan, lang, week, setWeek, nutr
             <input type="number" min="0" step="any" value={budget}
               onChange={(event) => setBudget(event.target.value)} required />
           </label>
-          <div className={styles.allergenField}>
-            <span className={styles.allergenLabel}>{tr('avoid_allergen')}</span>
-            <div className={styles.allergenChoices} role="group" aria-label={tr('avoid_allergen')}>
-              {['Eggs', 'Fish', 'Gluten', 'Milk', 'Sesame'].map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  className={`${styles.allergenChoice} ${allergens.includes(value) ? styles.allergenSelected : ''}`}
-                  aria-pressed={allergens.includes(value)}
-                  onClick={() => toggleAllergen(value)}
-                >
-                  {tr(`allergen_${value}`)}
-                </button>
-              ))}
-            </div>
-          </div>
+          <AllergenPicker value={allergens} onChange={toggleAllergen} lang={lang} />
           <button type="submit" disabled={loading}>{loading ? tr('generating') : tr('generate_plan')}</button>
           {plan && <button type="button" className="secondary" onClick={regenerate} disabled={loading}>
             {tr('regenerate')}

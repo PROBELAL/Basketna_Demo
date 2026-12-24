@@ -6,7 +6,7 @@ Basketna is a meal-planning and grocery-cost comparison web app built around Egy
 
 ## What the app currently includes
 
-- **Meals Catalog:** browse prepared meals, review nutrition and allergens, filter by meal type or diet, and sort by estimated cost, protein, calories, or name.
+- **Meals Catalog:** browse prepared meals, review nutrition and ingredient-based allergen tags, filter by meal type, diet, or allergens, and sort by estimated cost, protein, calories, or name.
 - **Shop price comparison:** view recorded product prices by shop, their observation dates, and available price history.
 - **Daily planner:** generate a breakfast, lunch, and dinner plan using a budget, diet preference, and allergen exclusions.
 - **Weekly planner:** build and analyze a weekly plan for a household size, review estimated totals across shops, and compare supported split-shopping suggestions.
@@ -24,7 +24,7 @@ The checked-in seed dataset currently contains:
 
 | Data | Records |
 | --- | ---: |
-| Prepared meals | 500 |
+| Prepared meals | 250 |
 | Staples / ingredients | 72 |
 | Shops and price-reference sources | 12 |
 | Nutrition targets | 5 |
@@ -32,7 +32,7 @@ The checked-in seed dataset currently contains:
 
 The price records are **dated observations**, not live connections to shop inventory or continuously refreshed prices. A displayed comparison can be out of date; check the observation date and source before using it to make a purchase decision. Some sources are reference or wholesale prices and are not included as retail shops in every comparison.
 
-Meal nutrition is calculated from the ingredient quantities and the nutrition values stored in the dataset. BMI and calorie results are estimates and should not be treated as medical advice.
+Meal nutrition is calculated from the ingredient quantities and the nutrition values stored in the dataset. Allergen tags are derived from listed ingredient keys; hidden ingredients, product labels, and cross-contact are not verified. People with severe allergies should always check the original recipe and packaging. BMI and calorie results are estimates and should not be treated as medical advice.
 
 ## Technology
 
@@ -131,7 +131,7 @@ cd meal-generator/backend
 npm run seed
 ~~~
 
-The seed reads mock-data.json, synchronizes shared records by key, and inserts price observations that are not already present. It does not replace key-less user-created dishes. **Run it only when MONGO_URI points to the database you intend to update.** Production catalogue updates use the separate manual GitHub Actions workflow described below.
+The normal seed reads mock-data.json, synchronizes shared records by key, and inserts price observations that are not already present. It does not remove old shared records. A separate `npm run seed:replace` mode replaces the shared meals, staples, shops, nutrition targets, and seed-owned price observations that are no longer in the file. It preserves key-less user-created dishes, accounts, saved-plan records, shopping lists, settings, and manually recorded prices. A saved weekly plan that refers to a shared meal removed by the replacement may reopen with that slot missing. **Replacement is destructive to the shared catalogue and must only target the intended database.** Production replacement is available through a separate manual GitHub Actions workflow. Review saved weekly plans first: records remain, but references to removed shared meal keys cannot be resolved.
 
 ## Tests and build
 
@@ -173,7 +173,7 @@ In the current setup:
 - The Express API runs as a Vercel project rooted at meal-generator/backend.
 - MongoDB Atlas stores application data.
 - The GitHub Actions workflow CI checks pushes and pull requests. A successful push to main also deploys the GitHub Pages frontend when the repository variable VITE_API_BASE_URL is configured.
-- The Sync production catalog data workflow is **manual**. It requires the repository secret PRODUCTION_MONGO_URI and explicit confirmation. It synchronizes the shared catalogue and adds missing price observations; it is not an automatic database migration on every merge.
+- The Replace production catalog data workflow is **manual**. It requires the repository secret PRODUCTION_MONGO_URI and an explicit confirmation. It replaces the shared catalogue and seed-owned prices while preserving user-created dishes and personal account data; it does not run automatically on merge.
 
 GitHub Pages and a default Vercel hostname are different sites. Browser third-party-cookie restrictions may affect sign-in or admin sessions in some browsers; see the cookie note in [DEPLOYMENT.md](DEPLOYMENT.md).
 

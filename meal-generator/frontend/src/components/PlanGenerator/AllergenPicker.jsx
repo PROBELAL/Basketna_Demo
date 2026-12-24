@@ -1,10 +1,13 @@
 import { text } from '../../text.js';
 import styles from './PlanGenerator.module.css';
 
-export const ALLERGENS = ['Eggs', 'Fish', 'Gluten', 'Milk', 'Sesame'];
+export const ALLERGENS = ['Eggs', 'Fish', 'Gluten', 'Milk', 'Peanuts', 'Sesame', 'Shellfish', 'Soy', 'Tree nuts'];
+
 export function hasAllergen(meal, wanted = []) {
-  return (meal?.allergens || []).some((value) => wanted.some((item) => item.toLowerCase() === String(value).toLowerCase()));
+  const selected = new Set(wanted.map((item) => String(item).trim().toLowerCase()));
+  return (meal?.allergens || []).some((value) => selected.has(String(value).trim().toLowerCase()));
 }
+
 export default function AllergenPicker({ value = [], onChange, lang }) {
   const tr = (key, vars) => text(key, lang, vars);
   function toggle(allergen) {
@@ -19,5 +22,6 @@ export default function AllergenPicker({ value = [], onChange, lang }) {
         {tr(`allergen_${allergen}`)}
       </button>)}
     </div>
+    <p className="muted small">{tr('allergen_data_notice')}</p>
   </div>;
 }

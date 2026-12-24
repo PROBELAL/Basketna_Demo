@@ -260,13 +260,17 @@ const DEFAULT_SETTINGS = {
 };
 
 // Eating systems: which ingredients are out, and limits for one serving
-const MEAT_AND_FISH = ['chicken', 'beef', 'minced_beef', 'tilapia', 'tuna_canned'];
+const MEAT_AND_FISH = ['chicken', 'beef', 'minced_beef', 'tilapia', 'tuna_canned', 'salmon',
+  'shrimp', 'prawns', 'crab', 'lobster', 'crayfish', 'mussels', 'oysters', 'scallops', 'clams', 'squid', 'octopus', 'snails'];
+const DAIRY_AND_EGGS = ['eggs', 'white_cheese', 'milk', 'yogurt', 'ghee', 'butter', 'cooking_cream',
+  'mozzarella', 'cheddar', 'parmesan', 'cream_cheese'];
 const DIETS = {
   balanced: { emoji: '🥗', sources: ['WHO healthy diet fact sheet', 'FAO/WHO/UNU 2007 protein report'] },
   keto: {
     emoji: '🥑', caution: true, maxNetCarbs: 15,
-    excluded: ['rice', 'pasta', 'vermicelli', 'flour', 'bread_baladi', 'bread_subsidized', 'fava_dry', 'fava_canned',
-      'lentils_yellow', 'lentils_brown', 'chickpeas', 'potatoes', 'sugar', 'bananas', 'oranges', 'peas_carrots_frozen'],
+    excluded: ['rice', 'pasta', 'vermicelli', 'flour', 'bread_baladi', 'bread_subsidized', 'toast', 'burger_buns', 'tortilla',
+      'fava_dry', 'fava_canned', 'lentils_yellow', 'lentils_brown', 'chickpeas', 'kidney_beans', 'oats', 'sweet_corn',
+      'potatoes', 'sugar', 'honey', 'bananas', 'oranges', 'apples', 'peas_carrots_frozen'],
     sources: ['ADA 2019 nutrition consensus report: very low carbohydrate, 20?50 g non-fiber carbs a day'],
   },
   tayyibat: {
@@ -277,7 +281,7 @@ const DIETS = {
   },
   vegetarian: { emoji: '🥦', excluded: MEAT_AND_FISH },
   christian_fasting: {
-    emoji: '🌿', caution: true, excluded: [...MEAT_AND_FISH, 'eggs', 'white_cheese', 'milk', 'yogurt', 'ghee'],
+    emoji: '🌿', caution: true, excluded: [...MEAT_AND_FISH, ...DAIRY_AND_EGGS],
     sources: ['Wikipedia: Fasting and abstinence of the Coptic Orthodox Church (read 11 Dec 2026)'],
   },
   high_protein: {
@@ -614,8 +618,11 @@ app.post('/api/generate-plan', optionalAuth, async (req, res) => {
 // FR-02 - Weekly planner (F-04)
 // Day 0 is Saturday. Plans use d0_breakfast ... d6_dinner keys.
 // ---------------------------------------------------------------
-const ALLERGENS = ['eggs', 'fish', 'gluten', 'milk', 'sesame'];
-const ALLERGEN_ERROR = { message: 'Unknown allergen. Allowed allergens: Eggs, Fish, Gluten, Milk, Sesame', allowed: ['Eggs', 'Fish', 'Gluten', 'Milk', 'Sesame'] };
+const ALLERGENS = ['eggs', 'fish', 'gluten', 'milk', 'peanuts', 'sesame', 'shellfish', 'soy', 'tree nuts'];
+const ALLERGEN_ERROR = {
+  message: 'Unknown allergen. Allowed allergens: Eggs, Fish, Gluten, Milk, Peanuts, Sesame, Shellfish, Soy, Tree nuts',
+  allowed: ['Eggs', 'Fish', 'Gluten', 'Milk', 'Peanuts', 'Sesame', 'Shellfish', 'Soy', 'Tree nuts'],
+};
 function readAllergens(body) {
   if (body?.allergens === undefined) return [];
   if (!Array.isArray(body.allergens) || !body.allergens.every((value) => typeof value === 'string')) return null;

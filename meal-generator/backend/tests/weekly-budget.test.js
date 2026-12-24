@@ -4,10 +4,10 @@ const request = require('supertest');
 const app = require('../server');
 const { Meal, Price, Staple, WeeklyPlan } = require('../schemas');
 const seed = require('../seed');
-const { skipDb, useTestDb, signIn } = require('./helpers');
+const { skipDb, useTestDb, signIn, setSeedDate } = require('./helpers');
 
 useTestDb();
-app.locals.today = '2026-11-01';
+setSeedDate(app);
 
 test('weekly analysis prices each outside staple independently and flags a missing price', { skip: skipDb }, async () => {
   const staples = ['outside_a', 'outside_b'];
