@@ -1,7 +1,7 @@
 import { text } from '../../text.js';
 import styles from './PlanGenerator.module.css';
-
-export const ALLERGENS = ['Eggs', 'Fish', 'Gluten', 'Milk', 'Peanuts', 'Soy'];
+import { ALLERGENS } from './allergen-options.js';
+export { ALLERGENS, supportedAllergens } from './allergen-options.js';
 
 export function hasAllergen(meal, wanted = []) {
   const selected = new Set(wanted.map((item) => String(item).trim().toLowerCase()));
